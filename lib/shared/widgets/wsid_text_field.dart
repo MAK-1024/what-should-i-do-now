@@ -20,6 +20,7 @@ class WsidTextField extends StatelessWidget {
     this.showLabel = true,
     this.onChanged,
     this.suffixIcon,
+    this.isTextArea = false,
   });
 
   final TextEditingController controller;
@@ -35,6 +36,7 @@ class WsidTextField extends StatelessWidget {
   final bool showLabel;
   final void Function(String)? onChanged;
   final Widget? suffixIcon;
+  final bool isTextArea;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +50,8 @@ class WsidTextField extends StatelessWidget {
         if (showLabel) WsidFieldLabel(label: label ?? ''),
         TextFormField(
           controller: controller,
+          minLines: isTextArea ? 2 : 1,
+          maxLines: isTextArea ? 4 : 1,
           onChanged: onChanged,
           keyboardType: keyboardType,
           textInputAction: textInputAction,

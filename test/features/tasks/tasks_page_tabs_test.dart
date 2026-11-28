@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide Task;
+import 'package:wsidappp/config/theme/app_theme.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/errors/failure.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -24,6 +25,7 @@ import 'package:wsidappp/features/tasks/domain/usecases/take_task_use_case.dart'
 import 'package:wsidappp/features/tasks/domain/usecases/update_task_use_case.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/pages/tasks_page.dart';
+import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_form_body.dart';
 
 class _MockNotificationService implements NotificationService {
   @override
@@ -41,8 +43,10 @@ class _FakeTaskRepo implements TaskRepository {
   final List<Task> tasks;
 
   @override
-  Future<Either<Failure, List<Task>>> getTasks({String? categoryId, TaskStatus? status}) async =>
-      right(tasks);
+  Future<Either<Failure, List<Task>>> getTasks({
+    String? categoryId,
+    TaskStatus? status,
+  }) async => right(tasks);
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -98,42 +102,124 @@ void main() {
     );
   }
 
-  testWidgets('renders to do and done tabs and shows corresponding empty states',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(buildWidget(tasks: []));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+  testWidgets(
+    'renders to do and done tabs and shows corresponding empty states',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(buildWidget(tasks: []));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    // Verify Tab labels
-    expect(find.text('to do'), findsOneWidget);
-    expect(find.text('done'), findsOneWidget);
+      // Verify Tab labels
+      expect(find.text('to do'), findsOneWidget);
+      expect(find.text('done'), findsOneWidget);
 
-    // Initial tab is "to do", empty state:
-    expect(find.text('no tasks ... yet!'), findsOneWidget);
-    expect(
-      find.text('Add some tasks and let\'s get things rolling!'),
-      findsOneWidget,
-    );
+      // Initial tab is "to do", empty state:
+      expect(find.text('no tasks ... yet!'), findsOneWidget);
+      expect(
+        find.text('Add some tasks and let\'s get things rolling!'),
+        findsOneWidget,
+      );
 
-    // Switch to "done" tab
-    await tester.tap(find.text('done'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      // Switch to "done" tab
+      await tester.tap(find.text('done'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    // Empty state for "done" tab matching Figma design:
-    expect(find.text('no completed tasks'), findsOneWidget);
-    expect(
-      find.text('finished tasks show up here. let\'s get to it!'),
-      findsOneWidget,
-    );
+      // Empty state for "done" tab matching Figma design:
+      expect(find.text('no completed tasks'), findsOneWidget);
+      expect(
+        find.text('finished tasks show up here. let\'s get to it!'),
+        findsOneWidget,
+      );
 
-    // Verify star asset is rendered for completed empty state
-    final starFinder = find.byWidgetPredicate(
-      (widget) =>
-          widget is Image &&
-          widget.image is AssetImage &&
-          (widget.image as AssetImage).assetName == AppAssets.star,
-    );
-    expect(starFinder, findsOneWidget);
-  });
+      // Verify star asset is rendered for completed empty state
+      final starFinder = find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName == AppAssets.star,
+      );
+      expect(starFinder, findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'custom duration dialog closes without disposing its field early',
+    (WidgetTester tester) async {
+      final _FakeCategoryRepo categoryRepo = _FakeCategoryRepo();
+      final CategoryCubit categoryCubit = CategoryCubit(
+        GetCategoriesUseCase(categoryRepo),
+        CreateCategoryUseCase(categoryRepo),
+        DeleteCategoryUseCase(categoryRepo),
+      );
+      final TextEditingController titleController = TextEditingController();
+      final TextEditingController notesController = TextEditingController();
+      final TextEditingController linkController = TextEditingController();
+      int? selectedDuration;
+
+      await tester.pumpWidget(
+        BlocProvider<CategoryCubit>.value(
+          value: categoryCubit,
+          child: MaterialApp(
+            theme: buildLightTheme(),
+            locale: const Locale('en'),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: TaskFormBody(
+                  titleController: titleController,
+                  notesController: notesController,
+                  linkController: linkController,
+                  selectedCategoryId: null,
+                  selectedPriority: TaskPriority.low,
+                  selectedDurationMinutes: 20,
+                  onCategorySelected: (_) {},
+                  onPrioritySelected: (_) {},
+                  onDurationSelected: (int? value) => selectedDuration = value,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      Future<void> openDurationDialog() async {
+        final Finder durationAddButton = find.byIcon(Icons.add).at(1);
+        await tester.ensureVisible(durationAddButton);
+        await tester.tap(durationAddButton);
+        await tester.pumpAndSettle();
+      }
+
+      await openDurationDialog();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await openDurationDialog();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        '45',
+      );
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(selectedDuration, 45);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      titleController.dispose();
+      notesController.dispose();
+      linkController.dispose();
+      await categoryCubit.close();
+    },
+  );
 }

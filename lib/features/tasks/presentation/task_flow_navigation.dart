@@ -30,7 +30,7 @@ abstract final class TaskFlowNavigation {
     BuildContext context, {
     required Task task,
   }) {
-    return Navigator.of(context).push<void>(
+    return Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[

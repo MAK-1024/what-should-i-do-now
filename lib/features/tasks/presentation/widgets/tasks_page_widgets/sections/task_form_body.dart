@@ -11,6 +11,7 @@ import 'package:wsidappp/features/categories/presentation/pages/add_category_pag
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/shared/task_selection_chip.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/shared/task_status_badge.dart';
+import 'package:wsidappp/shared/widgets/wsid_text_field.dart';
 
 /// Shared add/edit task form (`333:1834`, `446:3056`).
 class TaskFormBody extends StatelessWidget {
@@ -44,37 +45,10 @@ class TaskFormBody extends StatelessWidget {
   final String? Function(String?)? titleValidator;
 
   Future<void> _openCustomDuration(BuildContext context) async {
-    final l10n = context.l10n;
-    final TextEditingController minutesController = TextEditingController();
     final int? value = await showDialog<int>(
       context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: dialogContext.radius.lg),
-          title: Text(l10n.customDurationTitle),
-          content: TextField(
-            controller: minutesController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(hintText: l10n.customDurationHint),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () {
-                final int? parsed = int.tryParse(minutesController.text.trim());
-                if (parsed == null || parsed <= 0) return;
-                Navigator.of(dialogContext).pop(parsed);
-              },
-              child: Text(l10n.save),
-            ),
-          ],
-        );
-      },
+      builder: (_) => const _CustomDurationDialog(),
     );
-    minutesController.dispose();
     if (value != null) onDurationSelected(value);
   }
 
@@ -187,6 +161,52 @@ class TaskFormBody extends StatelessWidget {
   }
 }
 
+class _CustomDurationDialog extends StatefulWidget {
+  const _CustomDurationDialog();
+
+  @override
+  State<_CustomDurationDialog> createState() => _CustomDurationDialogState();
+}
+
+class _CustomDurationDialogState extends State<_CustomDurationDialog> {
+  final TextEditingController _minutesController = TextEditingController();
+
+  @override
+  void dispose() {
+    _minutesController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: context.radius.lg),
+      title: Text(l10n.customDurationTitle),
+      content: TextField(
+        controller: _minutesController,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(hintText: l10n.customDurationHint),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            final int? parsed = int.tryParse(_minutesController.text.trim());
+            if (parsed == null || parsed <= 0) return;
+            Navigator.of(context).pop(parsed);
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
 class _ChipSection extends StatelessWidget {
   const _ChipSection({required this.title, required this.child});
 
@@ -222,46 +242,11 @@ class _NotesField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = context.brand;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        WsidFieldLabel(label: label),
-        TextFormField(
-          controller: controller,
-          minLines: 2,
-          maxLines: 4,
-          style: context.typo.body.copyWith(color: brand.headlineText),
-          decoration: InputDecoration(
-            hintText: hintText,
-            hintStyle: context.typo.body.copyWith(color: brand.hintText),
-            filled: true,
-            fillColor: brand.inputFill,
-            alignLabelWithHint: true,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 16,
-            ),
-            prefixIcon: Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: Icon(Icons.notes_outlined, color: brand.iconMuted, size: 24),
-            ),
-            prefixIconConstraints: const BoxConstraints(minHeight: 48),
-            border: OutlineInputBorder(
-              borderRadius: context.radius.md,
-              borderSide: BorderSide(color: brand.inputBorder),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: context.radius.md,
-              borderSide: BorderSide(color: brand.inputBorder),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: context.radius.md,
-              borderSide: BorderSide(color: brand.inputBorderFocused, width: 1.5),
-            ),
-          ),
-        ),
-      ],
+    return WsidTextField(
+      controller: controller,
+      label: label,
+      hintText: hintText,
+      prefixIcon: Icons.notes_outlined,
     );
   }
 }

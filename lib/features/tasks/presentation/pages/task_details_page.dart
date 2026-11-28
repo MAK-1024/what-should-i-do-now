@@ -23,20 +23,27 @@ class TaskDetailsPage extends StatelessWidget {
   final Task task;
 
   Category? _category(CategoryState state) => state.maybeWhen(
-        loaded: (List<Category> categories, _) {
-          for (final Category item in categories) {
-            if (item.id == task.categoryId) return item;
-          }
-          return null;
-        },
-        orElse: () => null,
-      );
+    loaded: (List<Category> categories, _) {
+      for (final Category item in categories) {
+        if (item.id == task.categoryId) return item;
+      }
+      return null;
+    },
+    orElse: () => null,
+  );
 
   Future<void> _openEdit(BuildContext context, Task current) async {
-    await Navigator.of(context).push<Task?>(
+    await Navigator.of(context, rootNavigator: true).push<Task?>(
       MaterialPageRoute<Task?>(
-        builder: (_) => BlocProvider<TaskListCubit>.value(
-          value: context.read<TaskListCubit>(),
+        builder: (_) => MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<TaskListCubit>.value(
+              value: context.read<TaskListCubit>(),
+            ),
+            BlocProvider<CategoryCubit>.value(
+              value: context.read<CategoryCubit>(),
+            ),
+          ],
           child: EditTaskPage(task: current),
         ),
       ),
@@ -61,9 +68,9 @@ class TaskDetailsPage extends StatelessWidget {
 
   Future<void> _startTimer(BuildContext context, Task current) async {
     await context.read<TaskListCubit>().changeTaskStatus(
-          current,
-          TaskStatus.inProgress,
-        );
+      current,
+      TaskStatus.inProgress,
+    );
   }
 
   Future<void> _markDone(BuildContext context, Task current) async {
@@ -93,9 +100,7 @@ class TaskDetailsPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: context.brand.pageBackground,
-      appBar: WsidAppBar.sub(
-        title: l10n.screenTaskDetails,
-      ),
+      appBar: WsidAppBar.sub(title: l10n.screenTaskDetails),
       bottomNavigationBar: BlocBuilder<TaskListCubit, TaskListState>(
         builder: (BuildContext context, TaskListState state) {
           final Task current = state.taskById(task.id) ?? task;

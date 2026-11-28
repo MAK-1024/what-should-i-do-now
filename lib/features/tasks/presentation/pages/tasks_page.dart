@@ -2,23 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wsidappp/config/routes/route_list.dart';
+import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
-import 'package:wsidappp/core/constants/task_duration_presets.dart';
+import 'package:wsidappp/core/constants/category_appearance.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
+import 'package:wsidappp/features/categories/domain/entities/category.dart';
+import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_state.dart';
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
-import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_state.dart';
 import 'package:wsidappp/features/tasks/presentation/task_flow_navigation.dart';
-import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_category_filter_chips.dart';
+import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/dialogs/task_filter_sheet.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_group_list_section.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_search_bar.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/shared/task_status_badge.dart';
+import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
 import 'package:wsidappp/shared/widgets/wsid_icon_button.dart';
 import 'package:wsidappp/shared/widgets/wsid_tab_bar.dart';
 import 'package:wsidappp/shared/widgets/wsid_task_banner.dart';
-import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
 
 /// Tasks backlog divided into 'to do' (pending) and 'done' (completed) tabs.
 class TasksPage extends StatefulWidget {
@@ -28,80 +30,14 @@ class TasksPage extends StatefulWidget {
   State<TasksPage> createState() => _TasksPageState();
 }
 
-class _TaskFilters extends StatelessWidget {
-  const _TaskFilters({
-    required this.priority,
-    required this.durationRange,
-    required this.onPriorityChanged,
-    required this.onDurationChanged,
-  });
-
-  final TaskPriority? priority;
-  final RangeValues? durationRange;
-  final ValueChanged<TaskPriority?> onPriorityChanged;
-  final ValueChanged<RangeValues?> onDurationChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(l10n.priority, style: context.txt.titleSmall),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: <Widget>[
-            ChoiceChip(
-              label: Text(l10n.all),
-              selected: priority == null,
-              onSelected: (_) => onPriorityChanged(null),
-            ),
-            for (final TaskPriority value in TaskPriority.values)
-              ChoiceChip(
-                label: Text(value.label(l10n)),
-                selected: priority == value,
-                onSelected: (_) => onPriorityChanged(value),
-              ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Text(l10n.timeNeeded, style: context.txt.titleSmall),
-        const SizedBox(height: 8),
-        RangeSlider(
-          values:
-              durationRange ??
-              RangeValues(
-                TaskDurationPresets.minutes.first.toDouble(),
-                TaskDurationPresets.minutes.last.toDouble(),
-              ),
-          min: TaskDurationPresets.minutes.first.toDouble(),
-          max: TaskDurationPresets.minutes.last.toDouble(),
-          divisions: 11,
-          labels: RangeLabels(
-            '${durationRange?.start.round() ?? 5} min',
-            '${durationRange?.end.round() ?? 60} min',
-          ),
-          onChanged: (RangeValues value) => onDurationChanged(value),
-        ),
-        Text(
-          durationRange == null
-              ? l10n.all
-              : '${durationRange!.start.round()}-${durationRange!.end.round()} min',
-          style: context.txt.bodySmall,
-        ),
-      ],
-    );
-  }
-}
-
 class _TasksPageState extends State<TasksPage> {
   static const EdgeInsets _hPadding = EdgeInsets.symmetric(horizontal: 20);
   int _selectedTabIndex = 0;
-  bool _showFilters = false;
-  TaskPriority? _priorityFilter;
-  RangeValues? _durationRange;
+  final Set<TaskPriority> _selectedPriorities = <TaskPriority>{};
+  final Set<String> _selectedCategoryIds = <String>{};
+
+  bool get _hasActiveFilters =>
+      _selectedPriorities.isNotEmpty || _selectedCategoryIds.isNotEmpty;
 
   @override
   void initState() {
@@ -111,9 +47,10 @@ class _TasksPageState extends State<TasksPage> {
   }
 
   void _resetFilters() {
-    _priorityFilter = null;
-    _durationRange = null;
-    _showFilters = false;
+    setState(() {
+      _selectedPriorities.clear();
+      _selectedCategoryIds.clear();
+    });
     final TaskListCubit cubit = context.read<TaskListCubit>();
     cubit.setStatusFilter(null);
     cubit.setCategoryFilter(null);
@@ -124,6 +61,36 @@ class _TasksPageState extends State<TasksPage> {
     context.read<TaskListCubit>().loadTasks(),
     context.read<CategoryCubit>().loadCategories(),
   ]);
+
+  Future<void> _openFilterSheet() async {
+    final TaskFilterResult? result = await TaskFilterSheet.show(
+      context,
+      initialPriorities: _selectedPriorities,
+      initialCategoryIds: _selectedCategoryIds,
+    );
+    if (result != null && mounted) {
+      setState(() {
+        _selectedPriorities
+          ..clear()
+          ..addAll(result.selectedPriorities);
+        _selectedCategoryIds
+          ..clear()
+          ..addAll(result.selectedCategoryIds);
+      });
+    }
+  }
+
+  void _removeCategoryFilter(String categoryId) {
+    setState(() {
+      _selectedCategoryIds.remove(categoryId);
+    });
+  }
+
+  void _removePriorityFilter(TaskPriority priority) {
+    setState(() {
+      _selectedPriorities.remove(priority);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -141,13 +108,13 @@ class _TasksPageState extends State<TasksPage> {
       );
     });
 
-    final Map<String, String> categoryNames = context
-        .select<CategoryCubit, Map<String, String>>((CategoryCubit cubit) {
+    final Map<String, Category> categoriesById = context
+        .select<CategoryCubit, Map<String, Category>>((CategoryCubit cubit) {
           return cubit.state.maybeWhen(
-            loaded: (categories, _) => <String, String>{
-              for (final category in categories) category.id: category.name,
+            loaded: (categories, _) => <String, Category>{
+              for (final category in categories) category.id: category,
             },
-            orElse: () => const <String, String>{},
+            orElse: () => const <String, Category>{},
           );
         });
 
@@ -178,7 +145,7 @@ class _TasksPageState extends State<TasksPage> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.only(top: 16, bottom: 32),
               children: <Widget>[
-                // 1. Search Bar & Filter Icon Button
+                // 1. Search Bar & Filter Icon Button (Figma: 494:3359)
                 Padding(
                   padding: _hPadding,
                   child: Row(
@@ -188,53 +155,84 @@ class _TasksPageState extends State<TasksPage> {
                       WsidIconButton(
                         icon: Icons.filter_alt_outlined,
                         tooltip: 'Filter',
-                        variant: _showFilters
+                        variant: _hasActiveFilters
                             ? WsidIconButtonVariant.filled
                             : WsidIconButtonVariant.outlined,
                         size: WsidIconButtonSize.medium,
                         borderRadius: context.radius.md,
-                        onPressed: () =>
-                            setState(() => _showFilters = !_showFilters),
+                        onPressed: _openFilterSheet,
                       ),
                     ],
                   ),
                 ),
 
-                if (_showFilters) ...<Widget>[
+                // 2. Active Filter Row (Figma: 494:3531)
+                if (_hasActiveFilters) ...<Widget>[
                   const SizedBox(height: 16),
                   Padding(
                     padding: _hPadding,
-                    child: _TaskFilters(
-                      priority: _priorityFilter,
-                      durationRange: _durationRange,
-                      onPriorityChanged: (TaskPriority? value) =>
-                          setState(() => _priorityFilter = value),
-                      onDurationChanged: (RangeValues? value) => setState(() {
-                        if (value != null &&
-                            value.start ==
-                                TaskDurationPresets.minutes.first.toDouble() &&
-                            value.end ==
-                                TaskDurationPresets.minutes.last.toDouble()) {
-                          _durationRange = null;
-                        } else {
-                          _durationRange = value;
-                        }
-                      }),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        Expanded(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: <Widget>[
+                                for (final String catId in _selectedCategoryIds)
+                                  if (categoriesById.containsKey(
+                                    catId,
+                                  )) ...<Widget>[
+                                    _ActiveCategoryBadge(
+                                      category: categoriesById[catId],
+                                      onRemove: () =>
+                                          _removeCategoryFilter(catId),
+                                    ),
+                                    const SizedBox(width: 12),
+                                  ],
+                                for (final TaskPriority priority
+                                    in _selectedPriorities) ...<Widget>[
+                                  _ActivePriorityBadge(
+                                    priority: priority,
+                                    onRemove: () =>
+                                        _removePriorityFilter(priority),
+                                  ),
+                                  const SizedBox(width: 12),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        TextButton(
+                          onPressed: _resetFilters,
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            foregroundColor: AppColors.green500,
+                            textStyle: context.typo.title1Bold,
+                          ),
+                          child: Text(l10n.resetFilter),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  const TaskCategoryFilterChips(padding: _hPadding),
                 ],
                 const SizedBox(height: 20),
 
-                // 2. Task Banner (in-progress or empty prompt)
+                // 3. Task Banner (in-progress or empty prompt)
                 Padding(
                   padding: _hPadding,
                   child: activeTask != null
                       ? WsidTaskBanner(
                           label: l10n.inProgress,
                           title: activeTask.title,
-                          subtitle: categoryNames[activeTask.categoryId] ??
+                          subtitle:
+                              categoriesById[activeTask.categoryId]?.name ??
                               l10n.uncategorized,
                           actionLabel: l10n.startTask,
                           onAction: () => TaskFlowNavigation.openTaskDetails(
@@ -253,7 +251,7 @@ class _TasksPageState extends State<TasksPage> {
                 ),
                 const SizedBox(height: 20),
 
-                // 3. Tab Bar: "to do" | "done"
+                // 4. Tab Bar: "to do" | "done"
                 Padding(
                   padding: _hPadding,
                   child: WsidTabBar(
@@ -266,21 +264,108 @@ class _TasksPageState extends State<TasksPage> {
                 ),
                 const SizedBox(height: 20),
 
-                // 4. Tab Content: Either 'to do' (pending) or 'done' (completed)
+                // 5. Tab Content: Either 'to do' (pending) or 'done' (completed)
                 Padding(
                   padding: _hPadding,
                   child: TaskGroupListSection(
                     targetStatus: isToDoTab
                         ? TaskStatus.pending
                         : TaskStatus.completed,
-                    priorityFilter: _priorityFilter,
-                    durationRange: _durationRange,
+                    selectedPriorities: _selectedPriorities,
+                    selectedCategoryIds: _selectedCategoryIds,
                     onResetFilters: _resetFilters,
                   ),
                 ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Active filter chip for category matching Figma node `494:3519`
+class _ActiveCategoryBadge extends StatelessWidget {
+  const _ActiveCategoryBadge({required this.category, required this.onRemove});
+
+  final Category? category;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorOption = CategoryAppearance.colorForHex(category?.color);
+    final String label = category?.name ?? context.l10n.uncategorized;
+
+    return Material(
+      color: colorOption.iconCircleColor.withValues(alpha: 0.5),
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            InkWell(
+              onTap: onRemove,
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: Icon(
+                  Icons.close,
+                  size: 14,
+                  color: colorOption.foregroundColor,
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: context.typo.captionBold.copyWith(
+                color: colorOption.foregroundColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Active filter chip for priority matching Figma node `494:3527`
+class _ActivePriorityBadge extends StatelessWidget {
+  const _ActivePriorityBadge({required this.priority, required this.onRemove});
+
+  final TaskPriority priority;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color = priority.color(context);
+    final String label = priority.label(context.l10n);
+
+    return Material(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            InkWell(
+              onTap: onRemove,
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: Icon(Icons.close, size: 14, color: color),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(label, style: context.typo.captionBold.copyWith(color: color)),
+          ],
         ),
       ),
     );

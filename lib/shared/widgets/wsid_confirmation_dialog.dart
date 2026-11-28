@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/shared/widgets/floating_mascot.dart';
-import 'package:wsidappp/shared/widgets/wsid_button.dart';
 
 /// Standard rounded confirmation dialog matching Figma design system.
 class WsidConfirmationDialog extends StatelessWidget {
@@ -60,7 +60,9 @@ class WsidConfirmationDialog extends StatelessWidget {
     final l10n = context.l10n;
     final bool isLight = context.isLightTheme;
     final bg = isLight ? context.brand.cardFill : context.colors.surface;
-    final border = isLight ? context.brand.cardBorder : context.colors.outlineVariant;
+    final border = isLight
+        ? context.brand.cardBorder
+        : context.colors.outlineVariant;
 
     return Dialog(
       backgroundColor: bg,
@@ -110,10 +112,8 @@ class WsidConfirmationDialog extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: context.typo.h3Bold.copyWith(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: isLight ? context.colors.primary : context.brand.headlineText,
+              style: context.typo.h1Bold.copyWith(
+                color: isLight ? AppColors.green800 : context.brand.headlineText,
               ),
             ),
             const SizedBox(height: 10),
@@ -122,10 +122,8 @@ class WsidConfirmationDialog extends StatelessWidget {
               child: Text(
                 message,
                 textAlign: TextAlign.center,
-                style: context.screenSubtitleStyle.copyWith(
-                  fontSize: 14.5,
-                  height: 1.45,
-                  color: context.brand.bodyText,
+                style: context.typo.title1.copyWith(
+                  color: AppColors.grey500,
                 ),
               ),
             ),
@@ -133,35 +131,59 @@ class WsidConfirmationDialog extends StatelessWidget {
             Row(
               children: <Widget>[
                 Expanded(
-                  child: WsidButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    label: cancelLabel ?? l10n.cancel,
-                    variant: WsidButtonVariant.outlined,
-                    size: WsidButtonSize.medium,
+                  child: SizedBox(
+                    height: 48,
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: AppColors.green500),
+                        foregroundColor: AppColors.green700,
+                        textStyle: context.typo.title1Bold,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: context.radius.lg,
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                      ),
+                      child: Text(cancelLabel ?? l10n.cancel),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: isDestructive
-                      ? FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: context.colors.error,
-                            foregroundColor: context.colors.onError,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: context.radius.lg,
+                  child: SizedBox(
+                    height: 48,
+                    child: isDestructive
+                        ? FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: isLight
+                                  ? AppColors.error500
+                                  : context.colors.error,
+                              foregroundColor: context.colors.onError,
+                              textStyle: context.typo.title1Bold,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: context.radius.lg,
+                              ),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
                             ),
-                            minimumSize: const Size.fromHeight(48),
-                            textStyle: context.typo.title1Bold,
+                            onPressed: () => Navigator.of(context).pop(true),
+                            child: Text(confirmLabel),
+                          )
+                        : FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.green500,
+                              foregroundColor: Colors.white,
+                              textStyle: context.typo.title1Bold,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: context.radius.lg,
+                              ),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                            ),
+                            onPressed: () => Navigator.of(context).pop(true),
+                            child: Text(confirmLabel),
                           ),
-                          onPressed: () => Navigator.of(context).pop(true),
-                          child: Text(confirmLabel),
-                        )
-                      : WsidButton(
-                          onPressed: () => Navigator.of(context).pop(true),
-                          label: confirmLabel,
-                          variant: WsidButtonVariant.primary,
-                          size: WsidButtonSize.medium,
-                        ),
+                  ),
                 ),
               ],
             ),

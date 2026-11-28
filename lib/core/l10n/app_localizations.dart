@@ -19,8 +19,9 @@ class AppLocalizations {
 
   static const String fallbackLanguageCode = 'en';
 
-  static bool isSupported(String languageCode) => supportedLocales
-      .any((Locale locale) => locale.languageCode == languageCode);
+  static bool isSupported(String languageCode) => supportedLocales.any(
+    (Locale locale) => locale.languageCode == languageCode,
+  );
 
   static AppLocalizations of(BuildContext context) =>
       Localizations.of<AppLocalizations>(context, AppLocalizations) ??
@@ -31,7 +32,8 @@ class AppLocalizations {
         ? locale.languageCode
         : fallbackLanguageCode;
     final String? value =
-        _dictionary[languageCode]?[key] ?? _dictionary[fallbackLanguageCode]?[key];
+        _dictionary[languageCode]?[key] ??
+        _dictionary[fallbackLanguageCode]?[key];
     assert(value != null, 'Missing localization key: $key');
     return value ?? key;
   }
@@ -125,6 +127,10 @@ class AppLocalizations {
   String get screenEditTask => _t('screenEditTask');
   String get toDo => _t('toDo');
   String get done => _t('done');
+  String get filterYourTasks => _t('filterYourTasks');
+  String get filterYourTasksSubtitle => _t('filterYourTasksSubtitle');
+  String get resetFilter => _t('resetFilter');
+  String get apply => _t('apply');
   String get noCompletedTasks => _t('noCompletedTasks');
   String get noCompletedTasksSubtitle => _t('noCompletedTasksSubtitle');
   String get noTaskInProgress => _t('noTaskInProgress');
@@ -303,15 +309,16 @@ class AppLocalizations {
   String get confirm => _t('confirm');
   String get delete => _t('delete');
 
-  static const Map<String, Map<String, String>> _dictionary =
-      <String, Map<String, String>>{
+  static const Map<String, Map<String, String>>
+  _dictionary = <String, Map<String, String>>{
     'en': <String, String>{
       'appTitle': 'WSID?',
       'brandHeader': 'What should\nI do now?',
       'stuckInTasks': 'stuck in your tasks?',
       'weWillPickTask': 'we will pick a task for you',
       'cantDecideTitle': "Can't decide? We've got you!",
-      'cantDecideSubtitle': "We'll pick one of your tasks at random, you can skip the endless.",
+      'cantDecideSubtitle':
+          "We'll pick one of your tasks at random, you can skip the endless.",
       'pickForMe': 'pick for me',
       'pickingForYou': 'picking for you…',
       'pickingForYouSubtitle': 'hang tight while we find your task',
@@ -339,11 +346,14 @@ class AppLocalizations {
       'priorityLow': 'Low priority',
       'priority': 'Priority',
       'statusHelperPending': 'This task is ready for a future selection.',
-      'statusHelperInProgress': 'Keep going when it feels right. Your progress is saved.',
-      'statusHelperCompleted': 'Need another pass? Reopen it whenever you\'re ready.',
+      'statusHelperInProgress':
+          'Keep going when it feels right. Your progress is saved.',
+      'statusHelperCompleted':
+          'Need another pass? Reopen it whenever you\'re ready.',
       'deleteTask': 'Delete Task',
       'deleteTaskConfirm': 'Are you sure you want to delete "{title}"?',
-      'activeTaskExists': 'You already have a task in progress. Finish or return it first.',
+      'activeTaskExists':
+          'You already have a task in progress. Finish or return it first.',
       'noTasksMatch': 'No tasks match your filters.',
       'clearSearch': 'Clear search',
       'close': 'Close',
@@ -386,6 +396,10 @@ class AppLocalizations {
       'screenEditTask': 'edit task',
       'toDo': 'to do',
       'done': 'done',
+      'filterYourTasks': 'filter your tasks',
+      'filterYourTasksSubtitle': 'find your tasks easily',
+      'resetFilter': 'reset filter',
+      'apply': 'apply',
       'noCompletedTasks': 'no completed tasks',
       'noCompletedTasksSubtitle':
           'finished tasks show up here. let\'s get to it!',
@@ -393,8 +407,7 @@ class AppLocalizations {
       'noTaskInProgressSubtitle': 'choose a task or roll for a suggestion',
       'suggestTaskAction': 'suggest task',
       'activeTaskLimitWarningTitle': 'one task at a time!',
-      'activeTaskLimitWarningMessage':
-          'You already have a task in progress. Complete it first before picking another one.',
+      'activeTaskLimitWarningMessage': 'You already have a task in progress. Complete it first before picking another one.',
       'screenTaskDetails': 'task details',
       'taskNameLabel': 'task name',
       'taskNamePlaceholder': 'read 10 pages',
@@ -438,10 +451,8 @@ class AppLocalizations {
       'categoryNameRequired': 'Please enter a category name',
       'colorTag': 'Color Tag',
       'noCategoriesTitle': 'No categories yet',
-      'noCategoriesBody':
-          'Create categories to organize your tasks and streamline suggestions.',
-      'deleteCategoryConfirm':
-          'Are you sure you want to delete "{name}"? Tasks associated with this category will not be deleted.',
+      'noCategoriesBody': 'Create categories to organize your tasks and streamline suggestions.',
+      'deleteCategoryConfirm': 'Are you sure you want to delete "{name}"? Tasks associated with this category will not be deleted.',
       'profile': 'Profile',
       'settings': 'Settings',
       'menuWelcome': 'welcome,',
@@ -457,8 +468,7 @@ class AppLocalizations {
       'nameTooShort': 'Name must be at least 2 characters.',
       'pushNotifications': 'Push Notifications',
       'notificationPermissionTitle': 'Stay on track with reminders',
-      'notificationPermissionBody':
-          'WSID? can send local reminders when a task timer ends and celebrate when you finish. You can change this anytime in Profile.',
+      'notificationPermissionBody': 'WSID? can send local reminders when a task timer ends and celebrate when you finish. You can change this anytime in Profile.',
       'allowNotifications': 'Allow notifications',
       'notNow': 'Not now',
       'reminderTime': 'Daily Reminder Time',
@@ -475,13 +485,11 @@ class AppLocalizations {
       'logOut': 'Log Out',
       'logOutConfirm': 'Are you sure you want to log out?',
       'logOutTitle': 'are you sure to log out?',
-      'logOutSubtitle':
-          'Taking a little break? Your tasks will be right here when you come back.',
+      'logOutSubtitle': 'Taking a little break? Your tasks will be right here when you come back.',
       'logoutButton': 'logout',
       'deleteAccount': 'Delete Account',
       'deleteAccountSubtitle': 'This action is permanent and cannot be undone.',
-      'deleteAccountConfirm':
-          'Your account and all associated data will be permanently deleted. This action cannot be undone.',
+      'deleteAccountConfirm': 'Your account and all associated data will be permanently deleted. This action cannot be undone.',
       'signIn': 'Sign In',
       'signUp': 'Sign Up',
       'email': 'Email',
@@ -494,8 +502,7 @@ class AppLocalizations {
       'passwordTooShort': 'Password must be at least 6 characters',
       'privacyPolicy': 'Privacy Policy',
       'termsOfService': 'Terms of Service',
-      'authLegalDisclaimer':
-          'By continuing, you agree to our Terms of Service and Privacy Policy.',
+      'authLegalDisclaimer': 'By continuing, you agree to our Terms of Service and Privacy Policy.',
       'noCategoriesAvailable': 'No categories available',
       'createCategoryFirst':
           'Please create at least one category before adding tasks.',
@@ -510,8 +517,7 @@ class AppLocalizations {
       'deleteCategoryTooltip': 'Delete Category',
       'retry': 'Retry',
       'offlineTitle': "Looks like you're offline!",
-      'offlineSubtitle':
-          'Looks like your internet connection took a little break. Check your connection and try again!',
+      'offlineSubtitle': 'Looks like your internet connection took a little break. Check your connection and try again!',
       'somethingWentWrong': 'Something went wrong',
       'cancel': 'Cancel',
       'cancelButton': 'cancel',
@@ -520,14 +526,11 @@ class AppLocalizations {
       'delete': 'Delete',
       // Onboarding
       'onboardingTitle1': 'stuck on what to do?',
-      'onboardingSubtitle1':
-          'Give it a spin and let us pick one task for you, no overthinking required.',
+      'onboardingSubtitle1': 'Give it a spin and let us pick one task for you, no overthinking required.',
       'onboardingTitle2': 'clear your head',
-      'onboardingSubtitle2':
-          'add everything on your mind, big or small, and organize tasks into simple categories.',
+      'onboardingSubtitle2': 'add everything on your mind, big or small, and organize tasks into simple categories.',
       'onboardingTitle3': 'one task at a time',
-      'onboardingSubtitle3':
-          'Start your timer, focus on what\'s in front of you, and celebrate every small win.',
+      'onboardingSubtitle3': 'Start your timer, focus on what\'s in front of you, and celebrate every small win.',
       'skip': 'skip',
       'next': 'next',
       'getStarted': 'get started',
@@ -587,11 +590,13 @@ class AppLocalizations {
       'priorityLow': 'أولوية منخفضة',
       'priority': 'الأولوية',
       'statusHelperPending': 'هذه المهمة جاهزة لاختيار قادم.',
-      'statusHelperInProgress': 'تابع عندما تشعر بأن الوقت مناسب. تقدّمك محفوظ.',
+      'statusHelperInProgress':
+          'تابع عندما تشعر بأن الوقت مناسب. تقدّمك محفوظ.',
       'statusHelperCompleted': 'تحتاج إلى جولة أخرى؟ أعد فتحها متى شئت.',
       'deleteTask': 'حذف المهمة',
       'deleteTaskConfirm': 'هل أنت متأكد من حذف "{title}"؟',
-      'activeTaskExists': 'لديك مهمة قيد التنفيذ بالفعل. أنهِها أو أرجعها أولاً.',
+      'activeTaskExists':
+          'لديك مهمة قيد التنفيذ بالفعل. أنهِها أو أرجعها أولاً.',
       'noTasksMatch': 'لا توجد مهام تطابق عوامل التصفية.',
       'clearSearch': 'مسح البحث',
       'close': 'إغلاق',
@@ -634,6 +639,10 @@ class AppLocalizations {
       'screenEditTask': 'تعديل المهمة',
       'toDo': 'قيد الانتظار',
       'done': 'مكتملة',
+      'filterYourTasks': 'فلترة مهامك',
+      'filterYourTasksSubtitle': 'اعثر على مهامك بسهولة',
+      'resetFilter': 'إعادة تعيين الفلتر',
+      'apply': 'تطبيق',
       'noCompletedTasks': 'لا توجد مهام مكتملة',
       'noCompletedTasksSubtitle': 'المهام المنجزة تظهر هنا. فلنبدأ الإنجاز!',
       'noTaskInProgress': 'لا توجد لديك مهمة قيد التنفيذ',
@@ -679,8 +688,7 @@ class AppLocalizations {
       'colorTag': 'لون الوسم',
       'noCategoriesTitle': 'لا توجد فئات بعد',
       'noCategoriesBody': 'أنشئ فئات لتنظيم مهامك وتحسين الاقتراحات.',
-      'deleteCategoryConfirm':
-          'هل أنت متأكد من حذف "{name}"؟ لن يتم حذف المهام المرتبطة بهذه الفئة.',
+      'deleteCategoryConfirm': 'هل أنت متأكد من حذف "{name}"؟ لن يتم حذف المهام المرتبطة بهذه الفئة.',
       'categoryNameLabel': 'اسم الفئة',
       'categoryNamePlaceholder': 'اسم الفئة',
       'chooseAColor': 'اختر لوناً',
@@ -703,8 +711,7 @@ class AppLocalizations {
       'nameTooShort': 'يجب أن يتكون الاسم من حرفين على الأقل.',
       'pushNotifications': 'الإشعارات الفورية',
       'notificationPermissionTitle': 'ابقَ على المسار مع التذكيرات',
-      'notificationPermissionBody':
-          'يمكن لـ WSID? إرسال تذكيرات محلية عند انتهاء مؤقت المهمة والاحتفال عند الإنجاز. يمكنك تغيير ذلك في أي وقت من الملف الشخصي.',
+      'notificationPermissionBody': 'يمكن لـ WSID? إرسال تذكيرات محلية عند انتهاء مؤقت المهمة والاحتفال عند الإنجاز. يمكنك تغيير ذلك في أي وقت من الملف الشخصي.',
       'allowNotifications': 'السماح بالإشعارات',
       'notNow': 'ليس الآن',
       'reminderTime': 'وقت التذكير اليومي',
@@ -716,17 +723,16 @@ class AppLocalizations {
       'themeDark': 'داكن',
       'language': 'اللغة',
       'aboutApp': 'عن التطبيق',
-      'aboutAppDescription': 'أداة تركيز تساعدك على اختيار ما تعمل عليه تالياً.',
+      'aboutAppDescription':
+          'أداة تركيز تساعدك على اختيار ما تعمل عليه تالياً.',
       'logOut': 'تسجيل الخروج',
       'logOutConfirm': 'هل أنت متأكد من تسجيل الخروج؟',
       'logOutTitle': 'هل أنت متأكد من تسجيل الخروج؟',
-      'logOutSubtitle':
-          'استراحة قصيرة؟ مهامك ستكون هنا بانتظارك عند عودتك.',
+      'logOutSubtitle': 'استراحة قصيرة؟ مهامك ستكون هنا بانتظارك عند عودتك.',
       'logoutButton': 'تسجيل الخروج',
       'deleteAccount': 'حذف الحساب',
       'deleteAccountSubtitle': 'هذا الإجراء نهائي ولا يمكن التراجع عنه.',
-      'deleteAccountConfirm':
-          'سيتم حذف حسابك وجميع البيانات المرتبطة به نهائياً. لا يمكن التراجع عن هذا الإجراء.',
+      'deleteAccountConfirm': 'سيتم حذف حسابك وجميع البيانات المرتبطة به نهائياً. لا يمكن التراجع عن هذا الإجراء.',
       'signIn': 'تسجيل الدخول',
       'signUp': 'إنشاء حساب',
       'email': 'البريد الإلكتروني',
@@ -767,8 +773,7 @@ class AppLocalizations {
       'onboardingSubtitle1':
           'أدِر العجلة ودعنا نختار لك مهمة واحدة، بلا تفكير زائد.',
       'onboardingTitle2': 'صفِّ ذهنك',
-      'onboardingSubtitle2':
-          'أضف كل ما يشغل بالك، كبيراً كان أو صغيراً، ونظّم مهامك في فئات بسيطة.',
+      'onboardingSubtitle2': 'أضف كل ما يشغل بالك، كبيراً كان أو صغيراً، ونظّم مهامك في فئات بسيطة.',
       'onboardingTitle3': 'مهمة واحدة في كل مرة',
       'onboardingSubtitle3':
           'شغّل المؤقت، وركّز على ما أمامك، واحتفل بكل إنجاز صغير.',
@@ -806,7 +811,8 @@ class AppLocalizations {
       'cantDecideSubtitle': 'Sceglieremo una delle tue attività a caso, così puoi evitare l\'indecisione.',
       'pickForMe': 'scegli per me',
       'pickingForYou': 'stiamo scegliendo per te…',
-      'pickingForYouSubtitle': 'aspetta un attimo mentre troviamo la tua attività',
+      'pickingForYouSubtitle':
+          'aspetta un attimo mentre troviamo la tua attività',
       'taskDescription': 'descrizione attività',
       'heresYourPick': 'ecco la tua scelta',
       'readyToStart': 'pronto a iniziare?',
@@ -831,9 +837,12 @@ class AppLocalizations {
       'priorityMedium': 'Priorità media',
       'priorityLow': 'Priorità bassa',
       'priority': 'Priorità',
-      'statusHelperPending': 'Questa attività è pronta per una selezione futura.',
-      'statusHelperInProgress': 'Continua quando ti senti pronto. I tuoi progressi sono salvati.',
-      'statusHelperCompleted': 'Serve un altro passaggio? Riaprila quando vuoi.',
+      'statusHelperPending':
+          'Questa attività è pronta per una selezione futura.',
+      'statusHelperInProgress':
+          'Continua quando ti senti pronto. I tuoi progressi sono salvati.',
+      'statusHelperCompleted':
+          'Serve un altro passaggio? Riaprila quando vuoi.',
       'deleteTask': 'Elimina attività',
       'deleteTaskConfirm': 'Vuoi davvero eliminare "{title}"?',
       'activeTaskExists': 'Hai già un\'attività in corso. Completala o rimettila in sospeso prima.',
@@ -856,7 +865,8 @@ class AppLocalizations {
       'notificationsSubtitle': 'Promemoria per la tua attività in corso',
       'newTask': 'Nuova attività',
       'couldNotOpenLink': 'Impossibile aprire il link',
-      'noPendingTasksShort': 'Niente in sospeso. Aggiungi un\'attività per iniziare.',
+      'noPendingTasksShort':
+          'Niente in sospeso. Aggiungi un\'attività per iniziare.',
       'uncategorized': 'Senza categoria',
       'minutesLong': '{n} min',
       'minutesShort': '{n} min',
@@ -879,15 +889,21 @@ class AppLocalizations {
       'screenEditTask': 'modifica attività',
       'toDo': 'da fare',
       'done': 'completate',
+      'filterYourTasks': 'filtra le tue attività',
+      'filterYourTasksSubtitle': 'trova facilmente le tue attività',
+      'resetFilter': 'reimposta filtro',
+      'fromTime': 'da',
+      'toTime': 'a',
+      'apply': 'applica',
       'noCompletedTasks': 'nessuna attività completata',
       'noCompletedTasksSubtitle':
           'le attività completate appariranno qui. mettiamoci al lavoro!',
       'noTaskInProgress': 'non hai un\'attività in corso',
-      'noTaskInProgressSubtitle': 'scegli un\'attività o chiedi un suggerimento',
+      'noTaskInProgressSubtitle':
+          'scegli un\'attività o chiedi un suggerimento',
       'suggestTaskAction': 'suggerisci attività',
       'activeTaskLimitWarningTitle': 'un\'attività alla volta!',
-      'activeTaskLimitWarningMessage':
-          'Hai già un\'attività in corso. Completala prima di sceglierne un\'altra.',
+      'activeTaskLimitWarningMessage': 'Hai già un\'attività in corso. Completala prima di sceglierne un\'altra.',
       'screenTaskDetails': 'dettagli attività',
       'taskNameLabel': 'nome attività',
       'taskNamePlaceholder': 'leggi 10 pagine',
@@ -924,10 +940,8 @@ class AppLocalizations {
       'categoryNameRequired': 'Inserisci un nome per la categoria',
       'colorTag': 'Colore etichetta',
       'noCategoriesTitle': 'Nessuna categoria',
-      'noCategoriesBody':
-          'Crea categorie per organizzare le tue attività e migliorare i suggerimenti.',
-      'deleteCategoryConfirm':
-          'Vuoi davvero eliminare "{name}"? Le attività associate a questa categoria non verranno eliminate.',
+      'noCategoriesBody': 'Crea categorie per organizzare le tue attività e migliorare i suggerimenti.',
+      'deleteCategoryConfirm': 'Vuoi davvero eliminare "{name}"? Le attività associate a questa categoria non verranno eliminate.',
       'categoryNameLabel': 'nome categoria',
       'categoryNamePlaceholder': 'nome categoria',
       'chooseAColor': 'scegli un colore',
@@ -950,8 +964,7 @@ class AppLocalizations {
       'nameTooShort': 'Il nome deve contenere almeno 2 caratteri.',
       'pushNotifications': 'Notifiche push',
       'notificationPermissionTitle': 'Resta in carreggiata con i promemoria',
-      'notificationPermissionBody':
-          'WSID? può inviare promemoria locali alla fine del timer di un\'attività e festeggiare i completamenti. Puoi modificarlo in Profilo.',
+      'notificationPermissionBody': 'WSID? può inviare promemoria locali alla fine del timer di un\'attività e festeggiare i completamenti. Puoi modificarlo in Profilo.',
       'allowNotifications': 'Consenti notifiche',
       'notNow': 'Non ora',
       'reminderTime': 'Orario del promemoria',
@@ -968,14 +981,12 @@ class AppLocalizations {
       'logOut': 'Esci',
       'logOutConfirm': 'Sei sicuro di voler uscire?',
       'logOutTitle': 'sei sicuro di voler uscire?',
-      'logOutSubtitle':
-          'Ti prendi una piccola pausa? Le tue attività saranno qui ad aspettarti al tuo ritorno.',
+      'logOutSubtitle': 'Ti prendi una piccola pausa? Le tue attività saranno qui ad aspettarti al tuo ritorno.',
       'logoutButton': 'esci',
       'deleteAccount': 'Elimina account',
       'deleteAccountSubtitle':
           'Questa azione è permanente e non può essere annullata.',
-      'deleteAccountConfirm':
-          'Il tuo account e tutti i dati associati verranno eliminati definitivamente. Questa azione non può essere annullata.',
+      'deleteAccountConfirm': 'Il tuo account e tutti i dati associati verranno eliminati definitivamente. Questa azione non può essere annullata.',
       'signIn': 'Accedi',
       'signUp': 'Registrati',
       'email': 'Email',
@@ -988,8 +999,7 @@ class AppLocalizations {
       'passwordTooShort': 'La password deve contenere almeno 6 caratteri',
       'privacyPolicy': 'Informativa sulla privacy',
       'termsOfService': 'Termini di servizio',
-      'authLegalDisclaimer':
-          'Continuando, accetti i nostri Termini di servizio e l\'Informativa sulla privacy.',
+      'authLegalDisclaimer': 'Continuando, accetti i nostri Termini di servizio e l\'Informativa sulla privacy.',
       'noCategoriesAvailable': 'Nessuna categoria disponibile',
       'createCategoryFirst':
           'Crea almeno una categoria prima di aggiungere attività.',
@@ -1004,8 +1014,7 @@ class AppLocalizations {
       'deleteCategoryTooltip': 'Elimina categoria',
       'retry': 'Riprova',
       'offlineTitle': "Sembra che tu sia offline!",
-      'offlineSubtitle':
-          'Sembra che la tua connessione internet si sia interrotta. Controlla la connessione e riprova!',
+      'offlineSubtitle': 'Sembra che la tua connessione internet si sia interrotta. Controlla la connessione e riprova!',
       'somethingWentWrong': 'Qualcosa è andato storto',
       'cancel': 'Annulla',
       'cancelButton': 'annulla',
@@ -1014,14 +1023,11 @@ class AppLocalizations {
       'delete': 'Elimina',
       // Onboarding
       'onboardingTitle1': 'non sai cosa fare?',
-      'onboardingSubtitle1':
-          'Fai girare la ruota e lascia che scegliamo un\'attività per te, senza pensarci troppo.',
+      'onboardingSubtitle1': 'Fai girare la ruota e lascia che scegliamo un\'attività per te, senza pensarci troppo.',
       'onboardingTitle2': 'libera la mente',
-      'onboardingSubtitle2':
-          'aggiungi tutto ciò che hai in mente, grande o piccolo, e organizza le attività in semplici categorie.',
+      'onboardingSubtitle2': 'aggiungi tutto ciò che hai in mente, grande o piccolo, e organizza le attività in semplici categorie.',
       'onboardingTitle3': 'un\'attività alla volta',
-      'onboardingSubtitle3':
-          'Avvia il timer, concentrati su ciò che hai davanti e festeggia ogni piccola vittoria.',
+      'onboardingSubtitle3': 'Avvia il timer, concentrati su ciò che hai davanti e festeggia ogni piccola vittoria.',
       'skip': 'salta',
       'next': 'avanti',
       'getStarted': 'inizia',

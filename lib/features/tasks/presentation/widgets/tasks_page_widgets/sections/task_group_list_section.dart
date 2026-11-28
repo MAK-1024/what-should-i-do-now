@@ -22,13 +22,15 @@ class TaskGroupListSection extends StatelessWidget {
     super.key,
     this.targetStatus = TaskStatus.pending,
     this.priorityFilter,
-    this.durationRange,
+    this.selectedPriorities,
+    this.selectedCategoryIds,
     this.onResetFilters,
   });
 
   final TaskStatus targetStatus;
   final TaskPriority? priorityFilter;
-  final RangeValues? durationRange;
+  final Set<TaskPriority>? selectedPriorities;
+  final Set<String>? selectedCategoryIds;
   final VoidCallback? onResetFilters;
 
   @override
@@ -53,10 +55,14 @@ class TaskGroupListSection extends StatelessWidget {
               if (priorityFilter != null && task.priority != priorityFilter) {
                 return false;
               }
-              if (durationRange != null &&
-                  (task.estimatedDuration == null ||
-                      task.estimatedDuration! < durationRange!.start ||
-                      task.estimatedDuration! > durationRange!.end)) {
+              if (selectedPriorities != null &&
+                  selectedPriorities!.isNotEmpty &&
+                  !selectedPriorities!.contains(task.priority)) {
+                return false;
+              }
+              if (selectedCategoryIds != null &&
+                  selectedCategoryIds!.isNotEmpty &&
+                  !selectedCategoryIds!.contains(task.categoryId)) {
                 return false;
               }
               return true;
@@ -65,7 +71,8 @@ class TaskGroupListSection extends StatelessWidget {
             final bool isFiltered = searchQuery.trim().isNotEmpty ||
                 filterCategoryId != null ||
                 priorityFilter != null ||
-                durationRange != null;
+                (selectedPriorities != null && selectedPriorities!.isNotEmpty) ||
+                (selectedCategoryIds != null && selectedCategoryIds!.isNotEmpty);
 
             void clearFilters() {
               if (onResetFilters != null) {

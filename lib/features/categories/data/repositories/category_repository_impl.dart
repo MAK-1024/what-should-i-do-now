@@ -56,6 +56,25 @@ class CategoryRepositoryImpl implements CategoryRepository {
   }
 
   @override
+  Future<Either<Failure, Category>> updateCategory(Category category) async {
+    try {
+      final data = await _supabase
+          .from(SupabaseTables.categories)
+          .update(<String, dynamic>{
+            'name': category.name,
+            'color': category.color,
+            'icon': category.icon,
+          })
+          .eq('id', category.id)
+          .select()
+          .single();
+      return right(Category.fromJson(data));
+    } catch (e) {
+      return left(handleSupabaseError(e));
+    }
+  }
+
+  @override
   Future<Either<Failure, void>> deleteCategory(String categoryId) async {
     try {
       await _supabase

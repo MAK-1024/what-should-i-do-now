@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 
+/// Highlighted in-progress / suggestion task banner (`317:2196`).
 class WsidTaskBanner extends StatelessWidget {
   const WsidTaskBanner({
     super.key,
@@ -20,14 +21,16 @@ class WsidTaskBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brand = context.brand;
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       decoration: BoxDecoration(
-        color: context.colors.tertiaryContainer,
-        borderRadius: context.radius.lg,
+        color: brand.taskBannerBackground,
+        borderRadius: context.radius.card,
         border: Border.all(
-          color: context.colors.tertiary,
+          color: brand.taskBannerBorder,
           width: 1,
         ),
       ),
@@ -36,16 +39,15 @@ class WsidTaskBanner extends StatelessWidget {
         children: <Widget>[
           Text(
             label,
-            style: context.txt.labelLarge?.copyWith(
-              color: context.colors.tertiary,
-              fontWeight: FontWeight.w700,
+            style: context.typo.captionBold.copyWith(
+              color: brand.taskBannerLabel,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             title,
-            style: context.txt.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
+            style: context.typo.title2Bold.copyWith(
+              color: brand.taskBannerTitle,
             ),
           ),
           const SizedBox(height: 8),
@@ -54,8 +56,8 @@ class WsidTaskBanner extends StatelessWidget {
               Expanded(
                 child: Text(
                   subtitle,
-                  style: context.txt.bodyMedium?.copyWith(
-                    color: context.colors.onSurfaceVariant,
+                  style: context.typo.body.copyWith(
+                    color: brand.taskBannerSubtitle,
                   ),
                 ),
               ),
@@ -63,9 +65,10 @@ class WsidTaskBanner extends StatelessWidget {
               OutlinedButton(
                 onPressed: onAction,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: context.colors.primary,
-                  side: BorderSide(color: context.colors.primary),
+                  foregroundColor: brand.taskBannerAction,
+                  side: BorderSide(color: brand.taskBannerAction),
                   shape: const StadiumBorder(),
+                  textStyle: context.typo.title1Bold,
                 ),
                 child: Text(actionLabel),
               ),

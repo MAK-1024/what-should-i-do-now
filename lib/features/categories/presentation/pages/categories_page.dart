@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
+import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_state.dart';
 import 'package:wsidappp/features/categories/presentation/pages/add_category_page.dart';
+import 'package:wsidappp/features/categories/presentation/pages/edit_category_page.dart';
 import 'package:wsidappp/features/categories/presentation/widgets/categories_page_widgets/cards/category_add_grid_card.dart';
 import 'package:wsidappp/features/categories/presentation/widgets/categories_page_widgets/cards/category_grid_card.dart';
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
@@ -13,6 +15,7 @@ import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart'
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_state.dart';
 import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
 import 'package:wsidappp/shared/widgets/shimmer/wsid_shimmer.dart';
+import 'package:wsidappp/shared/widgets/wsid_confirmation_dialog.dart';
 
 /// Categories grid (`332:1566`) with add-category flow (`337:1912`).
 class CategoriesPage extends StatefulWidget {
@@ -31,7 +34,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
   }
 
   void _openAddCategory(BuildContext context) {
-    Navigator.of(context).push<void>(
+    Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider<CategoryCubit>.value(
           value: context.read<CategoryCubit>(),
@@ -41,36 +44,96 @@ class _CategoriesPageState extends State<CategoriesPage> {
     );
   }
 
+  void _openEditCategory(
+    BuildContext context,
+    Category category,
+    int taskCount,
+  ) {
+    Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider<CategoryCubit>.value(
+          value: context.read<CategoryCubit>(),
+          child: EditCategoryPage(category: category, taskCount: taskCount),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showCategoryActions(
+    BuildContext context,
+    Category category,
+    int taskCount,
+    CategoryCubit cubit,
+  ) async {
+    final l10n = context.l10n;
+    final brand = context.brand;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: brand.cardFill,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (BuildContext sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ListTile(
+                  leading: Icon(Icons.edit_outlined, color: brand.primaryAction),
+                  title: Text(
+                    l10n.editCategory,
+                    style: context.typo.bodyBold.copyWith(
+                      color: brand.headlineText,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _openEditCategory(context, category, taskCount);
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.delete_outline,
+                    color: brand.destructiveText,
+                  ),
+                  title: Text(
+                    l10n.deleteCategory,
+                    style: context.typo.bodyBold.copyWith(
+                      color: brand.destructiveText,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _confirmDelete(context, category, cubit);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _confirmDelete(
     BuildContext context,
     Category category,
     CategoryCubit cubit,
   ) async {
     final l10n = context.l10n;
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: dialogContext.radius.lg),
-          title: Text(l10n.deleteCategory),
-          content: Text(l10n.deleteCategoryConfirm(category.name)),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: dialogContext.colors.error,
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.delete),
-            ),
-          ],
-        );
-      },
+    final bool confirmed = await WsidConfirmationDialog.show(
+      context,
+      title: l10n.deleteCategory,
+      message: l10n.deleteCategoryConfirm(category.name),
+      confirmLabel: l10n.delete,
+      isDestructive: true,
+      mascotAsset: AppAssets.hearbreak,
     );
-    if (confirmed == true) await cubit.deleteCategory(category.id);
+    if (confirmed) await cubit.deleteCategory(category.id);
   }
 
   int _taskCountForCategory(String categoryId, List<Task> tasks) =>
@@ -149,15 +212,17 @@ class _CategoriesPageState extends State<CategoriesPage> {
                               (BuildContext context, int index) {
                                 if (index < categories.length) {
                                   final Category category = categories[index];
+                                  final int taskCount = _taskCountForCategory(
+                                    category.id,
+                                    tasks,
+                                  );
                                   return CategoryGridCard(
                                     category: category,
-                                    taskCount: _taskCountForCategory(
-                                      category.id,
-                                      tasks,
-                                    ),
-                                    onLongPress: () => _confirmDelete(
+                                    taskCount: taskCount,
+                                    onLongPress: () => _showCategoryActions(
                                       context,
                                       category,
+                                      taskCount,
                                       cubit,
                                     ),
                                   );

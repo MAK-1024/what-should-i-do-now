@@ -38,6 +38,7 @@ abstract final class AppColors {
   static const Color error700 = Color(0xFFB54536);
   static const Color error800 = Color(0xFF8C352A);
   static const Color warning50 = Color(0xFFFBF8EA);
+  static const Color warning500 = Color(0xFFD6B42C);
   static const Color warning700 = Color(0xFF98801F);
 
   // Other

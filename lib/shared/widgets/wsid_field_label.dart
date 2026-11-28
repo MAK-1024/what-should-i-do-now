@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 
-/// Required-field label for app-wide form inputs.
+/// Field label for app-wide form inputs, with an optional required asterisk.
 class WsidFieldLabel extends StatelessWidget {
   const WsidFieldLabel({
     super.key,
     required this.label,
+    this.isRequired = true,
   });
 
   final String label;
+  final bool isRequired;
 
   @override
   Widget build(BuildContext context) {
@@ -23,13 +25,14 @@ class WsidFieldLabel extends StatelessWidget {
               style: context.typo.title1Bold
                   .copyWith(color: context.brand.fieldLabel),
             ),
-            TextSpan(
-              text: ' *',
-              style: context.typo.body.copyWith(
-                color: context.colors.error,
-                height: 1.5,
+            if (isRequired)
+              TextSpan(
+                text: ' *',
+                style: context.typo.body.copyWith(
+                  color: context.colors.error,
+                  height: 1.5,
+                ),
               ),
-            ),
           ],
         ),
       ),

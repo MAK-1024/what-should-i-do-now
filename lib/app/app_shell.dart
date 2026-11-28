@@ -14,7 +14,7 @@ import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_state.dart';
-import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/dialogs/create_task_sheet.dart';
+import 'package:wsidappp/features/tasks/presentation/task_flow_navigation.dart';
 
 /// Application shell providing persistent bottom navigation, a central
 /// create-task action, and the task/category cubits shared by shell tabs.
@@ -125,17 +125,12 @@ class _ScaffoldWithNav extends StatelessWidget {
     return 0;
   }
 
-  Future<void> _openCreateTaskSheet(BuildContext context) async {
+  Future<void> _openAddTask(BuildContext context) async {
     unawaited(HapticFeedback.lightImpact());
-    final taskListCubit = context.read<TaskListCubit>();
     final categoryCubit = context.read<CategoryCubit>();
     await categoryCubit.loadCategories();
     if (!context.mounted) return;
-    await CreateTaskSheet.show(
-      context,
-      taskListCubit: taskListCubit,
-      categoryCubit: categoryCubit,
-    );
+    await TaskFlowNavigation.openAddTask(context);
   }
 
   void _onDestinationSelected(BuildContext context, int index) {
@@ -190,7 +185,7 @@ class _ScaffoldWithNav extends StatelessWidget {
                   shape: const CircleBorder(),
                   backgroundColor: context.colors.primary,
                   foregroundColor: context.colors.onPrimary,
-                  onPressed: () => _openCreateTaskSheet(context),
+                  onPressed: () => _openAddTask(context),
                   child: const Icon(Icons.add, size: 28),
                 ),
               ),
@@ -246,7 +241,7 @@ class _ScaffoldWithNav extends StatelessWidget {
         shape: const CircleBorder(),
         backgroundColor: context.colors.primary,
         foregroundColor: context.colors.onPrimary,
-        onPressed: () => _openCreateTaskSheet(context),
+        onPressed: () => _openAddTask(context),
         child: const Icon(Icons.add, size: 30),
       ),
       bottomNavigationBar: BottomAppBar(

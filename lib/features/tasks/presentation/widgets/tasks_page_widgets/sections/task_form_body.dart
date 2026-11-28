@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/task_duration_presets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
-import 'package:wsidappp/shared/widgets/wsid_field_label.dart';
 import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_state.dart';
@@ -53,7 +52,7 @@ class TaskFormBody extends StatelessWidget {
   }
 
   void _openAddCategory(BuildContext context) {
-    Navigator.of(context).push<void>(
+    Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider<CategoryCubit>.value(
           value: context.read<CategoryCubit>(),
@@ -114,9 +113,7 @@ class TaskFormBody extends StatelessWidget {
                       selected: category.id == selectedCategoryId,
                       onTap: () => onCategorySelected(category.id),
                     ),
-                  TaskSelectionChip.add(
-                    onTap: () => _openAddCategory(context),
-                  ),
+                  TaskSelectionChip.add(onTap: () => _openAddCategory(context)),
                 ],
               ),
             ),
@@ -220,7 +217,9 @@ class _ChipSection extends StatelessWidget {
       children: <Widget>[
         Text(
           title,
-          style: context.typo.bodyBold.copyWith(color: context.brand.sectionLabel),
+          style: context.typo.bodyBold.copyWith(
+            color: context.brand.sectionLabel,
+          ),
         ),
         const SizedBox(height: 10),
         child,
@@ -247,6 +246,9 @@ class _NotesField extends StatelessWidget {
       label: label,
       hintText: hintText,
       prefixIcon: Icons.notes_outlined,
+      prefixIconColor: context.brand.fieldLabel,
+      isRequired: false,
+      isTextArea: true,
     );
   }
 }
@@ -272,59 +274,19 @@ class _TaskNameField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Text(
-              label,
-              style: context.typo.title1Bold.copyWith(color: brand.fieldLabel),
-            ),
-            Text(
-              ' *',
-              style: context.typo.body.copyWith(color: context.colors.error),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        TextFormField(
+        WsidTextField(
           controller: controller,
+          label: label,
+          hintText: hintText,
+          prefixIcon: Icons.edit_outlined,
+          prefixIconColor: brand.fieldLabel,
+          textInputAction: TextInputAction.next,
           validator: validator,
-          style: context.typo.body.copyWith(color: brand.fieldValue),
-          decoration: InputDecoration(
-            hintText: hintText,
-            hintStyle: context.typo.body.copyWith(color: brand.hintText),
-            filled: true,
-            fillColor: brand.inputFill,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 16,
-            ),
-            prefixIcon: Icon(
-              Icons.edit_outlined,
-              color: brand.iconMuted,
-              size: 24,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: context.radius.md,
-              borderSide: BorderSide(color: brand.inputBorder),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: context.radius.md,
-              borderSide: BorderSide(color: brand.inputBorder),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: context.radius.md,
-              borderSide: BorderSide(color: brand.inputBorderFocused, width: 1.5),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: context.radius.md,
-              borderSide: BorderSide(color: context.colors.error),
-            ),
-          ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
           helperText,
-          style: context.metaTextStyle,
+          style: context.typo.caption.copyWith(color: brand.captionMuted),
         ),
       ],
     );
@@ -349,45 +311,20 @@ class _LinkField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brand = context.brand;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        WsidFieldLabel(label: label),
-        TextFormField(
-          controller: controller,
-          keyboardType: TextInputType.url,
-          style: context.typo.body.copyWith(color: brand.headlineText),
-          decoration: InputDecoration(
-            hintText: hintText,
-            hintStyle: context.typo.body.copyWith(color: brand.hintText),
-            filled: true,
-            fillColor: brand.inputFill,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 16,
-            ),
-            prefixIcon: Icon(Icons.link, color: brand.iconMuted, size: 24),
-            suffixIcon: showClear
-                ? IconButton(
-                    icon: Icon(Icons.close, color: brand.iconMuted),
-                    onPressed: onClear,
-                  )
-                : null,
-            border: OutlineInputBorder(
-              borderRadius: context.radius.md,
-              borderSide: BorderSide(color: brand.inputBorder),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: context.radius.md,
-              borderSide: BorderSide(color: brand.inputBorder),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: context.radius.md,
-              borderSide: BorderSide(color: brand.inputBorderFocused, width: 1.5),
-            ),
-          ),
-        ),
-      ],
+    return WsidTextField(
+      controller: controller,
+      label: label,
+      hintText: hintText,
+      prefixIcon: Icons.link,
+      prefixIconColor: brand.fieldLabel,
+      keyboardType: TextInputType.url,
+      isRequired: false,
+      suffixIcon: showClear
+          ? IconButton(
+              icon: Icon(Icons.close, color: brand.iconMuted),
+              onPressed: onClear,
+            )
+          : null,
     );
   }
 }

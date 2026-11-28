@@ -8,8 +8,8 @@ import 'package:wsidappp/features/tasks/presentation/pages/task_details_page.dar
 
 /// Opens full-screen task flows with shell-scoped cubits.
 abstract final class TaskFlowNavigation {
-  static void openAddTask(BuildContext context) {
-    Navigator.of(context).push<void>(
+  static Future<void> openAddTask(BuildContext context) {
+    return Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[

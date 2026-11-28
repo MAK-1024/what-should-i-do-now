@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:wsidappp/config/routes/route_list.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/task_duration_presets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -176,20 +178,7 @@ class _TasksPageState extends State<TasksPage> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.only(top: 16, bottom: 32),
               children: <Widget>[
-                // Top Tab Bar: "to do" | "done"
-                Padding(
-                  padding: _hPadding,
-                  child: WsidTabBar(
-                    labels: <String>[l10n.toDo, l10n.done],
-                    selectedIndex: _selectedTabIndex,
-                    onChanged: (int index) {
-                      setState(() => _selectedTabIndex = index);
-                    },
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Search Bar & Filters
+                // 1. Search Bar & Filter Icon Button
                 Padding(
                   padding: _hPadding,
                   child: Row(
@@ -199,17 +188,20 @@ class _TasksPageState extends State<TasksPage> {
                       WsidIconButton(
                         icon: Icons.filter_alt_outlined,
                         tooltip: 'Filter',
-                        variant: WsidIconButtonVariant.outlined,
-                        size: WsidIconButtonSize.large,
+                        variant: _showFilters
+                            ? WsidIconButtonVariant.filled
+                            : WsidIconButtonVariant.outlined,
+                        size: WsidIconButtonSize.medium,
+                        borderRadius: context.radius.md,
                         onPressed: () =>
                             setState(() => _showFilters = !_showFilters),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
 
                 if (_showFilters) ...<Widget>[
+                  const SizedBox(height: 16),
                   Padding(
                     padding: _hPadding,
                     child: _TaskFilters(
@@ -232,29 +224,49 @@ class _TasksPageState extends State<TasksPage> {
                   ),
                   const SizedBox(height: 12),
                   const TaskCategoryFilterChips(padding: _hPadding),
-                  const SizedBox(height: 16),
                 ],
+                const SizedBox(height: 20),
 
-                // In "to do" tab: In-progress banner if user has an active task
-                if (isToDoTab && activeTask != null) ...<Widget>[
-                  Padding(
-                    padding: _hPadding,
-                    child: WsidTaskBanner(
-                      label: l10n.inProgress,
-                      title: activeTask.title,
-                      subtitle: categoryNames[activeTask.categoryId] ??
-                          l10n.uncategorized,
-                      actionLabel: l10n.startTask,
-                      onAction: () => TaskFlowNavigation.openTaskDetails(
-                        context,
-                        task: activeTask,
-                      ),
-                    ),
+                // 2. Task Banner (in-progress or empty prompt)
+                Padding(
+                  padding: _hPadding,
+                  child: activeTask != null
+                      ? WsidTaskBanner(
+                          label: l10n.inProgress,
+                          title: activeTask.title,
+                          subtitle: categoryNames[activeTask.categoryId] ??
+                              l10n.uncategorized,
+                          actionLabel: l10n.startTask,
+                          onAction: () => TaskFlowNavigation.openTaskDetails(
+                            context,
+                            task: activeTask,
+                          ),
+                        )
+                      : WsidTaskBanner(
+                          label: l10n.inProgress,
+                          title: l10n.noTaskInProgress,
+                          subtitle: l10n.noTaskInProgressSubtitle,
+                          actionLabel: l10n.suggestTaskAction,
+                          onAction: () =>
+                              GoRouter.maybeOf(context)?.go(RouteList.home),
+                        ),
+                ),
+                const SizedBox(height: 20),
+
+                // 3. Tab Bar: "to do" | "done"
+                Padding(
+                  padding: _hPadding,
+                  child: WsidTabBar(
+                    labels: <String>[l10n.toDo, l10n.done],
+                    selectedIndex: _selectedTabIndex,
+                    onChanged: (int index) {
+                      setState(() => _selectedTabIndex = index);
+                    },
                   ),
-                  const SizedBox(height: 12),
-                ],
+                ),
+                const SizedBox(height: 20),
 
-                // Tab Content: Either 'to do' (pending) or 'done' (completed)
+                // 4. Tab Content: Either 'to do' (pending) or 'done' (completed)
                 Padding(
                   padding: _hPadding,
                   child: TaskGroupListSection(

@@ -127,6 +127,9 @@ class AppLocalizations {
   String get done => _t('done');
   String get noCompletedTasks => _t('noCompletedTasks');
   String get noCompletedTasksSubtitle => _t('noCompletedTasksSubtitle');
+  String get noTaskInProgress => _t('noTaskInProgress');
+  String get noTaskInProgressSubtitle => _t('noTaskInProgressSubtitle');
+  String get suggestTaskAction => _t('suggestTaskAction');
   String get activeTaskLimitWarningTitle => _t('activeTaskLimitWarningTitle');
   String get activeTaskLimitWarningMessage =>
       _t('activeTaskLimitWarningMessage');
@@ -161,6 +164,7 @@ class AppLocalizations {
   // ── Categories ────────────────────────────────────────────────────────────
   String get categories => _t('categories');
   String get addCategory => _t('addCategory');
+  String get editCategory => _t('editCategory');
   String get newCategory => _t('newCategory');
   String get createCategory => _t('createCategory');
   String get deleteCategory => _t('deleteCategory');
@@ -385,6 +389,9 @@ class AppLocalizations {
       'noCompletedTasks': 'no completed tasks',
       'noCompletedTasksSubtitle':
           'finished tasks show up here. let\'s get to it!',
+      'noTaskInProgress': 'you don\'t have a task in progress',
+      'noTaskInProgressSubtitle': 'choose a task or roll for a suggestion',
+      'suggestTaskAction': 'suggest task',
       'activeTaskLimitWarningTitle': 'one task at a time!',
       'activeTaskLimitWarningMessage':
           'You already have a task in progress. Complete it first before picking another one.',
@@ -416,6 +423,7 @@ class AppLocalizations {
       'decide': 'Decide',
       'categories': 'categories',
       'addCategory': 'add category',
+      'editCategory': 'edit category',
       'newCategory': 'add category',
       'createCategory': 'create category',
       'deleteCategory': 'Delete Category',
@@ -628,6 +636,9 @@ class AppLocalizations {
       'done': 'مكتملة',
       'noCompletedTasks': 'لا توجد مهام مكتملة',
       'noCompletedTasksSubtitle': 'المهام المنجزة تظهر هنا. فلنبدأ الإنجاز!',
+      'noTaskInProgress': 'لا توجد لديك مهمة قيد التنفيذ',
+      'noTaskInProgressSubtitle': 'اختر مهمة أو اطلب اقتراحاً',
+      'suggestTaskAction': 'اقترح مهمة',
       'activeTaskLimitWarningTitle': 'مهمة واحدة في كل مرة!',
       'activeTaskLimitWarningMessage':
           'لديك مهمة قيد التنفيذ حالياً. أكملها أولاً قبل اختيار مهمة أخرى.',
@@ -659,6 +670,7 @@ class AppLocalizations {
       'decide': 'قرّر',
       'categories': 'الفئات',
       'addCategory': 'إضافة فئة',
+      'editCategory': 'تعديل الفئة',
       'newCategory': 'فئة جديدة',
       'createCategory': 'إنشاء فئة',
       'deleteCategory': 'حذف الفئة',
@@ -870,6 +882,9 @@ class AppLocalizations {
       'noCompletedTasks': 'nessuna attività completata',
       'noCompletedTasksSubtitle':
           'le attività completate appariranno qui. mettiamoci al lavoro!',
+      'noTaskInProgress': 'non hai un\'attività in corso',
+      'noTaskInProgressSubtitle': 'scegli un\'attività o chiedi un suggerimento',
+      'suggestTaskAction': 'suggerisci attività',
       'activeTaskLimitWarningTitle': 'un\'attività alla volta!',
       'activeTaskLimitWarningMessage':
           'Hai già un\'attività in corso. Completala prima di sceglierne un\'altra.',
@@ -901,6 +916,7 @@ class AppLocalizations {
       'decide': 'Decidi',
       'categories': 'Categorie',
       'addCategory': 'Aggiungi categoria',
+      'editCategory': 'Modifica categoria',
       'newCategory': 'Nuova categoria',
       'createCategory': 'Crea categoria',
       'deleteCategory': 'Elimina categoria',

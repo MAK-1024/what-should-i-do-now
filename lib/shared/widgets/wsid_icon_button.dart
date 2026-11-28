@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:wsidappp/config/theme/app_colors.dart';
+import 'package:wsidappp/config/theme/theme_extensions.dart';
 
 enum WsidIconButtonVariant {
   filled,
@@ -26,6 +27,7 @@ class WsidIconButton extends StatelessWidget {
     this.size = WsidIconButtonSize.medium,
     this.iconSize,
     this.foregroundColor,
+    this.borderRadius,
   });
 
   final IconData icon;
@@ -35,9 +37,11 @@ class WsidIconButton extends StatelessWidget {
   final WsidIconButtonSize size;
   final double? iconSize;
   final Color? foregroundColor;
+  final BorderRadiusGeometry? borderRadius;
 
   @override
   Widget build(BuildContext context) {
+    final brand = context.brand;
     final double buttonSize = switch (size) {
       WsidIconButtonSize.small => 36,
       WsidIconButtonSize.medium => 48,
@@ -53,45 +57,50 @@ class WsidIconButton extends StatelessWidget {
     final Color foreground = foregroundColor ?? switch (variant) {
       WsidIconButtonVariant.filled ||
       WsidIconButtonVariant.destructive =>
-        AppColors.surface,
+        brand.onPrimaryAction,
+      WsidIconButtonVariant.outlined => brand.primaryAction,
       WsidIconButtonVariant.tonal ||
-      WsidIconButtonVariant.outlined ||
       WsidIconButtonVariant.ghost =>
-        AppColors.green700,
+        context.isLightTheme ? AppColors.green700 : brand.primaryAction,
     };
+
+    final OutlinedBorder baseShape = borderRadius != null
+        ? RoundedRectangleBorder(borderRadius: borderRadius!)
+        : const CircleBorder();
 
     final ButtonStyle style = switch (variant) {
       WsidIconButtonVariant.filled => IconButton.styleFrom(
-          backgroundColor: AppColors.green500,
+          backgroundColor: brand.primaryAction,
           foregroundColor: foreground,
           disabledBackgroundColor: AppColors.green100,
-          disabledForegroundColor: AppColors.grey300,
-          shape: const CircleBorder(),
+          disabledForegroundColor: brand.hintText,
+          shape: baseShape,
         ),
       WsidIconButtonVariant.tonal => IconButton.styleFrom(
-          backgroundColor: AppColors.green50,
+          backgroundColor: brand.chipAddFill,
           foregroundColor: foreground,
-          disabledBackgroundColor: AppColors.grey50,
-          disabledForegroundColor: AppColors.grey300,
-          shape: const CircleBorder(),
+          disabledBackgroundColor: brand.cardBorder,
+          disabledForegroundColor: brand.hintText,
+          shape: baseShape,
         ),
       WsidIconButtonVariant.outlined => IconButton.styleFrom(
+          backgroundColor: brand.cardFill,
           foregroundColor: foreground,
-          disabledForegroundColor: AppColors.grey300,
-          side: const BorderSide(color: AppColors.green500),
-          shape: const CircleBorder(),
+          disabledForegroundColor: brand.hintText,
+          side: BorderSide(color: brand.primaryAction),
+          shape: baseShape,
         ),
       WsidIconButtonVariant.ghost => IconButton.styleFrom(
           foregroundColor: foreground,
-          disabledForegroundColor: AppColors.grey300,
-          shape: const CircleBorder(),
+          disabledForegroundColor: brand.hintText,
+          shape: baseShape,
         ),
       WsidIconButtonVariant.destructive => IconButton.styleFrom(
-          backgroundColor: AppColors.error,
+          backgroundColor: context.colors.error,
           foregroundColor: foreground,
-          disabledBackgroundColor: AppColors.errorContainer,
-          disabledForegroundColor: AppColors.grey300,
-          shape: const CircleBorder(),
+          disabledBackgroundColor: context.colors.errorContainer,
+          disabledForegroundColor: brand.hintText,
+          shape: baseShape,
         ),
     };
 

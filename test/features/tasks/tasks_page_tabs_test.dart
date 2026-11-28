@@ -26,6 +26,12 @@ import 'package:wsidappp/features/tasks/domain/usecases/update_task_use_case.dar
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/pages/tasks_page.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_form_body.dart';
+import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_group_list_section.dart';
+import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_search_bar.dart';
+import 'package:wsidappp/shared/widgets/wsid_icon_button.dart';
+import 'package:wsidappp/shared/widgets/wsid_tab_bar.dart';
+import 'package:wsidappp/shared/widgets/wsid_task_banner.dart';
+import 'package:wsidappp/shared/widgets/wsid_task_row.dart';
 
 class _MockNotificationService implements NotificationService {
   @override
@@ -108,6 +114,27 @@ void main() {
       await tester.pumpWidget(buildWidget(tasks: []));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
+
+      // Verify section order: search bar -> task banner -> tab bar -> tasks
+      final searchTop = tester.getTopLeft(find.byType(TaskSearchBar)).dy;
+      final bannerTop = tester.getTopLeft(find.byType(WsidTaskBanner)).dy;
+      final tabBarTop = tester.getTopLeft(find.byType(WsidTabBar)).dy;
+      final listTop = tester.getTopLeft(find.byType(TaskGroupListSection)).dy;
+      expect(searchTop, lessThan(bannerTop));
+      expect(bannerTop, lessThan(tabBarTop));
+      expect(tabBarTop, lessThan(listTop));
+
+      // Verify filter button uses WsidIconButton
+      expect(
+        find.ancestor(
+          of: find.byIcon(Icons.filter_alt_outlined),
+          matching: find.byType(WsidIconButton),
+        ),
+        findsOneWidget,
+      );
+
+      // Verify empty task banner copy
+      expect(find.text("you don't have a task in progress"), findsOneWidget);
 
       // Verify Tab labels
       expect(find.text('to do'), findsOneWidget);
@@ -220,6 +247,44 @@ void main() {
       notesController.dispose();
       linkController.dispose();
       await categoryCubit.close();
+    },
+  );
+
+  testWidgets(
+    'renders tasks as individual WsidTaskRow cards without dividers',
+    (WidgetTester tester) async {
+      final now = DateTime(2026);
+      final tasks = <Task>[
+        Task(
+          id: 't1',
+          userId: 'u1',
+          categoryId: 'c1',
+          title: 'Write docs',
+          estimatedDuration: 20,
+          createdAt: now,
+          updatedAt: now,
+        ),
+        Task(
+          id: 't2',
+          userId: 'u1',
+          categoryId: 'c1',
+          title: 'Review PR',
+          estimatedDuration: 15,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      ];
+
+      await tester.pumpWidget(buildWidget(tasks: tasks));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byType(WsidTaskRow), findsNWidgets(2));
+      expect(find.byType(Divider), findsNothing);
+      expect(find.text('Write docs'), findsOneWidget);
+      expect(find.text('20 min'), findsOneWidget);
+      expect(find.text('Review PR'), findsOneWidget);
+      expect(find.text('15 min'), findsOneWidget);
     },
   );
 }

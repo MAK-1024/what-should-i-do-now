@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
+import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
+import 'package:wsidappp/shared/widgets/wsid_confirmation_dialog.dart';
 
 /// Card tile representing a single category with deletion confirmation action.
 class CategoryTile extends StatelessWidget {
@@ -18,34 +20,16 @@ class CategoryTile extends StatelessWidget {
 
   Future<void> _confirmDelete(BuildContext context) async {
     final l10n = context.l10n;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: dialogContext.radius.lg,
-          ),
-          title: Text(l10n.deleteCategory),
-          content: Text(l10n.deleteCategoryConfirm(category.name)),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: dialogContext.colors.error,
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.delete),
-            ),
-          ],
-        );
-      },
+    final bool confirmed = await WsidConfirmationDialog.show(
+      context,
+      title: l10n.deleteCategory,
+      message: l10n.deleteCategoryConfirm(category.name),
+      confirmLabel: l10n.delete,
+      isDestructive: true,
+      mascotAsset: AppAssets.hearbreak,
     );
 
-    if (confirmed == true) {
+    if (confirmed) {
       await categoryCubit.deleteCategory(category.id);
     }
   }

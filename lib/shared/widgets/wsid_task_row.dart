@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
+import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
+import 'package:wsidappp/shared/widgets/brand_surface_card.dart';
 
 enum WsidTaskRowVariant {
   defaultRow,
   completed,
 }
 
+/// Standalone task card row matching Figma component `191:2298`.
 class WsidTaskRow extends StatelessWidget {
   const WsidTaskRow({
     super.key,
@@ -15,82 +18,112 @@ class WsidTaskRow extends StatelessWidget {
     required this.categoryColor,
     required this.categoryIcon,
     required this.onTap,
+    this.categoryForegroundColor,
+    this.durationLabel,
     this.variant = WsidTaskRowVariant.defaultRow,
   });
 
   final String title;
   final String categoryName;
   final Color categoryColor;
+  final Color? categoryForegroundColor;
   final IconData categoryIcon;
+  final String? durationLabel;
   final VoidCallback onTap;
   final WsidTaskRowVariant variant;
 
   @override
   Widget build(BuildContext context) {
     final bool isCompleted = variant == WsidTaskRowVariant.completed;
+    final bool isLight = context.isLightTheme;
+    final brand = context.brand;
 
-    return InkWell(
+    final Color titleColor =
+        isLight ? AppColors.green900 : AppColors.darkTextPrimary;
+    final Color badgeColor = isLight
+        ? (categoryForegroundColor ?? AppColors.green600)
+        : brand.primaryAction;
+    final Color metaColor =
+        isLight ? AppColors.grey500 : AppColors.darkTextSecondary;
+    final Color iconFg = isLight
+        ? (categoryForegroundColor ?? AppColors.grey700)
+        : brand.iconOnTint;
+
+    return BrandSurfaceCard(
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 68),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: categoryColor,
-                  borderRadius: context.radius.md,
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: brand.categoryIconCircle(categoryColor),
+              borderRadius: context.radius.md,
+            ),
+            child: Icon(
+              categoryIcon,
+              size: 24,
+              color: iconFg,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.typo.bodyBold.copyWith(
+                    color: titleColor,
+                    decoration:
+                        isCompleted ? TextDecoration.lineThrough : null,
+                    decorationColor: titleColor,
+                  ),
                 ),
-                child: Icon(
-                  categoryIcon,
-                  size: 24,
-                  color: categoryColor.computeLuminance() > 0.5
-                      ? context.colors.onSurface
-                      : context.colors.surface,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
+                const SizedBox(height: 6),
+                Row(
                   children: <Widget>[
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.txt.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        decoration:
-                            isCompleted ? TextDecoration.lineThrough : null,
-                        color: isCompleted
-                            ? context.colors.onSurfaceVariant
-                            : context.colors.onSurface,
+                    Flexible(
+                      child: Text(
+                        categoryName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.typo.captionBold.copyWith(
+                          color: badgeColor,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      categoryName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.txt.bodySmall?.copyWith(
-                        color: context.colors.onSurfaceVariant,
+                    if (durationLabel != null &&
+                        durationLabel!.isNotEmpty) ...<Widget>[
+                      const SizedBox(width: 8),
+                      Text(
+                        '-',
+                        style: context.typo.caption.copyWith(color: metaColor),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Text(
+                        durationLabel!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.typo.caption.copyWith(color: metaColor),
+                      ),
+                    ],
                   ],
                 ),
-              ),
-              const SizedBox(width: 4),
-              Icon(
-                Icons.chevron_right,
-                color: context.colors.onSurfaceVariant,
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: 12),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 24,
+            color: metaColor,
+          ),
+        ],
       ),
     );
   }

@@ -10,9 +10,9 @@ import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_state.dart';
 import 'package:wsidappp/features/tasks/presentation/pages/edit_task_page.dart';
+import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/link_preview.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/task_detail_hero_card.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/task_detail_info_card.dart';
-import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/task_link_preview_card.dart';
 import 'package:wsidappp/shared/widgets/brand_surface_card.dart';
 import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
 
@@ -185,7 +185,7 @@ class TaskDetailsPage extends StatelessWidget {
                       style: context.sectionHeaderStyle(),
                     ),
                     const SizedBox(height: 10),
-                    TaskLinkPreviewCard(
+                    LinkPreviewCard(
                       url: link,
                       onTap: () => _openLink(context, link),
                     ),

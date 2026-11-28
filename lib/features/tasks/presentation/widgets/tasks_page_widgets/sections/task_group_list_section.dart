@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/constants/category_appearance.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -103,50 +102,46 @@ class TaskGroupListSection extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text(
-                  l10n.taskCount(visible.length),
-                  style: context.txt.bodyMedium?.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: <Widget>[
-                      for (int i = 0; i < visible.length; i++) ...<Widget>[
-                        if (i > 0) const Divider(height: 1, indent: 40),
-                        WsidTaskRow(
-                          key: ValueKey<String>(visible[i].id),
-                          title: visible[i].title,
-                          categoryName: categoriesById[visible[i].categoryId]
-                                  ?.name ??
-                              l10n.uncategorized,
-                          categoryColor: CategoryAppearance.colorForHex(
-                            categoriesById[visible[i].categoryId]?.color,
-                          ).iconCircleColor,
-                          categoryIcon: CategoryAppearance.iconForKey(
-                            categoriesById[visible[i].categoryId]?.icon,
-                          ).icon,
-                          variant: isCompleted
-                              ? WsidTaskRowVariant.completed
-                              : WsidTaskRowVariant.defaultRow,
-                          onTap: () => TaskFlowNavigation.openTaskDetails(
-                            context,
-                            task: visible[i],
-                          ),
-                        ).animate().fadeIn(
-                              delay: AppMotion.of(
-                                context,
-                                AppMotion.staggerStep * i.clamp(0, 8),
-                              ),
-                              duration:
-                                  AppMotion.of(context, AppMotion.medium),
+                for (int i = 0; i < visible.length; i++) ...<Widget>[
+                  if (i > 0) const SizedBox(height: 16),
+                  Builder(
+                    builder: (BuildContext context) {
+                      final Task item = visible[i];
+                      final Category? category =
+                          categoriesById[item.categoryId];
+                      final CategoryColorOption colorOption =
+                          CategoryAppearance.colorForHex(category?.color);
+                      final CategoryIconOption iconOption =
+                          CategoryAppearance.iconForKey(category?.icon);
+
+                      return WsidTaskRow(
+                        key: ValueKey<String>(item.id),
+                        title: item.title,
+                        categoryName: category?.name ?? l10n.uncategorized,
+                        categoryColor: colorOption.iconCircleColor,
+                        categoryForegroundColor: colorOption.foregroundColor,
+                        categoryIcon: iconOption.icon,
+                        durationLabel: item.estimatedDuration != null
+                            ? l10n.minutesShort(item.estimatedDuration!)
+                            : null,
+                        variant: isCompleted
+                            ? WsidTaskRowVariant.completed
+                            : WsidTaskRowVariant.defaultRow,
+                        onTap: () => TaskFlowNavigation.openTaskDetails(
+                          context,
+                          task: item,
+                        ),
+                      ).animate().fadeIn(
+                            delay: AppMotion.of(
+                              context,
+                              AppMotion.staggerStep * i.clamp(0, 8),
                             ),
-                      ],
-                    ],
+                            duration:
+                                AppMotion.of(context, AppMotion.medium),
+                          );
+                    },
                   ),
-                ),
+                ],
               ],
             );
           },

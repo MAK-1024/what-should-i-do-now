@@ -4,6 +4,7 @@ import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/categories/domain/usecases/create_category_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/delete_category_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/get_categories_use_case.dart';
+import 'package:wsidappp/features/categories/domain/usecases/update_category_use_case.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_state.dart';
 
 @injectable
@@ -11,12 +12,14 @@ class CategoryCubit extends Cubit<CategoryState> {
   CategoryCubit(
     this._getCategoriesUseCase,
     this._createCategoryUseCase,
-    this._deleteCategoryUseCase,
-  ) : super(const CategoryState.initial());
+    this._deleteCategoryUseCase, [
+    this._updateCategoryUseCase,
+  ]) : super(const CategoryState.initial());
 
   final GetCategoriesUseCase _getCategoriesUseCase;
   final CreateCategoryUseCase _createCategoryUseCase;
   final DeleteCategoryUseCase _deleteCategoryUseCase;
+  final UpdateCategoryUseCase? _updateCategoryUseCase;
 
   Future<void> loadCategories() async {
     emit(const CategoryState.loading());
@@ -51,6 +54,17 @@ class CategoryCubit extends Cubit<CategoryState> {
       color: color,
       icon: icon,
     );
+    await result.fold(
+      (failure) async => emit(CategoryState.error(message: failure.message)),
+      (_) async => loadCategories(),
+    );
+  }
+
+  Future<void> updateCategory(Category category) async {
+    final updateUseCase = _updateCategoryUseCase;
+    if (updateUseCase == null) return;
+    emit(const CategoryState.loading());
+    final result = await updateUseCase(category);
     await result.fold(
       (failure) async => emit(CategoryState.error(message: failure.message)),
       (_) async => loadCategories(),

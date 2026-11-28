@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
+import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/services/external_link_launcher.dart';
 import 'package:wsidappp/features/categories/domain/entities/category.dart';
@@ -11,6 +12,7 @@ import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart'
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_state.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/dialogs/edit_task_sheet.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/shared/task_status_badge.dart';
+import 'package:wsidappp/shared/widgets/wsid_confirmation_dialog.dart';
 
 /// Interactive task details: metadata, saved link, notes, status transitions,
 /// edit and delete. Reflects live updates from [taskListCubit].
@@ -78,28 +80,15 @@ class TaskDetailsSheet extends StatelessWidget {
   Future<void> _confirmDelete(BuildContext context, Task current) async {
     final l10n = context.l10n;
     final NavigatorState navigator = Navigator.of(context);
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(l10n.deleteTask),
-        content: Text(l10n.deleteTaskConfirm(current.title)),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: dialogContext.colors.error,
-              foregroundColor: dialogContext.colors.onError,
-            ),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
+    final bool confirmed = await WsidConfirmationDialog.show(
+      context,
+      title: l10n.deleteTask,
+      message: l10n.deleteTaskConfirm(current.title),
+      confirmLabel: l10n.delete,
+      isDestructive: true,
+      mascotAsset: AppAssets.hearbreak,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     navigator.pop();
     final bool succeeded = await taskListCubit.deleteTask(current.id);
     if (succeeded) onTaskChanged?.call();

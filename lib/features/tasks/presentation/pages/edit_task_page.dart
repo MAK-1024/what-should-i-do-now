@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
+import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_form_body.dart';
 import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
+import 'package:wsidappp/shared/widgets/wsid_confirmation_dialog.dart';
 
 /// Full-screen edit task form (`446:3056`).
 class EditTaskPage extends StatefulWidget {
@@ -64,30 +66,15 @@ class _EditTaskPageState extends State<EditTaskPage> {
 
   Future<void> _confirmDelete() async {
     final l10n = context.l10n;
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: dialogContext.radius.lg),
-          title: Text(l10n.deleteTask),
-          content: Text(l10n.deleteTaskConfirm(widget.task.title)),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: dialogContext.colors.error,
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.delete),
-            ),
-          ],
-        );
-      },
+    final bool confirmed = await WsidConfirmationDialog.show(
+      context,
+      title: l10n.deleteTask,
+      message: l10n.deleteTaskConfirm(widget.task.title),
+      confirmLabel: l10n.delete,
+      isDestructive: true,
+      mascotAsset: AppAssets.hearbreak,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     final bool ok = await context.read<TaskListCubit>().deleteTask(widget.task.id);
     if (!mounted) return;
     if (ok) Navigator.of(context).pop<Task>(null);

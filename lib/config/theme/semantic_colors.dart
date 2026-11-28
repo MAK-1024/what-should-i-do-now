@@ -109,6 +109,21 @@ class BrandPalette {
   Color get warningSurface =>
       _light ? AppColors.warning50 : _colors.tertiaryContainer;
 
+  Color get taskBannerBackground => warningSurface;
+
+  Color get taskBannerBorder => AppColors.warning500;
+
+  Color get taskBannerLabel =>
+      _light ? AppColors.warning700 : AppColors.warning500;
+
+  Color get taskBannerTitle =>
+      _light ? AppColors.green900 : AppColors.darkTextPrimary;
+
+  Color get taskBannerSubtitle =>
+      _light ? AppColors.grey600 : AppColors.darkTextSecondary;
+
+  Color get taskBannerAction => primaryAction;
+
   Color get priorityHighTint =>
       _light ? AppColors.error800 : _colors.error;
 

@@ -7,12 +7,14 @@ class CategoryColorOption {
     required this.storageHex,
     required this.swatchColor,
     required this.iconCircleColor,
+    required this.foregroundColor,
     this.selectedRingColor,
   });
 
   final String storageHex;
   final Color swatchColor;
   final Color iconCircleColor;
+  final Color foregroundColor;
   final Color? selectedRingColor;
 }
 
@@ -29,31 +31,37 @@ abstract final class CategoryAppearance {
       storageHex: '#FFB6AD',
       swatchColor: Color(0xFFFFB6AD),
       iconCircleColor: Color(0xFFFFCEC8),
+      foregroundColor: AppColors.error700,
     ),
     CategoryColorOption(
       storageHex: '#ECDD9E',
       swatchColor: Color(0xFFECDD9E),
       iconCircleColor: Color(0xFFF2E8BE),
+      foregroundColor: AppColors.warning700,
     ),
     CategoryColorOption(
       storageHex: '#A6E8BB',
       swatchColor: Color(0xFFA6E8BB),
       iconCircleColor: Color(0xFFC3EFD1),
+      foregroundColor: Color(0xFF2B914D),
     ),
     CategoryColorOption(
       storageHex: '#B4C9BD',
       swatchColor: Color(0xFFB4C9BD),
       iconCircleColor: Color(0xFFCCDAD2),
+      foregroundColor: AppColors.green700,
     ),
     CategoryColorOption(
       storageHex: '#B4D0FB',
       swatchColor: Color(0xFFB4D0FB),
       iconCircleColor: Color(0xFFCCDFFD),
+      foregroundColor: Color(0xFF2563EB),
     ),
     CategoryColorOption(
       storageHex: '#AFC7D5',
       swatchColor: Color(0xFFAFC7D5),
       iconCircleColor: Color(0xFFC9D9E3),
+      foregroundColor: Color(0xFF395E74),
       selectedRingColor: Color(0xFF395E74),
     ),
   ];
@@ -79,12 +87,13 @@ abstract final class CategoryAppearance {
     for (final CategoryColorOption option in colors) {
       if (option.storageHex.toUpperCase() == normalized) return option;
     }
+    final Color? parsed = AppColors.parseHexColor(hex);
     return CategoryColorOption(
       storageHex: hex,
-      swatchColor: AppColors.parseHexColor(hex) ?? colors.first.swatchColor,
+      swatchColor: parsed ?? colors.first.swatchColor,
       iconCircleColor:
-          AppColors.parseHexColor(hex)?.withValues(alpha: 0.35) ??
-              colors.first.iconCircleColor,
+          parsed?.withValues(alpha: 0.35) ?? colors.first.iconCircleColor,
+      foregroundColor: parsed ?? colors.first.foregroundColor,
     );
   }
 

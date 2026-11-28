@@ -17,6 +17,9 @@ abstract interface class CategoryRepository {
     String? icon,
   });
 
+  /// Updates an existing [category] and returns the persisted [Category].
+  Future<Either<Failure, Category>> updateCategory(Category category);
+
   /// Permanently deletes the category identified by [categoryId].
   Future<Either<Failure, void>> deleteCategory(String categoryId);
 }

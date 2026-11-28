@@ -45,6 +45,8 @@ import 'package:wsidappp/features/categories/domain/usecases/delete_category_use
     as _i187;
 import 'package:wsidappp/features/categories/domain/usecases/get_categories_use_case.dart'
     as _i656;
+import 'package:wsidappp/features/categories/domain/usecases/update_category_use_case.dart'
+    as _i752;
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart'
     as _i1051;
 import 'package:wsidappp/features/profile/data/repositories/profile_repository_impl.dart'
@@ -138,6 +140,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i187.DeleteCategoryUseCase>(
       () => _i187.DeleteCategoryUseCase(gh<_i890.CategoryRepository>()),
     );
+    gh.factory<_i752.UpdateCategoryUseCase>(
+      () => _i752.UpdateCategoryUseCase(gh<_i890.CategoryRepository>()),
+    );
     gh.factory<_i656.GetCategoriesUseCase>(
       () => _i656.GetCategoriesUseCase(gh<_i890.CategoryRepository>()),
     );
@@ -229,6 +234,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i656.GetCategoriesUseCase>(),
         gh<_i751.CreateCategoryUseCase>(),
         gh<_i187.DeleteCategoryUseCase>(),
+        gh<_i752.UpdateCategoryUseCase>(),
       ),
     );
     return this;

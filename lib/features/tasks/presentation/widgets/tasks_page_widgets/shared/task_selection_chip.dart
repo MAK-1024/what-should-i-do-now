@@ -1,3 +1,5 @@
+import 'dart:ui' show PathMetric;
+
 import 'package:flutter/material.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 
@@ -33,22 +35,22 @@ class TaskSelectionChip extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(20),
-          child: Container(
-            width: 62,
-            height: 42,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: brand.chipAddBorder,
-                width: 1.5,
-                strokeAlign: BorderSide.strokeAlignInside,
-              ),
+          child: CustomPaint(
+            painter: _DashedPillPainter(
+              color: brand.chipAddBorder,
+              radius: 20,
+              strokeWidth: 1.5,
             ),
-            child: Icon(
-              Icons.add,
-              size: 24,
-              color: brand.chipAddIcon,
+            child: SizedBox(
+              width: 62,
+              height: 42,
+              child: Center(
+                child: Icon(
+                  Icons.add,
+                  size: 24,
+                  color: brand.chipAddIcon,
+                ),
+              ),
             ),
           ),
         ),
@@ -78,4 +80,52 @@ class TaskSelectionChip extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DashedPillPainter extends CustomPainter {
+  const _DashedPillPainter({
+    required this.color,
+    required this.radius,
+    required this.strokeWidth,
+  });
+
+  final Color color;
+  final double radius;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final inset = strokeWidth / 2;
+    final rrect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(
+        inset,
+        inset,
+        size.width - strokeWidth,
+        size.height - strokeWidth,
+      ),
+      Radius.circular(radius),
+    );
+    final path = Path()..addRRect(rrect);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth;
+
+    const dashLength = 5.0;
+    const gapLength = 4.0;
+    for (final PathMetric metric in path.computeMetrics()) {
+      double distance = 0;
+      while (distance < metric.length) {
+        final next = (distance + dashLength).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(distance, next), paint);
+        distance += dashLength + gapLength;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedPillPainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.radius != radius ||
+      oldDelegate.strokeWidth != strokeWidth;
 }

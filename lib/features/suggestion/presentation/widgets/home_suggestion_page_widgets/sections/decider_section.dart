@@ -16,6 +16,7 @@ import 'package:wsidappp/features/categories/presentation/cubit/category_state.d
 import 'package:wsidappp/features/suggestion/presentation/cubit/suggestion_cubit.dart';
 import 'package:wsidappp/features/suggestion/presentation/cubit/suggestion_state.dart';
 import 'package:wsidappp/features/suggestion/presentation/widgets/home_suggestion_page_widgets/cards/suggestion_decider_card.dart';
+import 'package:wsidappp/features/suggestion/presentation/widgets/home_suggestion_page_widgets/sections/suggestion_category_filter_chips.dart';
 import 'package:wsidappp/shared/widgets/wsid_confirmation_dialog.dart';
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
@@ -74,7 +75,7 @@ class _DeciderSectionState extends State<DeciderSection> {
 
     await HapticFeedback.mediumImpact();
     if (context.mounted) {
-      await context.read<SuggestionCubit>().getRandomSuggestion();
+      await context.read<SuggestionCubit>().pickForMe();
     }
   }
 
@@ -107,9 +108,21 @@ class _DeciderSectionState extends State<DeciderSection> {
         entry.key: entry.value.name,
     };
 
+    final String? selectedCategoryId = state.selectedCategoryId;
+    final List<Category> categories = state.categories.isNotEmpty
+        ? state.categories
+        : categoriesById.values.toList(growable: false);
+
+    final List<Task> filteredCandidates = selectedCategoryId == null
+        ? candidates
+        : candidates
+            .where((Task task) => task.categoryId == selectedCategoryId)
+            .toList(growable: false);
+
     Widget deciderCard(Task? winner) => SuggestionDeciderCard(
           key: _deciderCardKey,
-          candidates: candidates,
+          candidates:
+              filteredCandidates.isNotEmpty ? filteredCandidates : candidates,
           winner: winner,
           categoryNames: categoryNames,
           categoriesById: categoriesById,
@@ -124,8 +137,20 @@ class _DeciderSectionState extends State<DeciderSection> {
           onRollAgain: () => unawaited(_suggest(context)),
         );
 
+    final bool isSuggestingOrLoading = state.mapOrNull(
+          suggesting: (_) => true,
+          loading: (_) => true,
+        ) ??
+        false;
+    final bool showCategoryFilter = categories.isNotEmpty &&
+        (state.mapOrNull(
+              empty: (_) => false,
+              error: (_) => false,
+            ) ??
+            true);
+
     final Widget body = state.maybeWhen(
-      suggesting: () => Column(
+      suggesting: (_, _) => Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           FloatingMascot(
@@ -179,7 +204,7 @@ class _DeciderSectionState extends State<DeciderSection> {
           deciderCard(null),
         ],
       ),
-      hasSuggestion: (Task task, _) => Column(
+      hasSuggestion: (Task task, _, _, _) => Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           FloatingMascot(
@@ -233,9 +258,25 @@ class _DeciderSectionState extends State<DeciderSection> {
           deciderCard(task),
         ],
       ),
-      loading: () => const WsidShimmerDeciderCard(),
-      empty: (_) => _EmptyBody(onRetry: () => _suggest(context)),
-      error: (String message) => _ErrorBody(
+      loading: (_, _) => const WsidShimmerDeciderCard(),
+      empty: (_, _, _) => _EmptyBody(
+        onAddTask: () async {
+          final bool? added = await TaskFlowNavigation.openAddTask(context);
+          if (added == true && context.mounted) {
+            context.read<SuggestionCubit>().resetToDefault();
+          }
+        },
+      ),
+      emptyForCategory: (_, _, _) => _EmptyCategoryBody(
+        onAddTask: () async {
+          final bool? added = await TaskFlowNavigation.openAddTask(context);
+          if (added == true && context.mounted) {
+            context.read<SuggestionCubit>().resetToDefault();
+          }
+        },
+        onShowAll: () => context.read<SuggestionCubit>().selectCategory(null),
+      ),
+      error: (String message, _, _) => _ErrorBody(
         message: message,
         onRetry: () => context.read<SuggestionCubit>().checkActiveTask(),
       ),
@@ -244,14 +285,10 @@ class _DeciderSectionState extends State<DeciderSection> {
 
     return BlocListener<SuggestionCubit, SuggestionState>(
       listenWhen: (SuggestionState previous, SuggestionState current) {
-        final bool wasSuggesting = previous.maybeWhen(
-          suggesting: () => true,
-          orElse: () => false,
-        );
-        final bool isNowSuggested = current.maybeWhen(
-          hasSuggestion: (_, _) => true,
-          orElse: () => false,
-        );
+        final bool wasSuggesting =
+            previous.mapOrNull(suggesting: (_) => true) ?? false;
+        final bool isNowSuggested =
+            current.mapOrNull(hasSuggestion: (_) => true) ?? false;
         return wasSuggesting && isNowSuggested;
       },
       listener: (BuildContext context, SuggestionState state) {
@@ -261,11 +298,27 @@ class _DeciderSectionState extends State<DeciderSection> {
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: <Widget>[
-          AnimatedSize(
-            duration: AppMotion.of(context, AppMotion.medium),
-            curve: AppMotion.standard,
-            alignment: Alignment.topCenter,
-            child: body,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (showCategoryFilter) ...<Widget>[
+                SuggestionCategoryFilterChips(
+                  categories: categories,
+                  selectedCategoryId: selectedCategoryId,
+                  enabled: !isSuggestingOrLoading,
+                  onSelectCategory: (String? id) =>
+                      context.read<SuggestionCubit>().selectCategory(id),
+                ),
+                const SizedBox(height: 12),
+              ],
+              AnimatedSize(
+                duration: AppMotion.of(context, AppMotion.medium),
+                curve: AppMotion.standard,
+                alignment: Alignment.topCenter,
+                child: body,
+              ),
+            ],
           ),
           Align(
             alignment: Alignment.center,
@@ -396,9 +449,9 @@ class _IdleDeciderView extends StatelessWidget {
 }
 
 class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({required this.onRetry});
+  const _EmptyBody({required this.onAddTask});
 
-  final VoidCallback onRetry;
+  final VoidCallback onAddTask;
 
   @override
   Widget build(BuildContext context) {
@@ -408,7 +461,32 @@ class _EmptyBody extends StatelessWidget {
       subtitle: l10n.noTasksYetSubtitle,
       actionLabel: l10n.addATask,
       actionIcon: Icons.add,
-      onAction: () => TaskFlowNavigation.openAddTask(context),
+      onAction: onAddTask,
+    );
+  }
+}
+
+class _EmptyCategoryBody extends StatelessWidget {
+  const _EmptyCategoryBody({
+    required this.onAddTask,
+    required this.onShowAll,
+  });
+
+  final VoidCallback onAddTask;
+  final VoidCallback onShowAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return MascotStateView.empty(
+      title: l10n.noTasksInCategoryTitle,
+      subtitle: l10n.noTasksInCategorySubtitle,
+      actionLabel: l10n.addATask,
+      actionIcon: Icons.add,
+      onAction: onAddTask,
+      secondaryActionLabel: l10n.showAllCategories,
+      secondaryActionIcon: Icons.apps_rounded,
+      onSecondaryAction: onShowAll,
     );
   }
 }

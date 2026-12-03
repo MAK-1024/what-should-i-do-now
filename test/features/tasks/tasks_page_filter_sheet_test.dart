@@ -4,7 +4,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide Task;
 import 'package:wsidappp/config/theme/app_theme.dart';
-import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/errors/failure.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/services/notification_service.dart';
@@ -117,8 +116,8 @@ void main() {
     (WidgetTester tester) async {
       final now = DateTime(2026);
       final categories = [
-        Category(id: 'c1', userId: 'u1', name: 'design', color: '#B4D0FB', icon: 'heart', createdAt: now, updatedAt: now),
-        Category(id: 'c2', userId: 'u1', name: 'home', color: '#FFB6AD', icon: 'home', createdAt: now, updatedAt: now),
+        Category(id: 'c1', userId: 'u1', name: 'design', color: '#B4D0FB', icon: 'heart', createdAt: now),
+        Category(id: 'c2', userId: 'u1', name: 'home', color: '#FFB6AD', icon: 'home', createdAt: now),
       ];
       final tasks = [
         Task(id: 't1', userId: 'u1', categoryId: 'c1', title: 'Design task', priority: TaskPriority.high, createdAt: now, updatedAt: now),

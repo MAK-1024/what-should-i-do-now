@@ -5,6 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:wsidappp/app/app_shell.dart';
 import 'package:wsidappp/config/routes/route_list.dart';
 import 'package:wsidappp/core/di/injection.dart';
+import 'package:wsidappp/features/app_update/domain/entities/app_version_config.dart';
+import 'package:wsidappp/features/app_update/presentation/pages/force_update_page.dart';
 import 'package:wsidappp/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wsidappp/features/auth/presentation/pages/auth_page.dart';
 import 'package:wsidappp/features/onboarding/presentation/pages/onboarding_page.dart';
@@ -49,11 +51,13 @@ abstract final class AppRouter {
           getIt<SupabaseClient>().auth.currentSession != null;
       final bool isAuthRoute = state.matchedLocation == RouteList.auth;
       final bool isSplashRoute = state.matchedLocation == RouteList.splash;
+      final bool isForceUpdateRoute =
+          state.matchedLocation == RouteList.forceUpdate;
       final bool isOnboardingRoute =
           state.matchedLocation == RouteList.onboarding;
 
-      // Allow splash and onboarding to be accessed without auth.
-      if (isSplashRoute || isOnboardingRoute) {
+      // Allow splash, force-update, and onboarding to be accessed without auth.
+      if (isSplashRoute || isForceUpdateRoute || isOnboardingRoute) {
         return null;
       }
 
@@ -73,6 +77,24 @@ abstract final class AppRouter {
         name: 'splash',
         builder: (BuildContext context, GoRouterState state) =>
             const SplashPage(),
+      ),
+      GoRoute(
+        path: RouteList.forceUpdate,
+        name: 'forceUpdate',
+        builder: (BuildContext context, GoRouterState state) {
+          final AppUpdateCheckResult? result =
+              state.extra is AppUpdateCheckResult
+                  ? state.extra! as AppUpdateCheckResult
+                  : null;
+          return ForceUpdatePage(
+            currentVersion: result?.currentVersion ?? '',
+            config: result?.config ??
+                const AppVersionConfig(
+                  minSupportedVersion: '0.0.0',
+                  latestVersion: '0.0.0',
+                ),
+          );
+        },
       ),
       GoRoute(
         path: RouteList.onboarding,

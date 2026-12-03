@@ -21,6 +21,10 @@ import 'package:wsidappp/core/network/network_info.dart' as _i739;
 import 'package:wsidappp/core/network/network_info_impl.dart' as _i108;
 import 'package:wsidappp/core/services/notification_service.dart' as _i1002;
 import 'package:wsidappp/core/settings/app_settings_cubit.dart' as _i977;
+import 'package:wsidappp/features/app_update/data/repositories/app_update_repository_impl.dart'
+    as _i724;
+import 'package:wsidappp/features/app_update/domain/repositories/app_update_repository.dart'
+    as _i316;
 import 'package:wsidappp/features/auth/data/repositories/auth_repository_impl.dart'
     as _i899;
 import 'package:wsidappp/features/auth/domain/repositories/auth_repository.dart'
@@ -103,6 +107,9 @@ extension GetItInjectableX on _i174.GetIt {
     await gh.lazySingletonAsync<_i460.SharedPreferences>(
       () => registerModule.sharedPreferences,
       preResolve: true,
+    );
+    gh.lazySingleton<_i316.AppUpdateRepository>(
+      () => _i724.AppUpdateRepositoryImpl(gh<_i454.SupabaseClient>()),
     );
     gh.lazySingleton<_i529.SuggestionRepository>(
       () => _i105.SuggestionRepositoryImpl(gh<_i454.SupabaseClient>()),

@@ -64,6 +64,11 @@ class AppLocalizations {
   String get noPendingTasks => _t('noPendingTasks');
   String get noTasksYet => _t('noTasksYet');
   String get noTasksYetSubtitle => _t('noTasksYetSubtitle');
+  String get allCategoriesFilter => _t('allCategoriesFilter');
+  String get filterByCategoryHint => _t('filterByCategoryHint');
+  String get noTasksInCategoryTitle => _t('noTasksInCategoryTitle');
+  String get noTasksInCategorySubtitle => _t('noTasksInCategorySubtitle');
+  String get showAllCategories => _t('showAllCategories');
   String get addTasks => _t('addTasks');
   String get tryAgain => _t('tryAgain');
   String get openLink => _t('openLink');
@@ -111,6 +116,17 @@ class AppLocalizations {
   String get yourList => _t('yourList');
   String get myTasks => _t('myTasks');
   String get addTask => _t('addTask');
+  String get addTaskTitle => _t('addTaskTitle');
+  String get addTaskSubtitle => _t('addTaskSubtitle');
+  String get taskTitleLabel => _t('taskTitleLabel');
+  String get taskNotesLabel => _t('taskNotesLabel');
+  String get taskNotesHint => _t('taskNotesHint');
+  String get selectCategoryLabel => _t('selectCategoryLabel');
+  String get durationLabel => _t('durationLabel');
+  String get addTaskButton => _t('addTaskButton');
+  String get taskTitleRequiredError => _t('taskTitleRequiredError');
+  String get pendingTaskLimitReached => _t('pendingTaskLimitReached');
+  String get taskAddedSuccess => _t('taskAddedSuccess');
   String get addATask => _t('addATask');
   String get searchTasks => _t('searchTasks');
   String get pending => _t('pending');
@@ -187,10 +203,11 @@ class AppLocalizations {
   String get saveCategory => _t('saveCategory');
   String get categoryNameLabel => _t('categoryNameLabel');
   String get categoryNamePlaceholder => _t('categoryNamePlaceholder');
+  String categoryCount(int count) => count == 1
+      ? _t('categoryCountOne')
+      : _t('categoryCountMany').replaceAll('{n}', '$count');
   String categoriesSummary(int categoryCount, int taskCount) =>
-      _t('categoriesSummary')
-          .replaceAll('{c}', '$categoryCount')
-          .replaceAll('{t}', '$taskCount');
+      '${this.categoryCount(categoryCount)} · ${this.taskCount(taskCount)}';
 
   // ── Profile & Settings ────────────────────────────────────────────────────
   String get profile => _t('profile');
@@ -298,6 +315,15 @@ class AppLocalizations {
   // ── Splash ────────────────────────────────────────────────────────────────
   String get whatShouldIDo => _t('whatShouldIDo');
 
+  // ── Force Update ──────────────────────────────────────────────────────────
+  String get forceUpdateTitle => _t('forceUpdateTitle');
+  String get forceUpdateSubtitle => _t('forceUpdateSubtitle');
+  String get updateNowButton => _t('updateNowButton');
+  String versionTransitionLabel(String current, String latest) =>
+      _t('versionTransitionLabel')
+          .replaceAll('{current}', current)
+          .replaceAll('{latest}', latest);
+
   // ── Common ────────────────────────────────────────────────────────────────
   String get retry => _t('retry');
   String get offlineTitle => _t('offlineTitle');
@@ -336,6 +362,12 @@ class AppLocalizations {
       'noPendingTasks': 'No pending tasks found. Add tasks to get started!',
       'noTasksYet': 'no tasks ... yet!',
       'noTasksYetSubtitle': "Add some tasks and let's get things rolling!",
+      'allCategoriesFilter': 'all',
+      'filterByCategoryHint': 'pick from',
+      'noTasksInCategoryTitle': 'no tasks in this category yet',
+      'noTasksInCategorySubtitle':
+          'Add a task to this category or switch back to all categories to roll.',
+      'showAllCategories': 'show all categories',
       'addTasks': 'Add Tasks',
       'tryAgain': 'Try Again',
       'openLink': 'Open link',
@@ -380,6 +412,18 @@ class AppLocalizations {
       'yourList': 'YOUR LIST',
       'myTasks': 'My Tasks',
       'addTask': '+ Add Task',
+      'addTaskTitle': 'add a task',
+      'addTaskSubtitle': "what's been sitting on your mind?",
+      'taskTitleLabel': 'task title',
+      'taskNotesLabel': 'notes (optional)',
+      'taskNotesHint': 'add quick context or a tiny reminder...',
+      'selectCategoryLabel': 'category',
+      'durationLabel': 'estimated time',
+      'addTaskButton': 'add task',
+      'taskTitleRequiredError': 'Please enter a task title',
+      'pendingTaskLimitReached':
+          'You already have 2 pending tasks. Complete or start one before adding another so you stay focused!',
+      'taskAddedSuccess': 'Task added!',
       'addATask': 'add a task',
       'searchTasks': 'Search tasks',
       'pending': 'Pending',
@@ -447,6 +491,8 @@ class AppLocalizations {
       'chooseAnIcon': 'choose an icon',
       'preview': 'preview',
       'saveCategory': 'save category',
+      'categoryCountOne': '1 category',
+      'categoryCountMany': '{n} categories',
       'categoriesSummary': '{c} categories · {t} tasks',
       'categoryNameRequired': 'Please enter a category name',
       'colorTag': 'Color Tag',
@@ -516,6 +562,11 @@ class AppLocalizations {
       'descriptionHint': 'Add context, subtasks, or reference notes...',
       'deleteCategoryTooltip': 'Delete Category',
       'retry': 'Retry',
+      'forceUpdateTitle': 'time for a quick refresh!',
+      'forceUpdateSubtitle':
+          'A newer version of What Should I Do? is ready with important improvements. Please update to continue.',
+      'updateNowButton': 'update now',
+      'versionTransitionLabel': 'v{current} → v{latest}',
       'offlineTitle': "Looks like you're offline!",
       'offlineSubtitle': 'Looks like your internet connection took a little break. Check your connection and try again!',
       'somethingWentWrong': 'Something went wrong',
@@ -580,6 +631,12 @@ class AppLocalizations {
       'noPendingTasks': 'لا توجد مهام معلقة. أضف مهام للبدء!',
       'noTasksYet': 'لا توجد مهام ... حتى الآن!',
       'noTasksYetSubtitle': 'أضف بعض المهام ولنبدأ بالعمل!',
+      'allCategoriesFilter': 'الكل',
+      'filterByCategoryHint': 'اختر من',
+      'noTasksInCategoryTitle': 'لا توجد مهام في هذه الفئة بعد',
+      'noTasksInCategorySubtitle':
+          'أضف مهمة إلى هذه الفئة أو ارجع إلى جميع الفئات للاختيار.',
+      'showAllCategories': 'عرض كل الفئات',
       'addTasks': 'إضافة مهام',
       'tryAgain': 'حاول مرة أخرى',
       'openLink': 'فتح الرابط',
@@ -623,6 +680,18 @@ class AppLocalizations {
       'yourList': 'قائمتك',
       'myTasks': 'مهامي',
       'addTask': '+ إضافة مهمة',
+      'addTaskTitle': 'أضف مهمة',
+      'addTaskSubtitle': 'ما الذي يشغل بالك الآن؟',
+      'taskTitleLabel': 'عنوان المهمة',
+      'taskNotesLabel': 'ملاحظات (اختياري)',
+      'taskNotesHint': 'أضف سياقاً سريعاً أو تذكيراً بسيطاً...',
+      'selectCategoryLabel': 'الفئة',
+      'durationLabel': 'الوقت المقدر',
+      'addTaskButton': 'إضافة مهمة',
+      'taskTitleRequiredError': 'يرجى إدخال عنوان المهمة',
+      'pendingTaskLimitReached':
+          'لديك مهمتان معلقتان بالفعل. أنجز أو ابدأ إحداهما قبل إضافة المزيد للحفاظ على تركيزك!',
+      'taskAddedSuccess': 'تمت إضافة المهمة!',
       'addATask': 'إضافة مهمة',
       'searchTasks': 'البحث في المهام',
       'pending': 'معلقة',
@@ -695,6 +764,8 @@ class AppLocalizations {
       'chooseAnIcon': 'اختر أيقونة',
       'preview': 'معاينة',
       'saveCategory': 'حفظ الفئة',
+      'categoryCountOne': 'فئة واحدة',
+      'categoryCountMany': '{n} فئات',
       'categoriesSummary': '{c} فئات · {t} مهام',
       'profile': 'الملف الشخصي',
       'settings': 'الإعدادات',
@@ -759,6 +830,11 @@ class AppLocalizations {
       'descriptionHint': 'أضف سياقاً أو مهام فرعية أو ملاحظات...',
       'deleteCategoryTooltip': 'حذف الفئة',
       'retry': 'إعادة المحاولة',
+      'forceUpdateTitle': 'حان وقت التحديث السريع!',
+      'forceUpdateSubtitle':
+          'يتوفر إصدار أحدث من التطبيق يتضمن تحسينات مهمة. يرجى التحديث للمتابعة.',
+      'updateNowButton': 'حدّث الآن',
+      'versionTransitionLabel': 'v{current} → v{latest}',
       'offlineTitle': 'يبدو أنك غير متصل بالإنترنت!',
       'offlineSubtitle':
           'يبدو أن اتصالك بالإنترنت قد انقطع. تحقق من اتصالك وحاول مرة أخرى!',
@@ -828,6 +904,12 @@ class AppLocalizations {
           'Nessuna attività in sospeso. Aggiungi attività per iniziare!',
       'noTasksYet': 'nessuna attività ... ancora!',
       'noTasksYetSubtitle': 'Aggiungi alcune attività e iniziamo!',
+      'allCategoriesFilter': 'tutte',
+      'filterByCategoryHint': 'scegli da',
+      'noTasksInCategoryTitle': 'nessuna attività in questa categoria',
+      'noTasksInCategorySubtitle':
+          'Aggiungi un\'attività a questa categoria o torna a tutte le categorie per scegliere.',
+      'showAllCategories': 'mostra tutte le categorie',
       'addTasks': 'Aggiungi attività',
       'tryAgain': 'Riprova',
       'openLink': 'Apri link',
@@ -873,6 +955,18 @@ class AppLocalizations {
       'yourList': 'LA TUA LISTA',
       'myTasks': 'Le mie attività',
       'addTask': '+ Aggiungi attività',
+      'addTaskTitle': 'aggiungi un\'attività',
+      'addTaskSubtitle': 'cos\'hai per la testa?',
+      'taskTitleLabel': 'titolo attività',
+      'taskNotesLabel': 'note (opzionale)',
+      'taskNotesHint': 'aggiungi un rapido contesto o promemoria...',
+      'selectCategoryLabel': 'categoria',
+      'durationLabel': 'tempo stimato',
+      'addTaskButton': 'aggiungi attività',
+      'taskTitleRequiredError': 'Inserisci un titolo per l\'attività',
+      'pendingTaskLimitReached':
+          'Hai già 2 attività in sospeso. Completane o iniziane una prima di aggiungerne un\'altra!',
+      'taskAddedSuccess': 'Attività aggiunta!',
       'addATask': 'aggiungi un\'attività',
       'searchTasks': 'Cerca attività',
       'pending': 'In sospeso',
@@ -948,6 +1042,8 @@ class AppLocalizations {
       'chooseAnIcon': 'scegli un\'icona',
       'preview': 'anteprima',
       'saveCategory': 'salva categoria',
+      'categoryCountOne': '1 categoria',
+      'categoryCountMany': '{n} categorie',
       'categoriesSummary': '{c} categorie · {t} attività',
       'profile': 'Profilo',
       'settings': 'Impostazioni',
@@ -1013,6 +1109,11 @@ class AppLocalizations {
       'descriptionHint': 'Aggiungi contesto, sotto-attività o note...',
       'deleteCategoryTooltip': 'Elimina categoria',
       'retry': 'Riprova',
+      'forceUpdateTitle': "è ora di un rapido aggiornamento!",
+      'forceUpdateSubtitle':
+          'È disponibile una nuova versione di What Should I Do? con miglioramenti importanti. Aggiorna per continuare.',
+      'updateNowButton': 'aggiorna ora',
+      'versionTransitionLabel': 'v{current} → v{latest}',
       'offlineTitle': "Sembra che tu sia offline!",
       'offlineSubtitle': 'Sembra che la tua connessione internet si sia interrotta. Controlla la connessione e riprova!',
       'somethingWentWrong': 'Qualcosa è andato storto',

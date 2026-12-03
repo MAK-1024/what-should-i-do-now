@@ -9,6 +9,8 @@ import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/core/settings/app_settings_cubit.dart';
 import 'package:wsidappp/core/services/notification_service.dart';
+import 'package:wsidappp/features/app_update/domain/entities/app_version_config.dart';
+import 'package:wsidappp/features/app_update/domain/repositories/app_update_repository.dart';
 import 'package:wsidappp/shared/widgets/notification_permission_dialog.dart';
 import 'package:wsidappp/features/onboarding/presentation/widgets/splash_screen.dart';
 
@@ -21,6 +23,9 @@ class SplashPage extends StatefulWidget {
 }
 
 class _SplashPageState extends State<SplashPage> {
+  late final Future<AppUpdateCheckResult> _updateCheckFuture =
+      getIt<AppUpdateRepository>().checkForUpdate();
+
   Future<void> _maybePromptForNotifications() async {
     final NotificationService notifications = getIt<NotificationService>();
     if (!notifications.shouldPromptFirstLaunchPermission()) {
@@ -39,6 +44,13 @@ class _SplashPageState extends State<SplashPage> {
 
   Future<void> _navigate() async {
     if (!mounted) return;
+
+    final AppUpdateCheckResult updateResult = await _updateCheckFuture;
+    if (!mounted) return;
+    if (updateResult.isUpdateRequired) {
+      context.go(RouteList.forceUpdate, extra: updateResult);
+      return;
+    }
 
     await _maybePromptForNotifications();
     if (!mounted) return;

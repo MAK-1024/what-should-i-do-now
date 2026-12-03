@@ -81,7 +81,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
     );
     if (!mounted) return;
     setState(() => _isSaving = false);
-    if (ok) Navigator.of(context).pop();
+    if (ok) Navigator.of(context).pop(true);
   }
 
   @override

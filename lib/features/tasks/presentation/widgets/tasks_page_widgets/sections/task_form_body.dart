@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/task_duration_presets.dart';
@@ -143,7 +144,17 @@ class TaskFormBody extends StatelessWidget {
                     TaskSelectionChip(
                       label: _durationLabel(l10n, minutes),
                       selected: selectedDurationMinutes == minutes,
-                      onTap: () => onDurationSelected(minutes),
+                      onTap: () => onDurationSelected(
+                        selectedDurationMinutes == minutes ? null : minutes,
+                      ),
+                    ),
+                  if (selectedDurationMinutes != null &&
+                      !TaskDurationPresets.minutes
+                          .contains(selectedDurationMinutes))
+                    TaskSelectionChip(
+                      label: _durationLabel(l10n, selectedDurationMinutes!),
+                      selected: true,
+                      onTap: () => onDurationSelected(null),
                     ),
                   TaskSelectionChip.add(
                     onTap: () => _openCustomDuration(context),

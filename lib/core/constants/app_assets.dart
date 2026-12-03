@@ -44,4 +44,5 @@ abstract final class AppAssets {
   static const String sleeping = 'assets/images/char/sleeping.png';
   static const String star = 'assets/images/char/star.png';
   static const String telescope = 'assets/images/char/telescope.png';
+  static const String mascotForceUpdate = 'assets/images/mascot_force_update.png';
 }

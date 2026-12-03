@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/di/injection.dart';
+import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
+import 'package:wsidappp/features/categories/presentation/cubit/category_state.dart';
 import 'package:wsidappp/features/suggestion/presentation/cubit/suggestion_cubit.dart';
 import 'package:wsidappp/features/suggestion/presentation/cubit/suggestion_state.dart';
 import 'package:wsidappp/features/suggestion/presentation/widgets/home_suggestion_page_widgets/cards/active_task_card.dart';
@@ -15,10 +17,18 @@ import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
 
 /// The core decider screen allowing users to get randomized task suggestions.
 class HomeSuggestionPage extends StatelessWidget {
-  const HomeSuggestionPage({super.key});
+  const HomeSuggestionPage({super.key, this.suggestionCubit});
+
+  final SuggestionCubit? suggestionCubit;
 
   @override
   Widget build(BuildContext context) {
+    if (suggestionCubit != null) {
+      return BlocProvider<SuggestionCubit>.value(
+        value: suggestionCubit!,
+        child: const _HomeSuggestionView(),
+      );
+    }
     return BlocProvider<SuggestionCubit>(
       create: (_) => getIt<SuggestionCubit>()..checkActiveTask(),
       child: const _HomeSuggestionView(),
@@ -37,19 +47,33 @@ class _HomeSuggestionViewState extends State<_HomeSuggestionView> {
   @override
   void initState() {
     super.initState();
+    _syncInitialCategories();
     _refreshBacklog();
   }
 
-  Future<void> _refreshBacklog() => Future.wait(<Future<void>>[
-        context.read<TaskListCubit>().loadTasks(),
-        context.read<CategoryCubit>().loadCategories(),
-      ]);
+  void _syncInitialCategories() {
+    final List<Category>? loadedCategories =
+        context.read<CategoryCubit>().state.mapOrNull(
+              loaded: (l) => l.categories,
+            );
+    if (loadedCategories != null) {
+      context.read<SuggestionCubit>().setCategories(loadedCategories);
+    }
+  }
+
+  Future<void> _refreshBacklog() {
+    context.read<SuggestionCubit>().resetToDefault();
+    return Future.wait(<Future<void>>[
+      context.read<TaskListCubit>().loadTasks(),
+      context.read<CategoryCubit>().loadCategories(),
+    ]);
+  }
 
   bool _isLoading(SuggestionState state) =>
-      state.maybeWhen(loading: () => true, orElse: () => false);
+      state.mapOrNull(loading: (_) => true) ?? false;
 
   bool _isSuggestion(SuggestionState state) =>
-      state.maybeWhen(hasSuggestion: (_, _) => true, orElse: () => false);
+      state.mapOrNull(hasSuggestion: (_) => true) ?? false;
 
   /// Called on a fresh suggestion, or when a mutation (`loading`) settles.
   void _onSuggestionStateChanged(BuildContext context, SuggestionState current) {
@@ -58,10 +82,7 @@ class _HomeSuggestionViewState extends State<_HomeSuggestionView> {
       return;
     }
 
-    final String? mutationError = current.maybeWhen(
-      error: (String message) => message,
-      orElse: () => null,
-    );
+    final String? mutationError = current.mapOrNull(error: (e) => e.message);
     if (mutationError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -83,6 +104,17 @@ class _HomeSuggestionViewState extends State<_HomeSuggestionView> {
       ),
       body: MultiBlocListener(
         listeners: [
+          BlocListener<CategoryCubit, CategoryState>(
+            listenWhen: (_, CategoryState current) =>
+                current.mapOrNull(loaded: (_) => true) ?? false,
+            listener: (BuildContext context, CategoryState state) {
+              final List<Category>? categories =
+                  state.mapOrNull(loaded: (l) => l.categories);
+              if (categories != null) {
+                context.read<SuggestionCubit>().setCategories(categories);
+              }
+            },
+          ),
           BlocListener<SuggestionCubit, SuggestionState>(
             listenWhen: (SuggestionState previous, SuggestionState current) =>
                 _isSuggestion(current) ||
@@ -90,19 +122,59 @@ class _HomeSuggestionViewState extends State<_HomeSuggestionView> {
             listener: _onSuggestionStateChanged,
           ),
           BlocListener<TaskListCubit, TaskListState>(
-            listenWhen: (_, TaskListState current) =>
-                current.mapOrNull(loaded: (l) => l.actionErrorMessage) != null,
+            listenWhen: (TaskListState previous, TaskListState current) {
+              final String? error =
+                  current.mapOrNull(loaded: (l) => l.actionErrorMessage);
+              if (error != null) return true;
+              final List<Task>? prevTasks =
+                  previous.mapOrNull(loaded: (l) => l.tasks);
+              final List<Task>? currTasks =
+                  current.mapOrNull(loaded: (l) => l.tasks);
+              if (currTasks == null) return false;
+              final int prevPending = prevTasks
+                      ?.where((Task t) => t.status == TaskStatus.pending)
+                      .length ??
+                  0;
+              final int currPending = currTasks
+                  .where((Task t) => t.status == TaskStatus.pending)
+                  .length;
+              return currPending > prevPending;
+            },
             listener: (BuildContext context, TaskListState state) {
               final String? message =
                   state.mapOrNull(loaded: (l) => l.actionErrorMessage);
-              if (message == null) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(message),
-                  backgroundColor: context.colors.error,
-                ),
+              if (message != null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(message),
+                    backgroundColor: context.colors.error,
+                  ),
+                );
+                context.read<TaskListCubit>().clearActionError();
+                return;
+              }
+
+              final SuggestionCubit suggestionCubit =
+                  context.read<SuggestionCubit>();
+              final SuggestionState sugState = suggestionCubit.state;
+              final bool isEmpty = sugState.mapOrNull(
+                    empty: (_) => true,
+                    emptyForCategory: (_) => true,
+                  ) ??
+                  false;
+              if (!isEmpty) return;
+
+              final List<Task> currTasks =
+                  state.mapOrNull(loaded: (l) => l.tasks) ?? const <Task>[];
+              final String? catId = sugState.selectedCategoryId;
+              final bool hasMatchingPending = currTasks.any(
+                (Task t) =>
+                    t.status == TaskStatus.pending &&
+                    (catId == null || t.categoryId == catId),
               );
-              context.read<TaskListCubit>().clearActionError();
+              if (hasMatchingPending) {
+                suggestionCubit.resetToDefault();
+              }
             },
           ),
         ],

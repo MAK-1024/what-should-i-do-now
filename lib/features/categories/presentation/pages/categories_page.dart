@@ -14,10 +14,11 @@ import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_state.dart';
 import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
+import 'package:wsidappp/shared/widgets/mascot_state_view.dart';
 import 'package:wsidappp/shared/widgets/shimmer/wsid_shimmer.dart';
 import 'package:wsidappp/shared/widgets/wsid_confirmation_dialog.dart';
 
-/// Categories grid (`332:1566`) with add-category flow (`337:1912`).
+/// Categories 2-column grid with summary header, dashed add tile, and delete flow.
 class CategoriesPage extends StatefulWidget {
   const CategoriesPage({super.key});
 
@@ -130,14 +131,22 @@ class _CategoriesPageState extends State<CategoriesPage> {
       title: l10n.deleteCategory,
       message: l10n.deleteCategoryConfirm(category.name),
       confirmLabel: l10n.delete,
+      cancelLabel: l10n.cancel,
       isDestructive: true,
       mascotAsset: AppAssets.hearbreak,
     );
     if (confirmed) await cubit.deleteCategory(category.id);
   }
 
-  int _taskCountForCategory(String categoryId, List<Task> tasks) =>
-      tasks.where((Task t) => t.categoryId == categoryId).length;
+  List<Task> _activeTasks(List<Task> tasks) => tasks
+      .where(
+        (Task t) =>
+            t.status == TaskStatus.pending || t.status == TaskStatus.inProgress,
+      )
+      .toList(growable: false);
+
+  int _taskCountForCategory(String categoryId, List<Task> activeTasks) =>
+      activeTasks.where((Task t) => t.categoryId == categoryId).length;
 
   @override
   Widget build(BuildContext context) {
@@ -169,11 +178,16 @@ class _CategoriesPageState extends State<CategoriesPage> {
             loaded: (List<Category> categories, _) {
               return BlocBuilder<TaskListCubit, TaskListState>(
                 builder: (BuildContext context, TaskListState taskState) {
-                  final List<Task> tasks = taskState.maybeWhen(
+                  final List<Task> allTasks = taskState.maybeWhen(
                     loaded: (List<Task> items, _, _, _, _, _) => items,
                     orElse: () => const <Task>[],
                   );
-                  final int totalTasks = tasks.length;
+                  final List<Task> activeTasks = _activeTasks(allTasks);
+                  final Set<String> categoryIds =
+                      categories.map((Category c) => c.id).toSet();
+                  final int totalTasks = activeTasks
+                      .where((Task t) => categoryIds.contains(t.categoryId))
+                      .length;
 
                   return RefreshIndicator(
                     onRefresh: () async {
@@ -186,27 +200,40 @@ class _CategoriesPageState extends State<CategoriesPage> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       slivers: <Widget>[
                         SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            20,
+                            8,
+                            20,
+                            14,
+                          ),
                           sliver: SliverToBoxAdapter(
                             child: Text(
                               l10n.categoriesSummary(
                                 categories.length,
                                 totalTasks,
                               ),
-                              style: context.metaTextStyle.copyWith(
+                              textAlign: TextAlign.start,
+                              style: context.typo.body.copyWith(
+                                fontSize: 13.5,
+                                color: context.brand.bodyText,
                               ),
                             ),
                           ),
                         ),
                         SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            20,
+                            0,
+                            20,
+                            24,
+                          ),
                           sliver: SliverGrid(
                             gridDelegate:
                                 const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
-                              mainAxisSpacing: 16,
-                              crossAxisSpacing: 16,
-                              childAspectRatio: 0.92,
+                              mainAxisSpacing: 14,
+                              crossAxisSpacing: 14,
+                              childAspectRatio: 1.08,
                             ),
                             delegate: SliverChildBuilderDelegate(
                               (BuildContext context, int index) {
@@ -214,7 +241,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                   final Category category = categories[index];
                                   final int taskCount = _taskCountForCategory(
                                     category.id,
-                                    tasks,
+                                    activeTasks,
                                   );
                                   return CategoryGridCard(
                                     category: category,
@@ -241,20 +268,11 @@ class _CategoriesPageState extends State<CategoriesPage> {
                 },
               );
             },
-            error: (String message) => Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(Icons.error_outline, size: 48, color: context.colors.error),
-                  const SizedBox(height: 12),
-                  Text(message, style: context.txt.titleMedium),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () => cubit.loadCategories(),
-                    child: Text(l10n.retry),
-                  ),
-                ],
-              ),
+            error: (String message) => MascotStateView.error(
+              title: l10n.somethingWentWrong,
+              subtitle: message,
+              actionLabel: l10n.retry,
+              onAction: () => cubit.loadCategories(),
             ),
           );
         },

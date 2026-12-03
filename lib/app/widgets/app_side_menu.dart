@@ -144,8 +144,8 @@ class _SideMenuPanel extends StatelessWidget {
         _ProfileHeaderCard(
           profile: profile,
           initials: initials,
-          onTap: () => onNavigate(() => context.go(RouteList.profile)),
-          onEdit: () => onNavigate(() => context.go(RouteList.profile)),
+          onTap: () => onNavigate(() => context.push(RouteList.profile)),
+          onEdit: () => onNavigate(() => context.push(RouteList.profile)),
         ),
         const SizedBox(height: 20),
         Divider(height: 1, color: brand.divider),
@@ -153,7 +153,7 @@ class _SideMenuPanel extends StatelessWidget {
         _SideMenuTile(
           icon: Icons.settings_outlined,
           label: l10n.settings,
-          onTap: () => onNavigate(() => context.go(RouteList.profile)),
+          onTap: () => onNavigate(() => context.push(RouteList.profile)),
         ),
         _SideMenuTile(
           icon: Icons.shield_outlined,

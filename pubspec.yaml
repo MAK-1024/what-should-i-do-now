@@ -95,6 +95,7 @@ flutter:
 
   assets:
     - .env
+    - assets/icon/
     - assets/images/
     - assets/images/char/
     - assets/splash/

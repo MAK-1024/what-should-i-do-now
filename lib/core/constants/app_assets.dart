@@ -11,6 +11,11 @@ abstract final class AppAssets {
       'assets/icon/app_icon_foreground.png';
   static const String appIconRounded =
       'assets/icon/app_icon_rounded.png';
+  static const String navDecide = 'assets/icon/Sparkles.svg';
+  static const String navTasks = 'assets/icon/tasks.svg';
+  static const String navCategories = 'assets/icon/Category.svg';
+  static const String navProfile = 'assets/icon/Profile 1.svg';
+  static const String navFocus = 'assets/icon/Moon.svg';
 
   // Images
   static const String authBackground = 'assets/images/auth_background.png';
@@ -31,6 +36,19 @@ abstract final class AppAssets {
   static const String authLogin = 'assets/images/char/login.png';
   static const String authRegister = 'assets/images/char/register.png';
   // Illustrations & Mascot Characters
+  static const String joyful = 'assets/images/char/joyful.png';
+  static const String checklist = 'assets/images/char/checklist.png';
+  static const String hourglass = 'assets/images/char/hourglass.png';
+  static const String mascotGreen = 'assets/images/char/green_mascot.png';
+  static const String mascotBlue = 'assets/images/char/blue_mascot.png';
+  static const String mascotOrange = 'assets/images/char/orange_mascot.png';
+  static const String mascotPurple = 'assets/images/char/purple_mascot.png';
+  static const List<String> avatarOptions = <String>[
+    mascotGreen,
+    mascotBlue,
+    mascotOrange,
+    mascotPurple,
+  ];
   static const String cantDecide = 'assets/images/char/cant_decide.png';
   static const String choosing = 'assets/images/char/choosing.png';
   static const String letsgo = 'assets/images/char/letsgo.png';

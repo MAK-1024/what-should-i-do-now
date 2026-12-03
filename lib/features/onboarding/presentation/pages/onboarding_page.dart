@@ -65,19 +65,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
     final List<OnboardingSlide> slides = <OnboardingSlide>[
       OnboardingSlide(
-        imagePath: AppAssets.onboardingSpin,
+        imagePath: AppAssets.joyful,
         imageSize: 224,
         title: l10n.onboardingTitle1,
         subtitle: l10n.onboardingSubtitle1,
       ),
       OnboardingSlide(
-        imagePath: AppAssets.onboardingIdea,
+        imagePath: AppAssets.checklist,
         imageSize: 224,
         title: l10n.onboardingTitle2,
         subtitle: l10n.onboardingSubtitle2,
       ),
       OnboardingSlide(
-        imagePath: AppAssets.onboardingFocus,
+        imagePath: AppAssets.hourglass,
         imageSize: 224,
         title: l10n.onboardingTitle3,
         subtitle: l10n.onboardingSubtitle3,

@@ -87,13 +87,13 @@ class TaskFormBody extends StatelessWidget {
               helperText: l10n.keepItShort,
               validator: titleValidator,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 32),
             _NotesField(
               controller: notesController,
               label: l10n.notesSection,
               hintText: l10n.notesPlaceholder,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 32),
             _LinkField(
               controller: linkController,
               label: l10n.linkSection,

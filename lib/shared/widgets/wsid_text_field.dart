@@ -23,6 +23,7 @@ class WsidTextField extends StatelessWidget {
     this.onChanged,
     this.suffixIcon,
     this.isTextArea = false,
+    this.readOnly = false,
   });
 
   final TextEditingController controller;
@@ -41,6 +42,7 @@ class WsidTextField extends StatelessWidget {
   final void Function(String)? onChanged;
   final Widget? suffixIcon;
   final bool isTextArea;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +67,7 @@ class WsidTextField extends StatelessWidget {
 
     final Widget field = TextFormField(
       controller: controller,
+      readOnly: readOnly,
       minLines: isTextArea ? 4 : 1,
       maxLines: isTextArea ? 6 : 1,
       textAlignVertical:

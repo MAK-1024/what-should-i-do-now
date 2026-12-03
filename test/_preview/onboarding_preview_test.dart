@@ -37,9 +37,9 @@ void main() {
     final ctx = tester.element(find.byType(OnboardingPage));
     await tester.runAsync(() async {
       for (final p in [
-        AppAssets.onboardingSpin,
-        AppAssets.onboardingIdea,
-        AppAssets.onboardingFocus,
+        AppAssets.joyful,
+        AppAssets.checklist,
+        AppAssets.hourglass,
       ]) {
         await precacheImage(AssetImage(p), ctx);
       }

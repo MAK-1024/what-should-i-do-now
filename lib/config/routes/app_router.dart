@@ -12,6 +12,7 @@ import 'package:wsidappp/features/auth/presentation/pages/auth_page.dart';
 import 'package:wsidappp/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:wsidappp/features/onboarding/presentation/pages/splash_page.dart';
 import 'package:wsidappp/features/categories/presentation/pages/categories_page.dart';
+import 'package:wsidappp/features/focus/presentation/pages/focus_page.dart';
 import 'package:wsidappp/features/profile/presentation/pages/profile_page.dart';
 import 'package:wsidappp/features/suggestion/presentation/pages/home_suggestion_page.dart';
 import 'package:wsidappp/features/tasks/presentation/pages/tasks_page.dart';
@@ -131,12 +132,18 @@ abstract final class AppRouter {
                 const CategoriesPage(),
           ),
           GoRoute(
-            path: RouteList.profile,
-            name: 'profile',
+            path: RouteList.focus,
+            name: 'focus',
             builder: (BuildContext context, GoRouterState state) =>
-                const ProfilePage(),
+                const FocusPage(),
           ),
         ],
+      ),
+      GoRoute(
+        path: RouteList.profile,
+        name: 'profile',
+        builder: (BuildContext context, GoRouterState state) =>
+            const ProfilePage(),
       ),
     ],
   );

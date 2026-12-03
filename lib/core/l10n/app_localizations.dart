@@ -219,6 +219,9 @@ class AppLocalizations {
   String get about => _t('about');
   String get account => _t('account');
   String get editDisplayName => _t('editDisplayName');
+  String get editProfile => _t('editProfile');
+  String get chooseYourAvatar => _t('chooseYourAvatar');
+  String get customizeYourJourney => _t('customizeYourJourney');
   String get displayName => _t('displayName');
   String get enterYourName => _t('enterYourName');
   String get nameCannotBeEmpty => _t('nameCannotBeEmpty');
@@ -508,6 +511,9 @@ class AppLocalizations {
       'about': 'About',
       'account': 'Account',
       'editDisplayName': 'Edit Display Name',
+      'editProfile': 'edit profile',
+      'chooseYourAvatar': 'choose your avatar,',
+      'customizeYourJourney': 'customize your journey',
       'displayName': 'Display Name',
       'enterYourName': 'Enter your name',
       'nameCannotBeEmpty': 'Name cannot be empty.',
@@ -776,6 +782,9 @@ class AppLocalizations {
       'about': 'حول',
       'account': 'الحساب',
       'editDisplayName': 'تعديل الاسم المعروض',
+      'editProfile': 'تعديل الملف الشخصي',
+      'chooseYourAvatar': 'اختر صورتك الرمزية،',
+      'customizeYourJourney': 'خصّص رحلتك',
       'displayName': 'الاسم المعروض',
       'enterYourName': 'أدخل اسمك',
       'nameCannotBeEmpty': 'لا يمكن أن يكون الاسم فارغاً.',
@@ -1054,6 +1063,9 @@ class AppLocalizations {
       'about': 'Informazioni',
       'account': 'Account',
       'editDisplayName': 'Modifica nome visualizzato',
+      'editProfile': 'modifica profilo',
+      'chooseYourAvatar': 'scegli il tuo avatar,',
+      'customizeYourJourney': 'personalizza il tuo percorso',
       'displayName': 'Nome visualizzato',
       'enterYourName': 'Inserisci il tuo nome',
       'nameCannotBeEmpty': 'Il nome non può essere vuoto.',

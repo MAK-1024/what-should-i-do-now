@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
@@ -20,7 +21,8 @@ enum WsidIconButtonSize {
 class WsidIconButton extends StatelessWidget {
   const WsidIconButton({
     super.key,
-    required this.icon,
+    this.icon,
+    this.svgAsset,
     required this.onPressed,
     this.tooltip,
     this.variant = WsidIconButtonVariant.ghost,
@@ -28,9 +30,13 @@ class WsidIconButton extends StatelessWidget {
     this.iconSize,
     this.foregroundColor,
     this.borderRadius,
-  });
+  }) : assert(
+         icon != null || svgAsset != null,
+         'Provide either icon or svgAsset.',
+       );
 
-  final IconData icon;
+  final IconData? icon;
+  final String? svgAsset;
   final VoidCallback? onPressed;
   final String? tooltip;
   final WsidIconButtonVariant variant;
@@ -113,7 +119,14 @@ class WsidIconButton extends StatelessWidget {
         width: buttonSize,
         height: buttonSize,
       ),
-      icon: Icon(icon),
+      icon: svgAsset != null
+          ? SvgPicture.asset(
+              svgAsset!,
+              width: resolvedIconSize,
+              height: resolvedIconSize,
+              colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
+            )
+          : Icon(icon),
     );
   }
 }

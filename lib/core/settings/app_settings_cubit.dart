@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wsidappp/core/bootstrap/app_startup.dart';
+import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/services/notification_service.dart';
 
@@ -14,6 +15,7 @@ class AppSettingsState extends Equatable {
     required this.notificationsEnabled,
     this.reminderHour = 9,
     this.reminderMinute = 0,
+    this.avatarAsset = AppAssets.mascotGreen,
   });
 
   final ThemeMode themeMode;
@@ -21,6 +23,7 @@ class AppSettingsState extends Equatable {
   final bool notificationsEnabled;
   final int reminderHour;
   final int reminderMinute;
+  final String avatarAsset;
 
   static const AppSettingsState defaults = AppSettingsState(
     themeMode: ThemeMode.system,
@@ -28,6 +31,7 @@ class AppSettingsState extends Equatable {
     notificationsEnabled: false,
     reminderHour: 9,
     reminderMinute: 0,
+    avatarAsset: AppAssets.mascotGreen,
   );
 
   AppSettingsState copyWith({
@@ -36,6 +40,7 @@ class AppSettingsState extends Equatable {
     bool? notificationsEnabled,
     int? reminderHour,
     int? reminderMinute,
+    String? avatarAsset,
   }) =>
       AppSettingsState(
         themeMode: themeMode ?? this.themeMode,
@@ -43,6 +48,7 @@ class AppSettingsState extends Equatable {
         notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
         reminderHour: reminderHour ?? this.reminderHour,
         reminderMinute: reminderMinute ?? this.reminderMinute,
+        avatarAsset: avatarAsset ?? this.avatarAsset,
       );
 
   @override
@@ -52,6 +58,7 @@ class AppSettingsState extends Equatable {
         notificationsEnabled,
         reminderHour,
         reminderMinute,
+        avatarAsset,
       ];
 }
 
@@ -67,6 +74,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
 
   static AppSettingsState _initialState(SharedPreferences prefs) {
     final String? languageCode = prefs.getString(_keyLanguage);
+    final String? storedAvatar = prefs.getString(_keyAvatarAsset);
     return AppSettingsState.defaults.copyWith(
       themeMode: AppStartup.readThemeMode(prefs),
       locale: languageCode != null &&
@@ -78,12 +86,16 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
           prefs.getInt(_keyReminderHour) ?? AppSettingsState.defaults.reminderHour,
       reminderMinute: prefs.getInt(_keyReminderMinute) ??
           AppSettingsState.defaults.reminderMinute,
+      avatarAsset: AppAssets.avatarOptions.contains(storedAvatar)
+          ? storedAvatar
+          : AppSettingsState.defaults.avatarAsset,
     );
   }
   static const String _keyLanguage = 'app_language_code';
   static const String _keyNotifications = 'app_notifications_enabled';
   static const String _keyReminderHour = 'app_reminder_hour';
   static const String _keyReminderMinute = 'app_reminder_minute';
+  static const String _keyAvatarAsset = 'app_avatar_asset';
 
   Future<void> loadSettings() async {
     final String? themeName = _prefs.getString(_keyTheme);
@@ -115,6 +127,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         notificationsEnabled: effectiveNotifications,
         reminderHour: reminderHour,
         reminderMinute: reminderMinute,
+        avatarAsset: state.avatarAsset,
       ),
     );
 
@@ -203,4 +216,10 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
   /// Alias for [toggleNotifications].
   Future<void> setNotificationsEnabled(bool enabled) =>
       toggleNotifications(enabled);
+
+  Future<void> setAvatarAsset(String assetPath) async {
+    if (!AppAssets.avatarOptions.contains(assetPath)) return;
+    emit(state.copyWith(avatarAsset: assetPath));
+    await _prefs.setString(_keyAvatarAsset, assetPath);
+  }
 }

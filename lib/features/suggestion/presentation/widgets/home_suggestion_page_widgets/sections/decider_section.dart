@@ -368,7 +368,7 @@ class _IdleDeciderView extends StatelessWidget {
             const SizedBox(height: 20),
             FloatingMascot(
               child: Image.asset(
-                AppAssets.cantDecide,
+                AppAssets.checklist,
                 width: 180,
                 height: 175,
                 fit: BoxFit.contain,

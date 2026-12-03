@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:wsidappp/config/routes/route_list.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/app/widgets/app_side_menu.dart';
@@ -12,9 +13,9 @@ enum WsidAppBarVariant { logo, main, sub }
 
 /// Icon button · title (or logo) · icon button. Mirrors the Figma variants:
 ///
-///  - [WsidAppBar.logo] : menu · wordmark · bell
-///  - [WsidAppBar.main] : menu · title · bell
-///  - [WsidAppBar.sub]  : back · title · bell
+///  - [WsidAppBar.logo] : menu · wordmark · profile
+///  - [WsidAppBar.main] : menu · title · profile
+///  - [WsidAppBar.sub]  : back · title · profile
 ///
 /// Colors and the title style come from the theme (light/dark app mode).
 /// [WsidAppBar.sub] also accepts `dark: true` to force the dark look
@@ -24,6 +25,7 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     this.onLeadingPressed,
     this.onNotificationsPressed,
+    this.onProfilePressed,
   }) : variant = WsidAppBarVariant.logo,
        title = '',
        dark = false;
@@ -33,6 +35,7 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.title = 'What Should I Do?',
     this.onLeadingPressed,
     this.onNotificationsPressed,
+    this.onProfilePressed,
   }) : variant = WsidAppBarVariant.main,
        dark = false;
 
@@ -42,6 +45,7 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.dark = false,
     this.onLeadingPressed,
     this.onNotificationsPressed,
+    this.onProfilePressed,
   }) : variant = WsidAppBarVariant.sub;
 
   final WsidAppBarVariant variant;
@@ -52,6 +56,16 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final VoidCallback? onLeadingPressed;
   final VoidCallback? onNotificationsPressed;
+  final VoidCallback? onProfilePressed;
+
+  void _openProfile(BuildContext context) {
+    final GoRouter? router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    final String currentLocation =
+        router.routerDelegate.currentConfiguration.uri.path;
+    if (currentLocation == RouteList.profile) return;
+    router.push(RouteList.profile);
+  }
 
   @override
   Size get preferredSize {
@@ -119,10 +133,12 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
                         ),
                 ),
                 WsidIconButton(
-                  icon: Icons.notifications_none,
+                  svgAsset: AppAssets.navProfile,
                   foregroundColor: iconColor,
-                  tooltip: 'notifications',
-                  onPressed: onNotificationsPressed,
+                  tooltip: 'profile',
+                  onPressed: onProfilePressed ??
+                      onNotificationsPressed ??
+                      () => _openProfile(context),
                 ),
               ],
             ),

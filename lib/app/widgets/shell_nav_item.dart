@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 
 /// A single bottom-bar destination used by the app shell's notched bar.
 class ShellNavItem extends StatelessWidget {
   const ShellNavItem({
     super.key,
-    required this.icon,
-    required this.selectedIcon,
+    this.icon,
+    this.selectedIcon,
+    this.svgAsset,
     required this.label,
     required this.selected,
     required this.onTap,
-  });
+  }) : assert(
+          svgAsset != null || (icon != null && selectedIcon != null),
+          'Provide either svgAsset or both icon and selectedIcon.',
+        );
 
-  final IconData icon;
-  final IconData selectedIcon;
+  final IconData? icon;
+  final IconData? selectedIcon;
+  final String? svgAsset;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -37,7 +43,15 @@ class ShellNavItem extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  Icon(selected ? selectedIcon : icon, color: color),
+                  if (svgAsset != null)
+                    SvgPicture.asset(
+                      svgAsset!,
+                      width: 24,
+                      height: 24,
+                      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                    )
+                  else
+                    Icon(selected ? selectedIcon : icon, color: color),
                   const SizedBox(height: 2),
                   Text(
                     label,

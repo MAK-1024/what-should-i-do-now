@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wsidappp/app/widgets/app_side_menu.dart';
 import 'package:wsidappp/app/widgets/shell_drawer_scope.dart';
 import 'package:wsidappp/app/widgets/shell_nav_item.dart';
 import 'package:wsidappp/config/routes/route_list.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
+import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
@@ -121,7 +123,7 @@ class _ScaffoldWithNav extends StatelessWidget {
     final location = GoRouterState.of(context).matchedLocation;
     if (location.startsWith(RouteList.tasks)) return 1;
     if (location.startsWith(RouteList.categories)) return 2;
-    if (location.startsWith(RouteList.profile)) return 3;
+    if (location.startsWith(RouteList.focus)) return 3;
     return 0;
   }
 
@@ -147,7 +149,7 @@ class _ScaffoldWithNav extends StatelessWidget {
       case 2:
         context.go(RouteList.categories);
       case 3:
-        context.go(RouteList.profile);
+        context.go(RouteList.focus);
     }
   }
 
@@ -196,24 +198,24 @@ class _ScaffoldWithNav extends StatelessWidget {
               ),
               destinations: <NavigationRailDestination>[
                 NavigationRailDestination(
-                  icon: const Icon(Icons.casino_outlined),
-                  selectedIcon: const Icon(Icons.casino),
+                  icon: _navSvg(AppAssets.navDecide, context.colors.onSurfaceVariant),
+                  selectedIcon: _navSvg(AppAssets.navDecide, context.colors.primary),
                   label: Text(l10n.decide),
                 ),
                 NavigationRailDestination(
-                  icon: const Icon(Icons.checklist_outlined),
-                  selectedIcon: const Icon(Icons.checklist),
+                  icon: _navSvg(AppAssets.navTasks, context.colors.onSurfaceVariant),
+                  selectedIcon: _navSvg(AppAssets.navTasks, context.colors.primary),
                   label: Text(l10n.tasks),
                 ),
                 NavigationRailDestination(
-                  icon: const Icon(Icons.folder_outlined),
-                  selectedIcon: const Icon(Icons.folder),
+                  icon: _navSvg(AppAssets.navCategories, context.colors.onSurfaceVariant),
+                  selectedIcon: _navSvg(AppAssets.navCategories, context.colors.primary),
                   label: Text(l10n.categories),
                 ),
                 NavigationRailDestination(
-                  icon: const Icon(Icons.person_outline),
-                  selectedIcon: const Icon(Icons.person),
-                  label: Text(l10n.profile),
+                  icon: _navSvg(AppAssets.navFocus, context.colors.onSurfaceVariant),
+                  selectedIcon: _navSvg(AppAssets.navFocus, context.colors.primary),
+                  label: Text(l10n.focus),
                 ),
               ],
             ),
@@ -256,31 +258,27 @@ class _ScaffoldWithNav extends StatelessWidget {
         child: Row(
           children: <Widget>[
             ShellNavItem(
-              icon: Icons.casino_outlined,
-              selectedIcon: Icons.casino,
+              svgAsset: AppAssets.navDecide,
               label: l10n.decide,
               selected: selectedIndex == 0,
               onTap: () => _onDestinationSelected(context, 0),
             ),
             ShellNavItem(
-              icon: Icons.checklist_outlined,
-              selectedIcon: Icons.checklist,
+              svgAsset: AppAssets.navTasks,
               label: l10n.tasks,
               selected: selectedIndex == 1,
               onTap: () => _onDestinationSelected(context, 1),
             ),
             const SizedBox(width: 72),
             ShellNavItem(
-              icon: Icons.folder_outlined,
-              selectedIcon: Icons.folder,
+              svgAsset: AppAssets.navCategories,
               label: l10n.categories,
               selected: selectedIndex == 2,
               onTap: () => _onDestinationSelected(context, 2),
             ),
             ShellNavItem(
-              icon: Icons.person_outline,
-              selectedIcon: Icons.person,
-              label: l10n.profile,
+              svgAsset: AppAssets.navFocus,
+              label: l10n.focus,
               selected: selectedIndex == 3,
               onTap: () => _onDestinationSelected(context, 3),
             ),
@@ -289,4 +287,11 @@ class _ScaffoldWithNav extends StatelessWidget {
       ),
     );
   }
+
+  static Widget _navSvg(String asset, Color color) => SvgPicture.asset(
+        asset,
+        width: 24,
+        height: 24,
+        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+      );
 }

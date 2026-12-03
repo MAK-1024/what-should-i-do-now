@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
+import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
+import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
+import 'package:wsidappp/core/settings/app_settings_cubit.dart';
 import 'package:wsidappp/features/auth/domain/entities/user_profile.dart';
 import 'package:wsidappp/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/dialogs/edit_display_name_dialog.dart';
+import 'package:wsidappp/features/profile/presentation/pages/edit_profile_page.dart';
+import 'package:wsidappp/shared/widgets/wsid_icon_button.dart';
 
-/// Avatar, display name, joined date and the edit-name action.
+/// Profile header card matching Figma node `550:4066` ("header").
 class ProfileHeaderCard extends StatelessWidget {
   const ProfileHeaderCard({
     super.key,
@@ -18,103 +21,96 @@ class ProfileHeaderCard extends StatelessWidget {
   final UserProfile profile;
   final bool isSaving;
 
-  String get _initials {
-    final List<String> parts = profile.displayName
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((String part) => part.isNotEmpty)
-        .toList(growable: false);
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  String _resolveAvatarAsset(BuildContext context) {
+    try {
+      return context.select<AppSettingsCubit, String>(
+        (AppSettingsCubit cubit) => cubit.state.avatarAsset,
+      );
+    } catch (_) {
+      return AppAssets.mascotGreen;
+    }
   }
 
-  Future<void> _editName(BuildContext context) async {
+  void _openEditProfile(BuildContext context) {
     final ProfileCubit profileCubit = context.read<ProfileCubit>();
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final String successText = context.l10n.profileUpdated;
-
-    final String? newName = await EditDisplayNameDialog.show(
-      context,
-      initialName: profile.displayName,
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider<ProfileCubit>.value(
+          value: profileCubit,
+          child: EditProfilePage(profile: profile),
+        ),
+      ),
     );
-    if (newName == null || newName == profile.displayName) return;
-
-    final bool updated = await profileCubit.updateDisplayName(newName);
-    if (updated) {
-      messenger.showSnackBar(SnackBar(content: Text(successText)));
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final String joined = DateFormat.yMMMd(
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(profile.createdAt.toLocal());
+    final bool isLight = context.isLightTheme;
+    final String avatarAsset = _resolveAvatarAsset(context);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 64,
-              height: 64,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: context.colors.primaryContainer,
-                shape: BoxShape.circle,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
+      decoration: BoxDecoration(
+        color: isLight ? AppColors.green50 : context.brand.cardFill,
+        borderRadius: context.radius.card,
+      ),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: isLight
+                  ? AppColors.green100
+                  : context.colors.primaryContainer,
+              shape: BoxShape.circle,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Image.asset(
+                avatarAsset,
+                fit: BoxFit.contain,
               ),
-              child: Text(
-                _initials,
-                style: context.txt.titleLarge?.copyWith(
-                  color: context.colors.primary,
-                  fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  l10n.menuWelcome,
+                  style: context.typo.body.copyWith(
+                    color: isLight ? AppColors.grey700 : context.brand.bodyText,
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    profile.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.txt.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                const SizedBox(height: 4),
+                Text(
+                  profile.displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.typo.title2Bold.copyWith(
+                    color: isLight
+                        ? AppColors.grey900
+                        : context.brand.headlineText,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.joinedOn(joined),
-                    style: context.txt.bodySmall?.copyWith(
-                      color: context.colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(72, 44),
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                foregroundColor: context.colors.primary,
-                side: BorderSide(color: context.colors.primary),
-              ),
-              onPressed: isSaving ? null : () => _editName(context),
-              child: isSaving
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(l10n.edit),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 8),
+          WsidIconButton(
+            icon: Icons.edit_outlined,
+            variant: WsidIconButtonVariant.ghost,
+            size: WsidIconButtonSize.medium,
+            foregroundColor:
+                isLight ? AppColors.green500 : context.colors.primary,
+            tooltip: l10n.editProfile,
+            onPressed: isSaving ? null : () => _openEditProfile(context),
+          ),
+        ],
       ),
     );
   }

@@ -161,7 +161,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Enter 25 in custom time dialog and tap Save
-    await tester.enterText(find.byType(TextFormField).last, '25');
+    await tester.enterText(find.byType(TextField).last, '25');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 

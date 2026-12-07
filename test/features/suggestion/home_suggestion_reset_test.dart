@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -208,7 +210,7 @@ void main() {
     expect(find.text("Can't decide? We've got you!"), findsOneWidget);
 
     // Trigger pickForMe with no pending tasks -> empty state
-    await suggestionCubit.pickForMe(minAnimationDuration: Duration.zero);
+    unawaited(suggestionCubit.pickForMe(minAnimationDuration: Duration.zero));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
@@ -275,7 +277,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    await suggestionCubit.pickForMe(minAnimationDuration: Duration.zero);
+    unawaited(suggestionCubit.pickForMe(minAnimationDuration: Duration.zero));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 

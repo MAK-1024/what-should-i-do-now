@@ -26,7 +26,6 @@ import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart'
 import 'package:wsidappp/features/tasks/presentation/pages/tasks_page.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/dialogs/task_filter_sheet.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/shared/task_selection_chip.dart';
-import 'package:wsidappp/shared/widgets/wsid_icon_button.dart';
 import 'package:wsidappp/shared/widgets/wsid_task_row.dart';
 
 class _MockNotificationService implements NotificationService {
@@ -131,7 +130,7 @@ void main() {
       expect(find.byType(WsidTaskRow), findsNWidgets(2));
 
       // Tap filter icon button
-      await tester.tap(find.byType(WsidIconButton));
+      await tester.tap(find.byIcon(Icons.filter_alt_outlined));
       await tester.pumpAndSettle();
 
       // Verify bottom sheet appears

@@ -24,6 +24,7 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(const ProfileState.loading());
     final Either<Failure, UserProfile?> result =
         await _getCurrentProfileUseCase();
+    if (isClosed) return;
     result.fold(
       (Failure failure) => emit(ProfileState.error(message: failure.message)),
       (UserProfile? profile) => emit(
@@ -41,6 +42,7 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(ProfileState.loaded(profile: current, isSaving: true));
     final Either<Failure, UserProfile> result =
         await _updateProfileUseCase(displayName: displayName);
+    if (isClosed) return false;
     return result.fold(
       (Failure failure) {
         _emitActionError(current, failure.message);
@@ -59,6 +61,7 @@ class ProfileCubit extends Cubit<ProfileState> {
 
     emit(ProfileState.loaded(profile: current, isSaving: true));
     final Either<Failure, void> result = await _deleteAccountUseCase();
+    if (isClosed) return;
     result.fold(
       (Failure failure) => _emitActionError(current, failure.message),
       (_) {},
@@ -71,6 +74,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       );
 
   void _emitActionError(UserProfile profile, String message) {
+    if (isClosed) return;
     emit(ProfileState.loaded(profile: profile, actionError: message));
     emit(ProfileState.loaded(profile: profile));
   }

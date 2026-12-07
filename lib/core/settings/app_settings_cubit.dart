@@ -102,6 +102,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     final String? languageCode = _prefs.getString(_keyLanguage);
 
     final bool osGranted = await _notificationService.isPermissionGranted();
+    if (isClosed) return;
     final bool userPref = _prefs.getBool(_keyNotifications) ?? false;
     final bool effectiveNotifications = userPref && osGranted;
 
@@ -113,6 +114,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     if (userPref != effectiveNotifications) {
       await _prefs.setBool(_keyNotifications, effectiveNotifications);
     }
+    if (isClosed) return;
 
     emit(
       AppSettingsState(
@@ -146,6 +148,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
   /// Useful when returning from OS settings.
   Future<void> syncWithSystemPermissions() async {
     final bool osGranted = await _notificationService.isPermissionGranted();
+    if (isClosed) return;
     final bool userPref = _prefs.getBool(_keyNotifications) ?? false;
     final bool effectiveNotifications = userPref && osGranted;
 
@@ -194,6 +197,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     if (isEnabled) {
       final bool granted =
           await _notificationService.requestPermissionOrOpenSettings();
+      if (isClosed) return;
       if (!granted) {
         emit(state.copyWith(notificationsEnabled: false));
         await _prefs.setBool(_keyNotifications, false);

@@ -45,9 +45,33 @@ class ProfileRepositoryImpl implements ProfileRepository {
       }
 
       return right(UserProfile.fromJson(data));
+    } on AuthException catch (e) {
+      if (_isDeletedUserAuthException(e)) {
+        await _signOutLocalQuietly();
+      }
+      return left(handleSupabaseError(e));
+    } on PostgrestException catch (e) {
+      return left(handleSupabaseError(e));
     } catch (e) {
       return left(handleSupabaseError(e));
     }
+  }
+
+  Future<void> _signOutLocalQuietly() async {
+    try {
+      await _supabase.auth.signOut(scope: SignOutScope.local);
+    } catch (_) {}
+  }
+
+  bool _isDeletedUserAuthException(AuthException e) {
+    final String code = (e.code ?? '').toLowerCase();
+    final String status = (e.statusCode ?? '').toLowerCase();
+    final String msg = e.message.toLowerCase();
+    return code == 'user_not_found' ||
+        status == '404' ||
+        msg.contains('user_not_found') ||
+        msg.contains('user from sub claim in jwt does not exist') ||
+        msg.contains('does not exist');
   }
 
   /// PostgREST error raised when a column in the payload does not exist.
@@ -71,7 +95,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
       await _supabase.rpc<bool>(SupabaseTables.deleteUserAccount);
 
       try {
-        await _supabase.auth.signOut();
+        await _supabase.auth.signOut(scope: SignOutScope.local);
       } catch (_) {
         // Session may already be invalidated on the server following account deletion.
       }

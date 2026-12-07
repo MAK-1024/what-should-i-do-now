@@ -11,6 +11,8 @@ import 'package:wsidappp/core/settings/app_settings_cubit.dart';
 import 'package:wsidappp/core/services/notification_service.dart';
 import 'package:wsidappp/features/app_update/domain/entities/app_version_config.dart';
 import 'package:wsidappp/features/app_update/domain/repositories/app_update_repository.dart';
+import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:wsidappp/features/auth/presentation/cubit/auth_state.dart';
 import 'package:wsidappp/shared/widgets/notification_permission_dialog.dart';
 import 'package:wsidappp/features/onboarding/presentation/widgets/splash_screen.dart';
 
@@ -68,8 +70,16 @@ class _SplashPageState extends State<SplashPage> {
       return;
     }
 
-    final session = Supabase.instance.client.auth.currentSession;
-    if (session != null) {
+    final AuthCubit authCubit = context.read<AuthCubit>();
+    await authCubit.checkAuthStatus();
+    if (!mounted) return;
+
+    final bool isAuthenticated = authCubit.state.maybeWhen(
+      authenticated: (_) => true,
+      error: (_) => getIt<SupabaseClient>().auth.currentSession != null,
+      orElse: () => false,
+    );
+    if (isAuthenticated) {
       context.go(RouteList.home);
     } else {
       context.go(RouteList.auth);

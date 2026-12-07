@@ -31,12 +31,22 @@ import 'package:wsidappp/features/auth/domain/repositories/auth_repository.dart'
     as _i847;
 import 'package:wsidappp/features/auth/domain/usecases/get_current_profile_use_case.dart'
     as _i877;
+import 'package:wsidappp/features/auth/domain/usecases/resend_sign_up_otp_use_case.dart'
+    as _i561;
+import 'package:wsidappp/features/auth/domain/usecases/reset_password_with_otp_use_case.dart'
+    as _i267;
+import 'package:wsidappp/features/auth/domain/usecases/send_password_reset_otp_use_case.dart'
+    as _i355;
 import 'package:wsidappp/features/auth/domain/usecases/sign_in_use_case.dart'
     as _i689;
 import 'package:wsidappp/features/auth/domain/usecases/sign_out_use_case.dart'
     as _i432;
 import 'package:wsidappp/features/auth/domain/usecases/sign_up_use_case.dart'
     as _i653;
+import 'package:wsidappp/features/auth/domain/usecases/update_password_use_case.dart'
+    as _i384;
+import 'package:wsidappp/features/auth/domain/usecases/verify_sign_up_otp_use_case.dart'
+    as _i77;
 import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart'
     as _i95;
 import 'package:wsidappp/features/categories/data/repositories/category_repository_impl.dart'
@@ -50,7 +60,7 @@ import 'package:wsidappp/features/categories/domain/usecases/delete_category_use
 import 'package:wsidappp/features/categories/domain/usecases/get_categories_use_case.dart'
     as _i656;
 import 'package:wsidappp/features/categories/domain/usecases/update_category_use_case.dart'
-    as _i752;
+    as _i901;
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart'
     as _i1051;
 import 'package:wsidappp/features/profile/data/repositories/profile_repository_impl.dart'
@@ -132,6 +142,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i877.GetCurrentProfileUseCase>(
       () => _i877.GetCurrentProfileUseCase(gh<_i847.AuthRepository>()),
     );
+    gh.factory<_i561.ResendSignUpOtpUseCase>(
+      () => _i561.ResendSignUpOtpUseCase(gh<_i847.AuthRepository>()),
+    );
+    gh.factory<_i267.ResetPasswordWithOtpUseCase>(
+      () => _i267.ResetPasswordWithOtpUseCase(gh<_i847.AuthRepository>()),
+    );
+    gh.factory<_i355.SendPasswordResetOtpUseCase>(
+      () => _i355.SendPasswordResetOtpUseCase(gh<_i847.AuthRepository>()),
+    );
     gh.factory<_i689.SignInUseCase>(
       () => _i689.SignInUseCase(gh<_i847.AuthRepository>()),
     );
@@ -141,29 +160,26 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i653.SignUpUseCase>(
       () => _i653.SignUpUseCase(gh<_i847.AuthRepository>()),
     );
+    gh.factory<_i384.UpdatePasswordUseCase>(
+      () => _i384.UpdatePasswordUseCase(gh<_i847.AuthRepository>()),
+    );
+    gh.factory<_i77.VerifySignUpOtpUseCase>(
+      () => _i77.VerifySignUpOtpUseCase(gh<_i847.AuthRepository>()),
+    );
     gh.factory<_i751.CreateCategoryUseCase>(
       () => _i751.CreateCategoryUseCase(gh<_i890.CategoryRepository>()),
     );
     gh.factory<_i187.DeleteCategoryUseCase>(
       () => _i187.DeleteCategoryUseCase(gh<_i890.CategoryRepository>()),
     );
-    gh.factory<_i752.UpdateCategoryUseCase>(
-      () => _i752.UpdateCategoryUseCase(gh<_i890.CategoryRepository>()),
-    );
     gh.factory<_i656.GetCategoriesUseCase>(
       () => _i656.GetCategoriesUseCase(gh<_i890.CategoryRepository>()),
     );
+    gh.factory<_i901.UpdateCategoryUseCase>(
+      () => _i901.UpdateCategoryUseCase(gh<_i890.CategoryRepository>()),
+    );
     gh.lazySingleton<_i1002.NotificationService>(
       () => _i1002.NotificationService(gh<_i460.SharedPreferences>()),
-    );
-    gh.lazySingleton<_i95.AuthCubit>(
-      () => _i95.AuthCubit(
-        gh<_i689.SignInUseCase>(),
-        gh<_i653.SignUpUseCase>(),
-        gh<_i432.SignOutUseCase>(),
-        gh<_i877.GetCurrentProfileUseCase>(),
-        gh<_i847.AuthRepository>(),
-      ),
     );
     gh.factory<_i956.CompleteTaskUseCase>(
       () => _i956.CompleteTaskUseCase(gh<_i468.TaskRepository>()),
@@ -213,6 +229,20 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i178.NetworkCubit>(
       () => _i178.NetworkCubit(gh<_i739.NetworkInfo>()),
     );
+    gh.lazySingleton<_i95.AuthCubit>(
+      () => _i95.AuthCubit(
+        gh<_i689.SignInUseCase>(),
+        gh<_i653.SignUpUseCase>(),
+        gh<_i432.SignOutUseCase>(),
+        gh<_i877.GetCurrentProfileUseCase>(),
+        gh<_i77.VerifySignUpOtpUseCase>(),
+        gh<_i561.ResendSignUpOtpUseCase>(),
+        gh<_i355.SendPasswordResetOtpUseCase>(),
+        gh<_i267.ResetPasswordWithOtpUseCase>(),
+        gh<_i384.UpdatePasswordUseCase>(),
+        gh<_i847.AuthRepository>(),
+      ),
+    );
     gh.factory<_i676.ProfileCubit>(
       () => _i676.ProfileCubit(
         gh<_i877.GetCurrentProfileUseCase>(),
@@ -226,6 +256,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1002.NotificationService>(),
       ),
     );
+    gh.factory<_i1051.CategoryCubit>(
+      () => _i1051.CategoryCubit(
+        gh<_i656.GetCategoriesUseCase>(),
+        gh<_i751.CreateCategoryUseCase>(),
+        gh<_i187.DeleteCategoryUseCase>(),
+        gh<_i901.UpdateCategoryUseCase>(),
+      ),
+    );
     gh.factory<_i242.SuggestionCubit>(
       () => _i242.SuggestionCubit(
         gh<_i237.GetRandomSuggestionUseCase>(),
@@ -234,14 +272,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i956.CompleteTaskUseCase>(),
         gh<_i990.ReturnTaskToPoolUseCase>(),
         gh<_i1002.NotificationService>(),
-      ),
-    );
-    gh.factory<_i1051.CategoryCubit>(
-      () => _i1051.CategoryCubit(
-        gh<_i656.GetCategoriesUseCase>(),
-        gh<_i751.CreateCategoryUseCase>(),
-        gh<_i187.DeleteCategoryUseCase>(),
-        gh<_i752.UpdateCategoryUseCase>(),
       ),
     );
     return this;

@@ -4,6 +4,7 @@ import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/features/auth/domain/entities/user_profile.dart';
+import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:wsidappp/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:wsidappp/features/profile/presentation/cubit/profile_state.dart';
 import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/cards/account_info_card.dart';
@@ -38,8 +39,20 @@ class _ProfileView extends StatelessWidget {
     return Scaffold(
       appBar: WsidAppBar.sub(title: context.l10n.profile),
       body: BlocConsumer<ProfileCubit, ProfileState>(
-        listenWhen: (_, ProfileState current) => _actionError(current) != null,
+        listenWhen: (_, ProfileState current) =>
+            _actionError(current) != null ||
+            current.maybeWhen(error: (_) => true, orElse: () => false),
         listener: (BuildContext context, ProfileState state) {
+          final String? loadError =
+              state.mapOrNull(error: (e) => e.message);
+          if (loadError != null) {
+            final lower = loadError.toLowerCase();
+            if (lower.contains('user_not_found') ||
+                lower.contains('user from sub claim in jwt does not exist')) {
+              context.read<AuthCubit>().forceLocalSignOut();
+            }
+            return;
+          }
           final String? message = _actionError(state);
           if (message == null) return;
           ScaffoldMessenger.of(context).showSnackBar(

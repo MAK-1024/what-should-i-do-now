@@ -6,15 +6,14 @@ import 'package:go_router/go_router.dart';
 import 'package:wsidappp/config/routes/route_list.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
-import 'package:wsidappp/app/widgets/app_side_menu.dart';
 import 'package:wsidappp/shared/widgets/wsid_icon_button.dart';
 
 enum WsidAppBarVariant { logo, main, sub }
 
 /// Icon button · title (or logo) · icon button. Mirrors the Figma variants:
 ///
-///  - [WsidAppBar.logo] : menu · wordmark · profile
-///  - [WsidAppBar.main] : menu · title · profile
+///  - [WsidAppBar.logo] : spacer · wordmark · profile
+///  - [WsidAppBar.main] : spacer · title · profile
 ///  - [WsidAppBar.sub]  : back · title · profile
 ///
 /// Colors and the title style come from the theme (light/dark app mode).
@@ -104,14 +103,23 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
             child: Row(
               children: [
-                WsidIconButton(
-                  icon: isSub ? Icons.arrow_back_ios_new : Icons.menu,
-                  foregroundColor: iconColor,
-                  tooltip: isSub ? 'back' : 'menu',
-                  onPressed: isSub
-                      ? (onLeadingPressed ?? () => Navigator.maybePop(context))
-                      : (onLeadingPressed ?? () => openShellSideMenu(context)),
-                ),
+                if (isSub)
+                  WsidIconButton(
+                    icon: Icons.arrow_back_ios_new,
+                    foregroundColor: iconColor,
+                    tooltip: 'back',
+                    onPressed:
+                        onLeadingPressed ?? () => Navigator.maybePop(context),
+                  )
+                else if (onLeadingPressed != null)
+                  WsidIconButton(
+                    icon: Icons.menu,
+                    foregroundColor: iconColor,
+                    tooltip: 'menu',
+                    onPressed: onLeadingPressed,
+                  )
+                else
+                  const SizedBox(width: 48),
                 Expanded(
                   child: variant == WsidAppBarVariant.logo
                       ? Padding(

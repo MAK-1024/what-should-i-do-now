@@ -24,6 +24,7 @@ class CategoryCubit extends Cubit<CategoryState> {
   Future<void> loadCategories() async {
     emit(const CategoryState.loading());
     final result = await _getCategoriesUseCase();
+    if (isClosed) return;
     result.fold(
       (failure) => emit(CategoryState.error(message: failure.message)),
       (categories) => emit(
@@ -54,6 +55,7 @@ class CategoryCubit extends Cubit<CategoryState> {
       color: color,
       icon: icon,
     );
+    if (isClosed) return;
     await result.fold(
       (failure) async => emit(CategoryState.error(message: failure.message)),
       (_) async => loadCategories(),
@@ -65,6 +67,7 @@ class CategoryCubit extends Cubit<CategoryState> {
     if (updateUseCase == null) return;
     emit(const CategoryState.loading());
     final result = await updateUseCase(category);
+    if (isClosed) return;
     await result.fold(
       (failure) async => emit(CategoryState.error(message: failure.message)),
       (_) async => loadCategories(),
@@ -74,6 +77,7 @@ class CategoryCubit extends Cubit<CategoryState> {
   Future<void> deleteCategory(String categoryId) async {
     emit(const CategoryState.loading());
     final result = await _deleteCategoryUseCase(categoryId);
+    if (isClosed) return;
     await result.fold(
       (failure) async => emit(CategoryState.error(message: failure.message)),
       (_) async => loadCategories(),

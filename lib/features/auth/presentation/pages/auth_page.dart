@@ -7,6 +7,8 @@ import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/utils/app_motion.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_state.dart';
+import 'package:wsidappp/features/auth/presentation/pages/email_otp_verification_page.dart';
+import 'package:wsidappp/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:wsidappp/shared/widgets/floating_mascot.dart';
 import 'package:wsidappp/shared/widgets/wsid_button.dart';
 import 'package:wsidappp/shared/widgets/wsid_card_container.dart';
@@ -86,6 +88,14 @@ class _AuthPageState extends State<AuthPage> {
             child: BlocConsumer<AuthCubit, AuthState>(
               listener: (BuildContext context, AuthState state) {
                 state.whenOrNull(
+                  awaitingEmailVerification: (String email) {
+                    Navigator.of(context).push<void>(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            EmailOtpVerificationPage(email: email),
+                      ),
+                    );
+                  },
                   error: (String message) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -218,16 +228,22 @@ class _AuthPageState extends State<AuthPage> {
                                           label: l10n.forgotPassword,
                                           variant: WsidButtonVariant.link,
                                           size: WsidButtonSize.small,
-                                          onPressed: () {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                l10n.enterEmailPrompt,
-                                              ),
-                                            ),
-                                          );
-                                          },
+                                          onPressed: isLoading
+                                              ? null
+                                              : () {
+                                                  Navigator.of(context)
+                                                      .push<void>(
+                                                    MaterialPageRoute<void>(
+                                                      builder: (_) =>
+                                                          ForgotPasswordPage(
+                                                        initialEmail:
+                                                            _emailController
+                                                                .text
+                                                                .trim(),
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
                                         ),
                                       ),
                                   ],

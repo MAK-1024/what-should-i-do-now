@@ -5,8 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:wsidappp/app/widgets/app_side_menu.dart';
-import 'package:wsidappp/app/widgets/shell_drawer_scope.dart';
 import 'package:wsidappp/app/widgets/shell_nav_item.dart';
 import 'package:wsidappp/config/routes/route_list.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
@@ -35,47 +33,7 @@ class AppShell extends StatelessWidget {
         BlocProvider<TaskListCubit>(create: (_) => getIt<TaskListCubit>()),
         BlocProvider<CategoryCubit>(create: (_) => getIt<CategoryCubit>()),
       ],
-      child: _ShellScaffold(child: child),
-    );
-  }
-}
-
-class _ShellScaffold extends StatefulWidget {
-  const _ShellScaffold({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_ShellScaffold> createState() => _ShellScaffoldState();
-}
-
-class _ShellScaffoldState extends State<_ShellScaffold> {
-  bool _drawerOpen = false;
-
-  void _openDrawer() => setState(() => _drawerOpen = true);
-
-  void _closeDrawer() {
-    if (_drawerOpen) setState(() => _drawerOpen = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ShellDrawerScope(
-      openDrawer: _openDrawer,
-      closeDrawer: _closeDrawer,
-      child: PopScope(
-        canPop: !_drawerOpen,
-        onPopInvokedWithResult: (bool didPop, Object? result) {
-          if (!didPop && _drawerOpen) _closeDrawer();
-        },
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            _ShellScaffoldBody(child: widget.child),
-            if (_drawerOpen) AppSideMenu(onClose: _closeDrawer),
-          ],
-        ),
-      ),
+      child: _ShellScaffoldBody(child: child),
     );
   }
 }

@@ -6,7 +6,9 @@ Future<bool> openExternalLink(String url) async {
   final String trimmed = url.trim();
   if (trimmed.isEmpty) return false;
   final Uri? uri = Uri.tryParse(
-    trimmed.contains('://') ? trimmed : 'https://$trimmed',
+    trimmed.contains('://') || trimmed.startsWith('mailto:')
+        ? trimmed
+        : 'https://$trimmed',
   );
   if (uri == null) return false;
   try {

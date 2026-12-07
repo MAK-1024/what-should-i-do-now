@@ -87,6 +87,7 @@ class SuggestionCubit extends Cubit<SuggestionState> {
 
   Future<void> checkActiveTask() async {
     final result = await _getActiveTaskUseCase();
+    if (isClosed) return;
     result.fold(
       (failure) => emit(
         SuggestionState.error(
@@ -139,6 +140,7 @@ class SuggestionCubit extends Cubit<SuggestionState> {
       excludeTaskIds: _excludedIds,
     );
     await delayFuture;
+    if (isClosed) return;
 
     await result.fold(
       (failure) async {
@@ -170,6 +172,7 @@ class SuggestionCubit extends Cubit<SuggestionState> {
             categoryId: effectiveCategoryId,
             excludeTaskIds: _excludedIds,
           );
+          if (isClosed) return;
           await retryResult.fold(
             (retryFailure) async => emit(
               SuggestionState.error(
@@ -219,6 +222,7 @@ class SuggestionCubit extends Cubit<SuggestionState> {
       categoryId: null,
       excludeTaskIds: const <String>[],
     );
+    if (isClosed) return;
     overallResult.fold(
       (failure) => emit(
         SuggestionState.emptyForCategory(
@@ -257,6 +261,7 @@ class SuggestionCubit extends Cubit<SuggestionState> {
       ),
     );
     final result = await _takeTaskUseCase(taskId);
+    if (isClosed) return;
     result.fold(
       (failure) => emit(
         SuggestionState.error(
@@ -289,6 +294,7 @@ class SuggestionCubit extends Cubit<SuggestionState> {
       ),
     );
     final result = await _completeTaskUseCase(taskId);
+    if (isClosed) return;
     result.fold(
       (failure) => emit(
         SuggestionState.error(
@@ -319,6 +325,7 @@ class SuggestionCubit extends Cubit<SuggestionState> {
       ),
     );
     final result = await _returnTaskToPoolUseCase(taskId);
+    if (isClosed) return;
     result.fold(
       (failure) => emit(
         SuggestionState.error(

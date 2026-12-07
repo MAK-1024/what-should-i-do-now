@@ -39,7 +39,9 @@ class NetworkCubit extends Cubit<NetworkState> {
     _subscription?.cancel();
     _subscription =
         _networkInfo.onConnectivityChanged.listen((bool isConnected) {
-      emit(state.copyWith(isConnected: isConnected, isChecking: false));
+      if (!isClosed) {
+        emit(state.copyWith(isConnected: isConnected, isChecking: false));
+      }
     });
     checkConnection();
   }
@@ -48,8 +50,10 @@ class NetworkCubit extends Cubit<NetworkState> {
     emit(state.copyWith(isChecking: true));
     try {
       final bool connected = await _networkInfo.isConnected;
+      if (isClosed) return;
       emit(state.copyWith(isConnected: connected, isChecking: false));
     } catch (_) {
+      if (isClosed) return;
       emit(state.copyWith(isConnected: false, isChecking: false));
     }
   }

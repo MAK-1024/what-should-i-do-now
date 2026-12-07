@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:wsidappp/config/routes/route_list.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/services/external_link_launcher.dart';
@@ -8,21 +10,8 @@ import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widg
 
 /// Shared about / legal / logout flows used by profile and the side menu.
 abstract final class ProfileAccountActions {
-  static const String appVersion = '1.0.0';
-
   static void showAbout(BuildContext context) {
-    final l10n = context.l10n;
-    showAboutDialog(
-      context: context,
-      applicationName: l10n.appTitle,
-      applicationVersion: appVersion,
-      applicationIcon: Icon(
-        Icons.casino_outlined,
-        size: 40,
-        color: context.colors.primary,
-      ),
-      children: <Widget>[Text(l10n.aboutAppDescription)],
-    );
+    context.push(RouteList.about);
   }
 
   static Future<void> openLegalPage(BuildContext context, String url) async {

@@ -241,6 +241,21 @@ class AppLocalizations {
   String get language => _t('language');
   String get aboutApp => _t('aboutApp');
   String get aboutAppDescription => _t('aboutAppDescription');
+  String get aboutAppTitle => _t('aboutAppTitle');
+  String get aboutAppTagline => _t('aboutAppTagline');
+  String versionBuildBadge(String version, String buildNumber) =>
+      _t('versionBuildBadge')
+          .replaceAll('{version}', version)
+          .replaceAll('{build}', buildNumber);
+  String get aboutMissionTitle => _t('aboutMissionTitle');
+  String get aboutMissionBody => _t('aboutMissionBody');
+  String get aboutLinksTitle => _t('aboutLinksTitle');
+  String get rateShareApp => _t('rateShareApp');
+  String get rateShareAppSubtitle => _t('rateShareAppSubtitle');
+  String get sendFeedback => _t('sendFeedback');
+  String get sendFeedbackSubtitle => _t('sendFeedbackSubtitle');
+  String get openSourceLicenses => _t('openSourceLicenses');
+  String get aboutCopyright => _t('aboutCopyright');
   String get logOut => _t('logOut');
   String get logOutConfirm => _t('logOutConfirm');
   String get logOutTitle => _t('logOutTitle');
@@ -314,6 +329,38 @@ class AppLocalizations {
   String get emailFieldPlaceholder => _t('emailFieldPlaceholder');
   String get alreadyHaveAccountLink => _t('alreadyHaveAccountLink');
   String get logInLink => _t('logInLink');
+  String get verifyEmailTitle => _t('verifyEmailTitle');
+  String verifyEmailSubtitle(String email) =>
+      _t('verifyEmailSubtitle').replaceAll('{email}', email);
+  String get otpCodeLabel => _t('otpCodeLabel');
+  String get otpCodeInvalid => _t('otpCodeInvalid');
+  String get verifyCodeButton => _t('verifyCodeButton');
+  String get resendCodeButton => _t('resendCodeButton');
+  String resendCodeCooldown(int seconds) =>
+      _t('resendCodeCooldown').replaceAll('{s}', '$seconds');
+  String get codeSentToast => _t('codeSentToast');
+  String get forgotPasswordTitle => _t('forgotPasswordTitle');
+  String get forgotPasswordSubtitle => _t('forgotPasswordSubtitle');
+  String get sendCodeButton => _t('sendCodeButton');
+  String get resetPasswordTitle => _t('resetPasswordTitle');
+  String resetPasswordSubtitle(String email) =>
+      _t('resetPasswordSubtitle').replaceAll('{email}', email);
+  String get newPasswordLabel => _t('newPasswordLabel');
+  String get confirmPasswordLabel => _t('confirmPasswordLabel');
+  String get passwordsDoNotMatch => _t('passwordsDoNotMatch');
+  String get resetPasswordButton => _t('resetPasswordButton');
+  String get passwordResetSuccessToast => _t('passwordResetSuccessToast');
+  String get changePassword => _t('changePassword');
+  String get changePasswordSubtitle => _t('changePasswordSubtitle');
+  String get currentPasswordLabel => _t('currentPasswordLabel');
+  String get currentPasswordRequired => _t('currentPasswordRequired');
+  String get updatePasswordButton => _t('updatePasswordButton');
+  String get passwordUpdatedSuccess => _t('passwordUpdatedSuccess');
+  String get updatePasswordTitle => _t('updatePasswordTitle');
+  String get confirmNewPasswordLabel => _t('confirmNewPasswordLabel');
+  String get wrongCurrentPasswordError => _t('wrongCurrentPasswordError');
+  String get samePasswordError => _t('samePasswordError');
+  String get passwordMin8Chars => _t('passwordMin8Chars');
 
   // ── Splash ────────────────────────────────────────────────────────────────
   String get whatShouldIDo => _t('whatShouldIDo');
@@ -534,6 +581,19 @@ class AppLocalizations {
       'aboutApp': 'About App',
       'aboutAppDescription':
           'A focused task decider that helps you pick what to work on next.',
+      'aboutAppTitle': 'What Should I Do?',
+      'aboutAppTagline': 'Calm, focused help for your next small step',
+      'versionBuildBadge': 'Version {version} ({build})',
+      'aboutMissionTitle': 'Our Mission',
+      'aboutMissionBody':
+          'When everything feels urgent, choosing where to start can feel impossible. What Should I Do? gently clears away the noise—turning overwhelming to-do lists into calm, achievable next steps so you can move forward without decision fatigue.',
+      'aboutLinksTitle': 'App & Links',
+      'rateShareApp': 'Rate / Share App',
+      'rateShareAppSubtitle': 'Visit or share wsidapp.vercel.app',
+      'sendFeedback': 'Send Feedback / Contact Support',
+      'sendFeedbackSubtitle': 'Tell us how we can make it calmer',
+      'openSourceLicenses': 'Open-Source Licenses',
+      'aboutCopyright': '© 2026 What Should I Do?',
       'logOut': 'Log Out',
       'logOutConfirm': 'Are you sure you want to log out?',
       'logOutTitle': 'are you sure to log out?',
@@ -610,6 +670,39 @@ class AppLocalizations {
       'emailFieldPlaceholder': 'name@example.com',
       'alreadyHaveAccountLink': 'already have an account? ',
       'logInLink': 'log in',
+      'verifyEmailTitle': 'verify your email',
+      'verifyEmailSubtitle':
+          'We sent a 6-digit code to {email}. Enter it below to activate your account.',
+      'otpCodeLabel': '6-digit code',
+      'otpCodeInvalid': 'Please enter the 6-digit code',
+      'verifyCodeButton': 'verify & continue',
+      'resendCodeButton': 'resend code',
+      'resendCodeCooldown': 'resend code in {s}s',
+      'codeSentToast': 'A new 6-digit code has been sent!',
+      'forgotPasswordTitle': 'forgot password?',
+      'forgotPasswordSubtitle':
+          "Enter your email and we'll send you a 6-digit reset code.",
+      'sendCodeButton': 'send code',
+      'resetPasswordTitle': 'reset your password',
+      'resetPasswordSubtitle':
+          'Enter the 6-digit code sent to {email} and choose a new password.',
+      'newPasswordLabel': 'new password',
+      'confirmPasswordLabel': 'confirm new password',
+      'passwordsDoNotMatch': 'Passwords do not match',
+      'resetPasswordButton': 'reset password',
+      'passwordResetSuccessToast': 'Password reset successfully!',
+      'changePassword': 'change password',
+      'changePasswordSubtitle': 'Update your account password',
+      'currentPasswordLabel': 'current password',
+      'currentPasswordRequired': 'Please enter your current password',
+      'updatePasswordButton': 'update password',
+      'passwordUpdatedSuccess': 'Password updated successfully!',
+      'updatePasswordTitle': 'update password',
+      'confirmNewPasswordLabel': 'confirm new password',
+      'wrongCurrentPasswordError': 'Current password is incorrect.',
+      'samePasswordError':
+          'New password should be different from your current password.',
+      'passwordMin8Chars': 'Password must be at least 8 characters',
       // Splash
       'whatShouldIDo': 'What should I do?',
     },
@@ -805,6 +898,19 @@ class AppLocalizations {
       'aboutApp': 'عن التطبيق',
       'aboutAppDescription':
           'أداة تركيز تساعدك على اختيار ما تعمل عليه تالياً.',
+      'aboutAppTitle': 'ماذا يجب أن أفعل؟',
+      'aboutAppTagline': 'مساعدة هادئة ومركزة لخطوتك الصغيرة القادمة',
+      'versionBuildBadge': 'الإصدار {version} ({build})',
+      'aboutMissionTitle': 'رسالتنا',
+      'aboutMissionBody':
+          'عندما يبدو كل شيء عاجلاً، يصبح اختيار نقطة البداية صعباً. تطبيق «ماذا يجب أن أفعل؟» يزيل التشتت بلطف ويحوّل قوائم المهام المربكة إلى خطوات هادئة وقابلة للتحقيق لتتقدم دون إرهاق القرار.',
+      'aboutLinksTitle': 'التطبيق والروابط',
+      'rateShareApp': 'تقييم / مشاركة التطبيق',
+      'rateShareAppSubtitle': 'زيارة أو مشاركة wsidapp.vercel.app',
+      'sendFeedback': 'إرسال ملاحظات / التواصل مع الدعم',
+      'sendFeedbackSubtitle': 'أخبرنا كيف نجعله أكثر هدوءاً',
+      'openSourceLicenses': 'تراخيص المصادر المفتوحة',
+      'aboutCopyright': '© 2026 ماذا يجب أن أفعل؟',
       'logOut': 'تسجيل الخروج',
       'logOutConfirm': 'هل أنت متأكد من تسجيل الخروج؟',
       'logOutTitle': 'هل أنت متأكد من تسجيل الخروج؟',
@@ -884,6 +990,39 @@ class AppLocalizations {
       'emailFieldPlaceholder': 'name@example.com',
       'alreadyHaveAccountLink': 'لديك حساب بالفعل؟ ',
       'logInLink': 'تسجيل الدخول',
+      'verifyEmailTitle': 'تحقق من بريدك الإلكتروني',
+      'verifyEmailSubtitle':
+          'أرسلنا رمزاً مكوناً من 6 أرقام إلى {email}. أدخله أدناه لتفعيل حسابك.',
+      'otpCodeLabel': 'رمز التحقق (6 أرقام)',
+      'otpCodeInvalid': 'يرجى إدخال الرمز المكون من 6 أرقام',
+      'verifyCodeButton': 'تحقق وتابع',
+      'resendCodeButton': 'إعادة إرسال الرمز',
+      'resendCodeCooldown': 'إعادة الإرسال خلال {s}ث',
+      'codeSentToast': 'تم إرسال رمز جديد مكون من 6 أرقام!',
+      'forgotPasswordTitle': 'نسيت كلمة المرور؟',
+      'forgotPasswordSubtitle':
+          'أدخل بريدك الإلكتروني وسنرسل لك رمز إعادة تعيين من 6 أرقام.',
+      'sendCodeButton': 'إرسال الرمز',
+      'resetPasswordTitle': 'إعادة تعيين كلمة المرور',
+      'resetPasswordSubtitle':
+          'أدخل الرمز المكون من 6 أرقام المرسل إلى {email} واختر كلمة مرور جديدة.',
+      'newPasswordLabel': 'كلمة المرور الجديدة',
+      'confirmPasswordLabel': 'تأكيد كلمة المرور الجديدة',
+      'passwordsDoNotMatch': 'كلمتا المرور غير متطابقتين',
+      'resetPasswordButton': 'إعادة تعيين كلمة المرور',
+      'passwordResetSuccessToast': 'تمت إعادة تعيين كلمة المرور بنجاح!',
+      'changePassword': 'تغيير كلمة المرور',
+      'changePasswordSubtitle': 'تحديث كلمة مرور حسابك',
+      'currentPasswordLabel': 'كلمة المرور الحالية',
+      'currentPasswordRequired': 'يرجى إدخال كلمة المرور الحالية',
+      'updatePasswordButton': 'تحديث كلمة المرور',
+      'passwordUpdatedSuccess': 'تم تحديث كلمة المرور بنجاح!',
+      'updatePasswordTitle': 'تحديث كلمة المرور',
+      'confirmNewPasswordLabel': 'تأكيد كلمة المرور الجديدة',
+      'wrongCurrentPasswordError': 'كلمة المرور الحالية غير صحيحة.',
+      'samePasswordError':
+          'يجب أن تكون كلمة المرور الجديدة مختلفة عن كلمة المرور الحالية.',
+      'passwordMin8Chars': 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل',
       // Splash
       'whatShouldIDo': 'ماذا يجب أن أفعل؟',
     },
@@ -1086,6 +1225,19 @@ class AppLocalizations {
       'aboutApp': 'Informazioni sull\'app',
       'aboutAppDescription':
           'Un assistente che ti aiuta a scegliere su cosa lavorare dopo.',
+      'aboutAppTitle': 'Cosa dovrei fare?',
+      'aboutAppTagline': 'Un aiuto calmo e mirato per il tuo prossimo piccolo passo',
+      'versionBuildBadge': 'Versione {version} ({build})',
+      'aboutMissionTitle': 'La nostra missione',
+      'aboutMissionBody':
+          'Quando tutto sembra urgente, scegliere da dove iniziare può sembrare impossibile. Cosa dovrei fare? elimina il rumore con dolcezza, trasformando liste infinite in piccoli passi sereni e raggiungibili.',
+      'aboutLinksTitle': 'App e link',
+      'rateShareApp': 'Valuta / Condividi l\'app',
+      'rateShareAppSubtitle': 'Visita o condividi wsidapp.vercel.app',
+      'sendFeedback': 'Invia feedback / Supporto',
+      'sendFeedbackSubtitle': 'Raccontaci come possiamo migliorarla',
+      'openSourceLicenses': 'Licenze open-source',
+      'aboutCopyright': '© 2026 Cosa dovrei fare?',
       'logOut': 'Esci',
       'logOutConfirm': 'Sei sicuro di voler uscire?',
       'logOutTitle': 'sei sicuro di voler uscire?',
@@ -1163,6 +1315,39 @@ class AppLocalizations {
       'emailFieldPlaceholder': 'name@example.com',
       'alreadyHaveAccountLink': 'hai già un account? ',
       'logInLink': 'accedi',
+      'verifyEmailTitle': 'verifica la tua email',
+      'verifyEmailSubtitle':
+          'Abbiamo inviato un codice a 6 cifre a {email}. Inseriscilo qui sotto per attivare il tuo account.',
+      'otpCodeLabel': 'codice a 6 cifre',
+      'otpCodeInvalid': 'Inserisci il codice a 6 cifre',
+      'verifyCodeButton': 'verifica e continua',
+      'resendCodeButton': 'invia di nuovo il codice',
+      'resendCodeCooldown': 'reinvia tra {s}s',
+      'codeSentToast': 'Un nuovo codice a 6 cifre è stato inviato!',
+      'forgotPasswordTitle': 'password dimenticata?',
+      'forgotPasswordSubtitle':
+          'Inserisci la tua email e ti invieremo un codice di ripristino a 6 cifre.',
+      'sendCodeButton': 'invia codice',
+      'resetPasswordTitle': 'reimposta la password',
+      'resetPasswordSubtitle':
+          'Inserisci il codice a 6 cifre inviato a {email} e scegli una nuova password.',
+      'newPasswordLabel': 'nuova password',
+      'confirmPasswordLabel': 'conferma nuova password',
+      'passwordsDoNotMatch': 'Le password non corrispondono',
+      'resetPasswordButton': 'reimposta password',
+      'passwordResetSuccessToast': 'Password reimpostata con successo!',
+      'changePassword': 'cambia password',
+      'changePasswordSubtitle': 'Aggiorna la password del tuo account',
+      'currentPasswordLabel': 'password attuale',
+      'currentPasswordRequired': 'Inserisci la tua password attuale',
+      'updatePasswordButton': 'aggiorna password',
+      'passwordUpdatedSuccess': 'Password aggiornata con successo!',
+      'updatePasswordTitle': 'aggiorna password',
+      'confirmNewPasswordLabel': 'conferma nuova password',
+      'wrongCurrentPasswordError': 'La password attuale non è corretta.',
+      'samePasswordError':
+          'La nuova password deve essere diversa da quella attuale.',
+      'passwordMin8Chars': 'La password deve contenere almeno 8 caratteri',
       // Splash
       'whatShouldIDo': 'Cosa dovrei fare?',
     },

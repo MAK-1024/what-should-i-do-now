@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -17,31 +19,14 @@ final UserProfile _profile = UserProfile(
   createdAt: DateTime.utc(2026),
 );
 
-class _FakeAuthRepository implements AuthRepository {
+class _FakeAuthRepository extends Fake implements AuthRepository {
+  _FakeAuthRepository({this.completer});
+
+  final Completer<Either<Failure, UserProfile?>>? completer;
+
   @override
   Future<Either<Failure, UserProfile?>> getCurrentProfile() async =>
-      right(_profile);
-
-  @override
-  Stream<bool> get authStateChanges => const Stream<bool>.empty();
-
-  @override
-  Future<Either<Failure, UserProfile>> signIn({
-    required String email,
-    required String password,
-  }) async =>
-      right(_profile);
-
-  @override
-  Future<Either<Failure, void>> signOut() async => right(null);
-
-  @override
-  Future<Either<Failure, UserProfile>> signUp({
-    required String email,
-    required String password,
-    required String displayName,
-  }) async =>
-      right(_profile);
+      completer != null ? completer!.future : right(_profile);
 }
 
 class _FakeProfileRepository implements ProfileRepository {
@@ -97,5 +82,23 @@ void main() {
         ProfileState.loaded(profile: _profile),
       ],
     );
+  });
+
+  group('ProfileCubit.loadProfile', () {
+    test('does not emit after close when load completes late', () async {
+      final completer = Completer<Either<Failure, UserProfile?>>();
+      final _FakeProfileRepository profileRepository = _FakeProfileRepository();
+      final ProfileCubit cubit = ProfileCubit(
+        GetCurrentProfileUseCase(_FakeAuthRepository(completer: completer)),
+        UpdateProfileUseCase(profileRepository),
+        DeleteAccountUseCase(profileRepository),
+      );
+
+      final Future<void> loadFuture = cubit.loadProfile();
+      await cubit.close();
+      completer.complete(right(_profile));
+
+      await expectLater(loadFuture, completes);
+    });
   });
 }

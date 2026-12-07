@@ -9,6 +9,7 @@ import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/settings/app_settings_cubit.dart';
 import 'package:wsidappp/features/auth/domain/entities/user_profile.dart';
 import 'package:wsidappp/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/cards/update_password_card.dart';
 import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/dialogs/choose_avatar_sheet.dart';
 import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
 import 'package:wsidappp/shared/widgets/wsid_icon_button.dart';
@@ -19,9 +20,11 @@ class EditProfilePage extends StatefulWidget {
   const EditProfilePage({
     super.key,
     required this.profile,
+    this.showPasswordSection,
   });
 
   final UserProfile profile;
+  final bool? showPasswordSection;
 
   @override
   State<EditProfilePage> createState() => _EditProfilePageState();
@@ -65,6 +68,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
       // Fallback for isolated widget tests without Supabase registered.
     }
     return '';
+  }
+
+  static bool _isEmailProvider() {
+    try {
+      if (getIt.isRegistered<SupabaseClient>()) {
+        final User? user = getIt<SupabaseClient>().auth.currentUser;
+        if (user == null) return false;
+        return user.appMetadata['provider'] == 'email';
+      }
+    } catch (_) {
+      // Fallback for isolated widget tests without Supabase registered.
+    }
+    return false;
   }
 
   static String _readAvatarFromSettings(BuildContext context) {
@@ -192,6 +208,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
               readOnly: true,
               isRequired: true,
             ),
+            if (widget.showPasswordSection ?? _isEmailProvider()) ...<Widget>[
+              const SizedBox(height: 24),
+              const UpdatePasswordCard(),
+            ],
           ],
         ),
       ),

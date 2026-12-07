@@ -46,6 +46,7 @@ class TaskListCubit extends Cubit<TaskListState> {
     if (!hasData) emit(const TaskListState.loading());
 
     final Either<Failure, List<Task>> result = await _getTasksUseCase();
+    if (isClosed) return;
     result.fold(
       (Failure failure) {
         if (hasData) {
@@ -118,6 +119,7 @@ class TaskListCubit extends Cubit<TaskListState> {
       TaskStatus.archived =>
         await _updateTaskUseCase(task.copyWith(status: TaskStatus.archived)),
     };
+    if (isClosed) return false;
 
     return result.fold(
       (Failure failure) {

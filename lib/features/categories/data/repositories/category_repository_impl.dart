@@ -48,7 +48,10 @@ class CategoryRepositoryImpl implements CategoryRepository {
             'user_id': currentUser.id,
           })
           .select()
-          .single();
+          .maybeSingle();
+      if (data == null) {
+        return left(const ServerFailure(message: 'Failed to create category.'));
+      }
       return right(Category.fromJson(data));
     } catch (e) {
       return left(handleSupabaseError(e));
@@ -67,7 +70,10 @@ class CategoryRepositoryImpl implements CategoryRepository {
           })
           .eq('id', category.id)
           .select()
-          .single();
+          .maybeSingle();
+      if (data == null) {
+        return left(const ServerFailure(message: 'Failed to create category.'));
+      }
       return right(Category.fromJson(data));
     } catch (e) {
       return left(handleSupabaseError(e));

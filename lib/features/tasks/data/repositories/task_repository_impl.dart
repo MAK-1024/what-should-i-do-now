@@ -73,7 +73,10 @@ class TaskRepositoryImpl implements TaskRepository {
             'status': 'pending',
           })
           .select()
-          .single();
+          .maybeSingle();
+      if (data == null) {
+        return left(const ServerFailure(message: 'Failed to create task.'));
+      }
       return right(Task.fromJson(data));
     } catch (e) {
       return left(handleSupabaseError(e));
@@ -88,7 +91,10 @@ class TaskRepositoryImpl implements TaskRepository {
           .update(task.toJson())
           .eq('id', task.id)
           .select()
-          .single();
+          .maybeSingle();
+      if (data == null) {
+        return left(const ServerFailure(message: 'Task not found.'));
+      }
       return right(Task.fromJson(data));
     } catch (e) {
       return left(handleSupabaseError(e));
@@ -130,7 +136,10 @@ class TaskRepositoryImpl implements TaskRepository {
           .update({'status': 'in_progress'})
           .eq('id', taskId)
           .select()
-          .single();
+          .maybeSingle();
+      if (data == null) {
+        return left(const ServerFailure(message: 'Task not found.'));
+      }
       return right(Task.fromJson(data));
     } catch (e) {
       return left(handleSupabaseError(e));
@@ -148,7 +157,10 @@ class TaskRepositoryImpl implements TaskRepository {
           })
           .eq('id', taskId)
           .select()
-          .single();
+          .maybeSingle();
+      if (data == null) {
+        return left(const ServerFailure(message: 'Task not found.'));
+      }
       return right(Task.fromJson(data));
     } catch (e) {
       return left(handleSupabaseError(e));
@@ -163,7 +175,10 @@ class TaskRepositoryImpl implements TaskRepository {
           .update({'status': 'pending', 'completed_at': null})
           .eq('id', taskId)
           .select()
-          .single();
+          .maybeSingle();
+      if (data == null) {
+        return left(const ServerFailure(message: 'Task not found.'));
+      }
       return right(Task.fromJson(data));
     } catch (e) {
       return left(handleSupabaseError(e));

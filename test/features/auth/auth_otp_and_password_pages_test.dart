@@ -34,6 +34,8 @@ final UserProfile _profile = UserProfile(
 
 class _FakeAuthRepository extends Fake implements AuthRepository {
   String? verifiedCode;
+  String? verifiedPassword;
+  String? verifiedDisplayName;
   String? resetCode;
   String? updatedPassword;
   bool failCurrentPassword = false;
@@ -53,8 +55,12 @@ class _FakeAuthRepository extends Fake implements AuthRepository {
   Future<Either<Failure, UserProfile>> verifySignUpOtp({
     required String email,
     required String code,
+    String? password,
+    String? displayName,
   }) async {
     verifiedCode = code;
+    verifiedPassword = password;
+    verifiedDisplayName = displayName;
     return right(_profile);
   }
 

@@ -1,10 +1,22 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 
-/// Modal bottom sheet for selecting a mascot avatar (Figma `448:3900`).
+/// Result returned by [ChooseAvatarSheet.show]: either a preset mascot
+/// [assetPath] or custom image [customBytes] picked from the user's gallery.
+class AvatarSelection {
+  const AvatarSelection({this.assetPath, this.customBytes});
+
+  final String? assetPath;
+  final Uint8List? customBytes;
+}
+
+/// Modal bottom sheet for selecting a mascot avatar or uploading a photo.
 class ChooseAvatarSheet extends StatefulWidget {
   const ChooseAvatarSheet({
     super.key,
@@ -13,11 +25,11 @@ class ChooseAvatarSheet extends StatefulWidget {
 
   final String initialAvatar;
 
-  static Future<String?> show(
+  static Future<AvatarSelection?> show(
     BuildContext context, {
     required String initialAvatar,
   }) {
-    return showModalBottomSheet<String>(
+    return showModalBottomSheet<AvatarSelection>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -32,6 +44,21 @@ class ChooseAvatarSheet extends StatefulWidget {
 
 class _ChooseAvatarSheetState extends State<ChooseAvatarSheet> {
   late String _selectedAvatar = widget.initialAvatar;
+  Uint8List? _customBytes;
+
+  Future<void> _pickFromGallery() async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? file = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 512,
+      maxHeight: 512,
+      imageQuality: 80,
+    );
+    if (file == null) return;
+    final Uint8List bytes = await file.readAsBytes();
+    if (!mounted) return;
+    setState(() => _customBytes = bytes);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +114,46 @@ class _ChooseAvatarSheetState extends State<ChooseAvatarSheet> {
                           : context.brand.bodyText,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
+                  OutlinedButton.icon(
+                    onPressed: _pickFromGallery,
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(l10n.chooseFromGallery),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor:
+                          isLight ? AppColors.green700 : context.colors.primary,
+                      side: BorderSide(
+                        color: isLight
+                            ? AppColors.green500
+                            : context.colors.primary,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: context.radius.lg,
+                      ),
+                    ),
+                  ),
+                  if (_customBytes != null) ...<Widget>[
+                    const SizedBox(height: 16),
+                    Container(
+                      width: 104,
+                      height: 104,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isLight
+                              ? AppColors.green500
+                              : context.colors.primary,
+                          width: 2,
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.memory(
+                        _customBytes!,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
                   Wrap(
                     spacing: 20,
                     runSpacing: 20,
@@ -96,8 +162,12 @@ class _ChooseAvatarSheetState extends State<ChooseAvatarSheet> {
                       for (final String asset in AppAssets.avatarOptions)
                         _AvatarOptionTile(
                           assetPath: asset,
-                          selected: asset == _selectedAvatar,
-                          onTap: () => setState(() => _selectedAvatar = asset),
+                          selected:
+                              _customBytes == null && asset == _selectedAvatar,
+                          onTap: () => setState(() {
+                            _customBytes = null;
+                            _selectedAvatar = asset;
+                          }),
                         ),
                     ],
                   ),
@@ -110,7 +180,12 @@ class _ChooseAvatarSheetState extends State<ChooseAvatarSheet> {
           SizedBox(
             height: 48,
             child: FilledButton(
-              onPressed: () => Navigator.of(context).pop(_selectedAvatar),
+              onPressed: () => Navigator.of(context).pop(
+                AvatarSelection(
+                  assetPath: _customBytes == null ? _selectedAvatar : null,
+                  customBytes: _customBytes,
+                ),
+              ),
               style: FilledButton.styleFrom(
                 backgroundColor:
                     isLight ? AppColors.green500 : context.colors.primary,

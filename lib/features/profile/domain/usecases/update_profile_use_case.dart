@@ -11,6 +11,12 @@ class UpdateProfileUseCase {
 
   final ProfileRepository _repository;
 
-  Future<Either<Failure, UserProfile>> call({required String displayName}) =>
-      _repository.updateProfile(displayName: displayName);
+  Future<Either<Failure, UserProfile>> call({
+    required String displayName,
+    String? avatarUrl,
+  }) =>
+      _repository.updateProfile(
+        displayName: displayName,
+        avatarUrl: avatarUrl,
+      );
 }

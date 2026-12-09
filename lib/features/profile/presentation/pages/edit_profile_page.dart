@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -9,6 +11,7 @@ import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/settings/app_settings_cubit.dart';
 import 'package:wsidappp/features/auth/domain/entities/user_profile.dart';
 import 'package:wsidappp/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:wsidappp/features/profile/presentation/cubit/profile_state.dart';
 import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/cards/update_password_card.dart';
 import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/dialogs/choose_avatar_sheet.dart';
 import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
@@ -40,6 +43,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   );
 
   late String _selectedAvatar;
+  Uint8List? _pendingAvatarBytes;
   bool _avatarInitialized = false;
   bool _isSaving = false;
 
@@ -83,7 +87,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
     return false;
   }
 
-  static String _readAvatarFromSettings(BuildContext context) {
+  String _readAvatarFromSettings(BuildContext context) {
+    final String? remoteAvatar = widget.profile.avatarUrl?.trim();
+    if (remoteAvatar != null && remoteAvatar.isNotEmpty) {
+      return remoteAvatar;
+    }
     try {
       return context.read<AppSettingsCubit>().state.avatarAsset;
     } catch (_) {
@@ -92,13 +100,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Future<void> _openAvatarSheet() async {
-    final String? chosen = await ChooseAvatarSheet.show(
+    final AvatarSelection? chosen = await ChooseAvatarSheet.show(
       context,
       initialAvatar: _selectedAvatar,
     );
-    if (chosen != null && mounted) {
-      setState(() => _selectedAvatar = chosen);
-    }
+    if (chosen == null || !mounted) return;
+    setState(() {
+      if (chosen.customBytes != null) {
+        _pendingAvatarBytes = chosen.customBytes;
+      } else if (chosen.assetPath != null) {
+        _pendingAvatarBytes = null;
+        _selectedAvatar = chosen.assetPath!;
+      }
+    });
   }
 
   Future<void> _saveChanges() async {
@@ -108,16 +122,36 @@ class _EditProfilePageState extends State<EditProfilePage> {
     final String trimmedName = _nameController.text.trim();
     final l10n = context.l10n;
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-
+    final ProfileCubit profileCubit = context.read<ProfileCubit>();
+    AppSettingsCubit? settingsCubit;
     try {
-      await context.read<AppSettingsCubit>().setAvatarAsset(_selectedAvatar);
+      settingsCubit = context.read<AppSettingsCubit>();
     } catch (_) {
       // AppSettingsCubit may not be provided in isolated widget tests.
     }
 
     bool ok = true;
-    if (trimmedName != widget.profile.displayName) {
-      ok = await context.read<ProfileCubit>().updateDisplayName(trimmedName);
+    final Uint8List? pendingBytes = _pendingAvatarBytes;
+    String? savedAvatarUrl;
+    if (pendingBytes != null) {
+      final String? uploadedUrl = await profileCubit.uploadAvatar(pendingBytes);
+      if (uploadedUrl == null) {
+        ok = false;
+      } else {
+        savedAvatarUrl = uploadedUrl;
+        await settingsCubit?.setAvatarAsset(uploadedUrl);
+      }
+    } else if (_selectedAvatar != (widget.profile.avatarUrl ?? '')) {
+      savedAvatarUrl = _selectedAvatar;
+      await settingsCubit?.setAvatarAsset(_selectedAvatar);
+    }
+
+    final bool nameChanged = trimmedName != widget.profile.displayName;
+    if (ok && (nameChanged || (pendingBytes == null && savedAvatarUrl != null))) {
+      ok = await profileCubit.updateDisplayName(
+        trimmedName,
+        avatarUrl: savedAvatarUrl,
+      );
     }
 
     if (!mounted) return;
@@ -134,7 +168,26 @@ class _EditProfilePageState extends State<EditProfilePage> {
     final l10n = context.l10n;
     final bool isLight = context.isLightTheme;
 
-    return Scaffold(
+    return BlocListener<ProfileCubit, ProfileState>(
+      listenWhen: (_, ProfileState current) =>
+          current.maybeWhen(
+            loaded: (_, _, String? actionError) => actionError != null,
+            orElse: () => false,
+          ),
+      listener: (BuildContext context, ProfileState state) {
+        final String? message = state.maybeWhen(
+          loaded: (_, _, String? actionError) => actionError,
+          orElse: () => null,
+        );
+        if (message == null) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            backgroundColor: context.colors.error,
+          ),
+        );
+      },
+      child: Scaffold(
       backgroundColor: context.brand.pageBackground,
       appBar: WsidAppBar.sub(title: l10n.profile),
       bottomNavigationBar: DecoratedBox(
@@ -181,6 +234,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             _EditProfileHeaderCard(
               displayName: widget.profile.displayName,
               avatarAsset: _selectedAvatar,
+              pendingAvatarBytes: _pendingAvatarBytes,
               onEditAvatar: _openAvatarSheet,
             ),
             const SizedBox(height: 20),
@@ -215,6 +269,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           ],
         ),
       ),
+    ),
     );
   }
 }
@@ -223,11 +278,13 @@ class _EditProfileHeaderCard extends StatelessWidget {
   const _EditProfileHeaderCard({
     required this.displayName,
     required this.avatarAsset,
+    this.pendingAvatarBytes,
     required this.onEditAvatar,
   });
 
   final String displayName;
   final String avatarAsset;
+  final Uint8List? pendingAvatarBytes;
   final VoidCallback onEditAvatar;
 
   @override
@@ -255,13 +312,30 @@ class _EditProfileHeaderCard extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Image.asset(
-                    avatarAsset,
-                    fit: BoxFit.contain,
-                  ),
-                ),
+                child: pendingAvatarBytes != null
+                    ? Image.memory(
+                        pendingAvatarBytes!,
+                        fit: BoxFit.cover,
+                      )
+                    : avatarAsset.startsWith('http')
+                        ? Image.network(
+                            avatarAsset,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Padding(
+                              padding: const EdgeInsets.all(6),
+                              child: Image.asset(
+                                AppAssets.mascotGreen,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          )
+                        : Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Image.asset(
+                              avatarAsset,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
               ),
               PositionedDirectional(
                 end: -4,

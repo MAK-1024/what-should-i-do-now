@@ -13,8 +13,18 @@ import 'package:wsidappp/features/app_update/domain/entities/app_version_config.
 import 'package:wsidappp/features/app_update/domain/repositories/app_update_repository.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_state.dart';
-import 'package:wsidappp/shared/widgets/notification_permission_dialog.dart';
 import 'package:wsidappp/features/onboarding/presentation/widgets/splash_screen.dart';
+import 'package:wsidappp/shared/widgets/notification_permission_dialog.dart';
+
+class _StartupDecision {
+  const _StartupDecision({
+    required this.route,
+    this.extra,
+  });
+
+  final String route;
+  final Object? extra;
+}
 
 /// Brand splash aligned with Figma `448:3734`, then routes to onboarding/auth/home.
 class SplashPage extends StatefulWidget {
@@ -25,8 +35,52 @@ class SplashPage extends StatefulWidget {
 }
 
 class _SplashPageState extends State<SplashPage> {
-  late final Future<AppUpdateCheckResult> _updateCheckFuture =
-      getIt<AppUpdateRepository>().checkForUpdate();
+  late final Future<AppUpdateCheckResult> _updateCheckFuture;
+  late final Future<SharedPreferences> _prefsFuture;
+  late final Future<_StartupDecision> _startupDecisionFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _updateCheckFuture = getIt<AppUpdateRepository>().checkForUpdate();
+    _prefsFuture = SharedPreferences.getInstance();
+    _startupDecisionFuture = _resolveStartupDecision();
+  }
+
+  Future<_StartupDecision> _resolveStartupDecision() async {
+    final AuthCubit authCubit = context.read<AuthCubit>();
+    final List<Object> results = await Future.wait<Object>(<Future<Object>>[
+      _updateCheckFuture,
+      _prefsFuture,
+    ]);
+    final AppUpdateCheckResult updateResult =
+        results[0] as AppUpdateCheckResult;
+    if (updateResult.isUpdateRequired) {
+      return _StartupDecision(
+        route: RouteList.forceUpdate,
+        extra: updateResult,
+      );
+    }
+
+    final SharedPreferences prefs = results[1] as SharedPreferences;
+    final bool hasCompletedOnboarding =
+        prefs.getBool('has_completed_onboarding') ??
+        prefs.getBool('onboarding_complete') ??
+        false;
+    if (!hasCompletedOnboarding) {
+      return const _StartupDecision(route: RouteList.onboarding);
+    }
+
+    await authCubit.checkAuthStatus();
+    final bool isAuthenticated = authCubit.state.maybeWhen(
+      authenticated: (_) => true,
+      error: (_) => getIt<SupabaseClient>().auth.currentSession != null,
+      orElse: () => false,
+    );
+    return _StartupDecision(
+      route: isAuthenticated ? RouteList.home : RouteList.auth,
+    );
+  }
 
   Future<void> _maybePromptForNotifications() async {
     final NotificationService notifications = getIt<NotificationService>();
@@ -47,49 +101,25 @@ class _SplashPageState extends State<SplashPage> {
   Future<void> _navigate() async {
     if (!mounted) return;
 
-    final AppUpdateCheckResult updateResult = await _updateCheckFuture;
+    final _StartupDecision decision = await _startupDecisionFuture;
     if (!mounted) return;
-    if (updateResult.isUpdateRequired) {
-      context.go(RouteList.forceUpdate, extra: updateResult);
+
+    if (decision.route == RouteList.forceUpdate) {
+      context.go(decision.route, extra: decision.extra);
       return;
     }
 
     await _maybePromptForNotifications();
     if (!mounted) return;
 
-    final prefs = await SharedPreferences.getInstance();
-    final bool hasCompletedOnboarding =
-        prefs.getBool('has_completed_onboarding') ??
-        prefs.getBool('onboarding_complete') ??
-        false;
-
-    if (!mounted) return;
-
-    if (!hasCompletedOnboarding) {
-      context.go(RouteList.onboarding);
-      return;
-    }
-
-    final AuthCubit authCubit = context.read<AuthCubit>();
-    await authCubit.checkAuthStatus();
-    if (!mounted) return;
-
-    final bool isAuthenticated = authCubit.state.maybeWhen(
-      authenticated: (_) => true,
-      error: (_) => getIt<SupabaseClient>().auth.currentSession != null,
-      orElse: () => false,
-    );
-    if (isAuthenticated) {
-      context.go(RouteList.home);
-    } else {
-      context.go(RouteList.auth);
-    }
+    context.go(decision.route, extra: decision.extra);
   }
 
   @override
   Widget build(BuildContext context) {
     return SplashScreen(
       onFinished: _navigate,
+      holdAfter: Duration.zero,
       finalBackgroundColor: context.brand.splashBackground,
       wordmarkAsset: AppAssets.splashWordmark,
       iconAsset: AppAssets.splashIcon,

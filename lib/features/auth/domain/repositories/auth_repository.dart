@@ -15,10 +15,13 @@ abstract interface class AuthRepository {
     required String displayName,
   });
 
-  /// Verifies the 6-digit sign-up OTP [code] sent to [email].
+  /// Verifies the 6-digit sign-up OTP [code] sent to [email], then finalizes
+  /// the account with [password] and [displayName].
   Future<Either<Failure, UserProfile>> verifySignUpOtp({
     required String email,
     required String code,
+    String? password,
+    String? displayName,
   });
 
   /// Resends the 6-digit sign-up OTP code to [email].

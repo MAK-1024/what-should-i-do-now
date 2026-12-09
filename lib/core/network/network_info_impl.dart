@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:wsidappp/core/network/network_info.dart';
+import 'package:wsidappp/core/network/network_lookup_stub.dart'
+    if (dart.library.io) 'package:wsidappp/core/network/network_lookup_io.dart';
 
 @LazySingleton(as: NetworkInfo)
 class NetworkInfoImpl implements NetworkInfo {
@@ -29,21 +29,6 @@ class NetworkInfoImpl implements NetworkInfo {
       return false;
     }
 
-    if (kIsWeb) {
-      return true;
-    }
-
-    try {
-      final List<InternetAddress> lookup =
-          await InternetAddress.lookup('google.com')
-              .timeout(const Duration(seconds: 3));
-      return lookup.isNotEmpty && lookup[0].rawAddress.isNotEmpty;
-    } on SocketException catch (_) {
-      return false;
-    } on TimeoutException catch (_) {
-      return false;
-    } catch (_) {
-      return false;
-    }
+    return hasInternetAccess();
   }
 }

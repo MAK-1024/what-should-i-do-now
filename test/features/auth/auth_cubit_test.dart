@@ -46,6 +46,9 @@ class _FakeAuthRepository implements AuthRepository {
     return right(_testProfile);
   }
 
+  String? lastVerifiedPassword;
+  String? lastVerifiedDisplayName;
+
   @override
   Future<Either<Failure, SignUpResult>> signUp({
     required String email,
@@ -56,6 +59,8 @@ class _FakeAuthRepository implements AuthRepository {
       SignUpResult(
         email: email,
         needsEmailVerification: needsEmailVerification,
+        password: password,
+        displayName: displayName,
         profile: needsEmailVerification ? null : _testProfile,
       ),
     );
@@ -65,10 +70,14 @@ class _FakeAuthRepository implements AuthRepository {
   Future<Either<Failure, UserProfile>> verifySignUpOtp({
     required String email,
     required String code,
+    String? password,
+    String? displayName,
   }) async {
     if (failOtp) {
       return left(const AuthFailure(message: 'Invalid 6-digit code'));
     }
+    lastVerifiedPassword = password;
+    lastVerifiedDisplayName = displayName;
     return right(_testProfile);
   }
 
@@ -149,18 +158,24 @@ void main() {
     );
 
     expect(
-      cubit.state.mapOrNull(awaitingEmailVerification: (s) => s.email),
-      equals('alex@example.com'),
+      cubit.state.mapOrNull(
+        awaitingEmailVerification: (s) => (s.email, s.password, s.displayName),
+      ),
+      equals(('alex@example.com', 'password123', 'Alex')),
     );
   });
 
-  test('verifySignUpOtp emits authenticated on valid code and error on invalid',
+  test('verifySignUpOtp forwards password/displayName and emits authenticated on valid code',
       () async {
     final bool ok = await cubit.verifySignUpOtp(
       email: 'alex@example.com',
       code: '123456',
+      password: 'password123',
+      displayName: 'Alex',
     );
     expect(ok, isTrue);
+    expect(repo.lastVerifiedPassword, equals('password123'));
+    expect(repo.lastVerifiedDisplayName, equals('Alex'));
     expect(cubit.state.mapOrNull(authenticated: (s) => s.profile),
         equals(_testProfile));
 

@@ -1,5 +1,8 @@
-# Environment secrets — never commit real credentials
+# Environment secrets & release signing — never commit real credentials
 .env
+android/key.properties
+*.jks
+*.keystore
 
 # Miscellaneous
 *.class

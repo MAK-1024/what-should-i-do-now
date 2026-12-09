@@ -9,8 +9,11 @@ class AuthState with _$AuthState {
   const factory AuthState.loading() = _Loading;
   const factory AuthState.authenticated({required UserProfile profile}) =
       _Authenticated;
-  const factory AuthState.awaitingEmailVerification({required String email}) =
-      _AwaitingEmailVerification;
+  const factory AuthState.awaitingEmailVerification({
+    required String email,
+    @Default('') String password,
+    @Default('') String displayName,
+  }) = _AwaitingEmailVerification;
   const factory AuthState.passwordResetCodeSent({required String email}) =
       _PasswordResetCodeSent;
   const factory AuthState.passwordResetSuccess({

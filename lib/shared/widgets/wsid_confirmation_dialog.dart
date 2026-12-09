@@ -136,7 +136,7 @@ class WsidConfirmationDialog extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(false),
                       style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: AppColors.green500),
+                        side: const BorderSide(color: AppColors.green500),
                         foregroundColor: AppColors.green700,
                         textStyle: context.typo.title1Bold,
                         shape: RoundedRectangleBorder(

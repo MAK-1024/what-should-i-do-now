@@ -56,6 +56,8 @@ dependencies:
   flutter_svg: ^2.5.0
   connectivity_plus: ^7.3.2
   package_info_plus: ^10.2.2
+  image_picker: ^1.1.2
+  http: ^1.2.2
 
 dev_dependencies:
   flutter_test:

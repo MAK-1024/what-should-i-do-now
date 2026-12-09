@@ -72,6 +72,13 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
 
   static const String _keyTheme = AppStartup.themePreferenceKey;
 
+  static bool _isValidAvatarValue(String? value) {
+    if (value == null || value.isEmpty) return false;
+    return AppAssets.avatarOptions.contains(value) ||
+        value.startsWith('http://') ||
+        value.startsWith('https://');
+  }
+
   static AppSettingsState _initialState(SharedPreferences prefs) {
     final String? languageCode = prefs.getString(_keyLanguage);
     final String? storedAvatar = prefs.getString(_keyAvatarAsset);
@@ -86,7 +93,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
           prefs.getInt(_keyReminderHour) ?? AppSettingsState.defaults.reminderHour,
       reminderMinute: prefs.getInt(_keyReminderMinute) ??
           AppSettingsState.defaults.reminderMinute,
-      avatarAsset: AppAssets.avatarOptions.contains(storedAvatar)
+      avatarAsset: _isValidAvatarValue(storedAvatar)
           ? storedAvatar
           : AppSettingsState.defaults.avatarAsset,
     );
@@ -222,7 +229,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       toggleNotifications(enabled);
 
   Future<void> setAvatarAsset(String assetPath) async {
-    if (!AppAssets.avatarOptions.contains(assetPath)) return;
+    if (!_isValidAvatarValue(assetPath)) return;
     emit(state.copyWith(avatarAsset: assetPath));
     await _prefs.setString(_keyAvatarAsset, assetPath);
   }

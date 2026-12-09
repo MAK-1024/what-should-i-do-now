@@ -1,4 +1,5 @@
 import 'package:fpdart/fpdart.dart';
+import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:wsidappp/core/constants/supabase_tables.dart';
@@ -23,38 +24,60 @@ class AuthRepositoryImpl implements AuthRepository {
   /// `PGRST116`; when absent, upserts a default profile row from the current
   /// auth user metadata (or returns a fallback [UserProfile]).
   Future<UserProfile> _fetchProfile(String userId, {User? authUser}) async {
+    final User? user = authUser ?? _supabase.auth.currentUser;
     final data = await _supabase
         .from(SupabaseTables.profiles)
         .select()
         .eq('id', userId)
         .maybeSingle();
     if (data != null) {
-      return UserProfile.fromJson(data);
+      final UserProfile parsed = UserProfile.fromJson(data);
+      final String resolvedName = parsed.displayName.trim().isNotEmpty
+          ? parsed.displayName
+          : _resolveDisplayName(user);
+      final String? metaAvatar =
+          user?.userMetadata?['avatar_url']?.toString().trim();
+      final String? resolvedAvatar =
+          (parsed.avatarUrl != null && parsed.avatarUrl!.trim().isNotEmpty)
+              ? parsed.avatarUrl
+              : (metaAvatar != null && metaAvatar.isNotEmpty
+                  ? metaAvatar
+                  : null);
+      return parsed.copyWith(
+        displayName: resolvedName,
+        avatarUrl: resolvedAvatar,
+      );
     }
 
-    final User? user = authUser ?? _supabase.auth.currentUser;
     final String displayName = _resolveDisplayName(user);
+    final String? metaAvatar =
+        user?.userMetadata?['avatar_url']?.toString().trim();
+    final String? avatarUrl =
+        metaAvatar != null && metaAvatar.isNotEmpty ? metaAvatar : null;
     try {
-      final Map<String, dynamic> inserted = await _supabase
+      final Map<String, dynamic>? inserted = await _supabase
           .from(SupabaseTables.profiles)
           .upsert(
             <String, dynamic>{
               'id': userId,
               'display_name': displayName,
+              'avatar_url': ?avatarUrl,
             },
             onConflict: 'id',
           )
           .select()
-          .single();
-      return UserProfile.fromJson(inserted);
-    } catch (_) {
-      return UserProfile(
-        id: userId,
-        displayName: displayName,
-        createdAt: DateTime.tryParse(user?.createdAt ?? '') ??
-            DateTime.now().toUtc(),
-      );
-    }
+          .maybeSingle();
+      if (inserted != null) {
+        return UserProfile.fromJson(inserted);
+      }
+    } catch (_) {}
+    return UserProfile(
+      id: userId,
+      displayName: displayName,
+      avatarUrl: avatarUrl,
+      createdAt: DateTime.tryParse(user?.createdAt ?? '') ??
+          DateTime.now().toUtc(),
+    );
   }
 
   String _resolveDisplayName(User? user) {
@@ -81,32 +104,24 @@ class AuthRepositoryImpl implements AuthRepository {
     required String displayName,
   }) async {
     try {
-      final response = await _supabase.auth.signUp(
+      await _supabase.auth.signInWithOtp(
         email: email,
-        password: password,
-        data: {'display_name': displayName},
+        shouldCreateUser: true,
       );
-      if (response.user == null) {
-        return left(
-          const AuthFailure(message: 'Sign-up failed: no user returned.'),
-        );
-      }
-      if (response.session == null) {
-        return right(
-          SignUpResult(
-            email: email,
-            needsEmailVerification: true,
-          ),
-        );
-      }
-      final profile = await _fetchProfile(response.user!.id);
       return right(
         SignUpResult(
           email: email,
-          needsEmailVerification: false,
-          profile: profile,
+          needsEmailVerification: true,
+          password: password,
+          displayName: displayName,
         ),
       );
+    } on AuthException catch (e) {
+      return left(handleSupabaseError(e));
+    } on FormatException catch (e) {
+      return left(handleSupabaseError(e));
+    } on http.ClientException catch (e) {
+      return left(handleSupabaseError(e));
     } catch (e) {
       return left(handleSupabaseError(e));
     }
@@ -116,21 +131,71 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, UserProfile>> verifySignUpOtp({
     required String email,
     required String code,
+    String? password,
+    String? displayName,
   }) async {
     try {
       final response = await _supabase.auth.verifyOTP(
+        type: OtpType.email,
         email: email,
         token: code,
-        type: OtpType.signup,
       );
-      final user = response.user ?? _supabase.auth.currentUser;
-      if (user == null) {
+      final Session? session =
+          response.session ?? _supabase.auth.currentSession;
+      final User? verifiedUser = response.user ?? _supabase.auth.currentUser;
+      if (verifiedUser == null || session == null) {
         return left(
-          const AuthFailure(message: 'Verification failed: no user returned.'),
+          const AuthFailure(
+            message: 'Verification failed: no active session returned.',
+          ),
         );
       }
-      final profile = await _fetchProfile(user.id);
+
+      final String trimmedName = displayName?.trim() ?? '';
+      final String trimmedPassword = password ?? '';
+      User activeUser = verifiedUser;
+      if (trimmedPassword.isNotEmpty || trimmedName.isNotEmpty) {
+        final UserResponse updated = await _supabase.auth.updateUser(
+          UserAttributes(
+            password: trimmedPassword.isNotEmpty ? trimmedPassword : null,
+            data: trimmedName.isNotEmpty
+                ? <String, dynamic>{'display_name': trimmedName}
+                : null,
+          ),
+        );
+        activeUser = updated.user ?? verifiedUser;
+      }
+
+      final String resolvedName = trimmedName.isNotEmpty
+          ? trimmedName
+          : _resolveDisplayName(activeUser);
+      final Map<String, dynamic>? inserted = await _supabase
+          .from(SupabaseTables.profiles)
+          .upsert(
+            <String, dynamic>{
+              'id': activeUser.id,
+              'display_name': resolvedName,
+            },
+            onConflict: 'id',
+          )
+          .select()
+          .maybeSingle();
+
+      final UserProfile profile = inserted != null
+          ? UserProfile.fromJson(inserted)
+          : UserProfile(
+              id: activeUser.id,
+              displayName: resolvedName,
+              createdAt: DateTime.tryParse(activeUser.createdAt) ??
+                  DateTime.now().toUtc(),
+            );
       return right(profile);
+    } on AuthException catch (e) {
+      return left(handleSupabaseError(e));
+    } on FormatException catch (e) {
+      return left(handleSupabaseError(e));
+    } on http.ClientException catch (e) {
+      return left(handleSupabaseError(e));
     } catch (e) {
       return left(handleSupabaseError(e));
     }
@@ -141,11 +206,17 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
   }) async {
     try {
-      await _supabase.auth.resend(
-        type: OtpType.signup,
+      await _supabase.auth.signInWithOtp(
         email: email,
+        shouldCreateUser: true,
       );
       return right(null);
+    } on AuthException catch (e) {
+      return left(handleSupabaseError(e));
+    } on FormatException catch (e) {
+      return left(handleSupabaseError(e));
+    } on http.ClientException catch (e) {
+      return left(handleSupabaseError(e));
     } catch (e) {
       return left(handleSupabaseError(e));
     }
@@ -158,6 +229,12 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       await _supabase.auth.resetPasswordForEmail(email);
       return right(null);
+    } on AuthException catch (e) {
+      return left(handleSupabaseError(e));
+    } on FormatException catch (e) {
+      return left(handleSupabaseError(e));
+    } on http.ClientException catch (e) {
+      return left(handleSupabaseError(e));
     } catch (e) {
       return left(handleSupabaseError(e));
     }
@@ -237,6 +314,12 @@ class AuthRepositoryImpl implements AuthRepository {
       }
       final profile = await _fetchProfile(response.user!.id);
       return right(profile);
+    } on AuthException catch (e) {
+      return left(handleSupabaseError(e));
+    } on FormatException catch (e) {
+      return left(handleSupabaseError(e));
+    } on http.ClientException catch (e) {
+      return left(handleSupabaseError(e));
     } catch (e) {
       return left(handleSupabaseError(e));
     }

@@ -40,7 +40,7 @@ class SplashScreen extends StatefulWidget {
     this.finalBackgroundColor = AppColors.surface,
     this.wordmarkAsset = AppAssets.splashWordmark,
     this.iconAsset = AppAssets.splashIcon,
-    this.holdAfter = const Duration(milliseconds: 250),
+    this.holdAfter = Duration.zero,
   });
 
   static const Color _green400 = Color(0xFF7CA18C);
@@ -97,8 +97,10 @@ class _SplashScreenState extends State<SplashScreen>
       await _controller.forward();
     }
     if (!mounted) return;
-    await Future<void>.delayed(widget.holdAfter);
-    if (!mounted) return;
+    if (widget.holdAfter > Duration.zero) {
+      await Future<void>.delayed(widget.holdAfter);
+      if (!mounted) return;
+    }
     widget.onFinished();
   }
 
@@ -194,14 +196,14 @@ class _SplashScreenState extends State<SplashScreen>
 // ---------------------------------------------------------------------------
 
 class _Timeline {
-  static const double blank = 120; // frame 0 hold
-  static const double fadeIn = 180; // 0 -> 1
-  static const double hold1 = 200;
-  static const double toFrown1 = 180; // 1 -> 2
-  static const double hold2 = 180;
-  static const double toFrown2 = 220; // 2 -> 3
-  static const double hold3 = 280;
-  static const double toFinal = 320; // 3 -> 4
+  static const double blank = 80; // frame 0 hold
+  static const double fadeIn = 160; // 0 -> 1
+  static const double hold1 = 140;
+  static const double toFrown1 = 150; // 1 -> 2
+  static const double hold2 = 120;
+  static const double toFrown2 = 160; // 2 -> 3
+  static const double hold3 = 160;
+  static const double toFinal = 260; // 3 -> 4
 
   static const double fadeInAt = blank;
   static const double frown1At = fadeInAt + fadeIn + hold1;

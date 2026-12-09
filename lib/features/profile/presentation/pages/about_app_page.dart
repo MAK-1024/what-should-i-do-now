@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:wsidappp/config/environment_config/legal_urls.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
-import 'package:wsidappp/core/services/external_link_launcher.dart';
-import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/shared/settings_tile.dart';
 import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
 import 'package:wsidappp/shared/widgets/wsid_card_container.dart';
 import 'package:wsidappp/shared/widgets/wsid_gradient_background.dart';
@@ -30,53 +27,13 @@ class _AboutAppPageState extends State<AboutAppPage> {
   late final Future<PackageInfo> _packageInfoFuture =
       widget.packageInfoFuture ?? PackageInfo.fromPlatform();
 
-  Future<void> _openUrl(String url) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final errorText = context.l10n.couldNotOpenLink;
-    final errorColor = context.colors.error;
-    if (!await openExternalLink(url)) {
-      if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(errorText), backgroundColor: errorColor),
-      );
-    }
-  }
-
-  void _openLicenses(PackageInfo? info) {
-    final l10n = context.l10n;
-    final String? versionLabel = info == null
-        ? null
-        : l10n.versionBuildBadge(info.version, info.buildNumber);
-    showLicensePage(
-      context: context,
-      applicationName: l10n.aboutAppTitle,
-      applicationVersion: versionLabel,
-      applicationIcon: Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 8),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Image.asset(
-            AppAssets.appIcon,
-            width: 56,
-            height: 56,
-            fit: BoxFit.cover,
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final Widget chevron = Icon(
-      Icons.chevron_right,
-      color: context.colors.onSurfaceVariant,
-    );
 
     return WsidGradientBackground(
       child: Scaffold(
-        backgroundColor: Colors.transparent,
+        // backgroundColor: Colors.transparent,
         appBar: WsidAppBar.sub(title: l10n.aboutApp),
         body: SafeArea(
           child: FutureBuilder<PackageInfo>(
@@ -99,85 +56,6 @@ class _AboutAppPageState extends State<AboutAppPage> {
                         _MissionCard(
                           title: l10n.aboutMissionTitle,
                           body: l10n.aboutMissionBody,
-                        ),
-                        const SizedBox(height: 24),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            start: 4,
-                            bottom: 8,
-                          ),
-                          child: Text(
-                            l10n.aboutLinksTitle.toUpperCase(),
-                            style: context.txt.labelMedium?.copyWith(
-                              color: context.colors.primary,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.1,
-                            ),
-                          ),
-                        ),
-                        WsidCardContainer(
-                          padding: EdgeInsets.zero,
-                          child: ClipRRect(
-                            borderRadius: context.radius.card,
-                            child: Column(
-                              children: <Widget>[
-                                SettingsTile(
-                                  icon: Icons.star_outline_rounded,
-                                  title: l10n.rateShareApp,
-                                  subtitle: l10n.rateShareAppSubtitle,
-                                  trailing: chevron,
-                                  onTap: () => _openUrl(LegalUrls.webApp),
-                                ),
-                                const Divider(
-                                  height: 1,
-                                  indent: 16,
-                                  endIndent: 16,
-                                ),
-                                SettingsTile(
-                                  icon: Icons.mail_outline_rounded,
-                                  title: l10n.sendFeedback,
-                                  subtitle: l10n.sendFeedbackSubtitle,
-                                  trailing: chevron,
-                                  onTap: () => _openUrl(LegalUrls.supportEmail),
-                                ),
-                                const Divider(
-                                  height: 1,
-                                  indent: 16,
-                                  endIndent: 16,
-                                ),
-                                SettingsTile(
-                                  icon: Icons.privacy_tip_outlined,
-                                  title: l10n.privacyPolicy,
-                                  trailing: chevron,
-                                  onTap: () =>
-                                      _openUrl(LegalUrls.privacyPolicy),
-                                ),
-                                const Divider(
-                                  height: 1,
-                                  indent: 16,
-                                  endIndent: 16,
-                                ),
-                                SettingsTile(
-                                  icon: Icons.description_outlined,
-                                  title: l10n.termsOfService,
-                                  trailing: chevron,
-                                  onTap: () =>
-                                      _openUrl(LegalUrls.termsOfService),
-                                ),
-                                const Divider(
-                                  height: 1,
-                                  indent: 16,
-                                  endIndent: 16,
-                                ),
-                                SettingsTile(
-                                  icon: Icons.code_rounded,
-                                  title: l10n.openSourceLicenses,
-                                  trailing: chevron,
-                                  onTap: () => _openLicenses(info),
-                                ),
-                              ],
-                            ),
-                          ),
                         ),
                         const SizedBox(height: 28),
                         Text(

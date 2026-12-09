@@ -18,9 +18,13 @@ class EmailOtpVerificationPage extends StatefulWidget {
   const EmailOtpVerificationPage({
     super.key,
     required this.email,
+    this.password = '',
+    this.displayName = '',
   });
 
   final String email;
+  final String password;
+  final String displayName;
 
   @override
   State<EmailOtpVerificationPage> createState() =>
@@ -76,6 +80,8 @@ class _EmailOtpVerificationPageState extends State<EmailOtpVerificationPage> {
     final bool ok = await context.read<AuthCubit>().verifySignUpOtp(
           email: widget.email,
           code: _code.trim(),
+          password: widget.password,
+          displayName: widget.displayName,
         );
     if (ok && mounted) {
       Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);

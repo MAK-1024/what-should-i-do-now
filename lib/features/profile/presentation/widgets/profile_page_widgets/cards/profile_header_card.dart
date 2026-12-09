@@ -22,6 +22,10 @@ class ProfileHeaderCard extends StatelessWidget {
   final bool isSaving;
 
   String _resolveAvatarAsset(BuildContext context) {
+    final String? remoteAvatar = profile.avatarUrl?.trim();
+    if (remoteAvatar != null && remoteAvatar.isNotEmpty) {
+      return remoteAvatar;
+    }
     try {
       return context.select<AppSettingsCubit, String>(
         (AppSettingsCubit cubit) => cubit.state.avatarAsset,
@@ -67,13 +71,25 @@ class ProfileHeaderCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: Image.asset(
-                avatarAsset,
-                fit: BoxFit.contain,
-              ),
-            ),
+            child: avatarAsset.startsWith('http')
+                ? Image.network(
+                    avatarAsset,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Image.asset(
+                        AppAssets.mascotGreen,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  )
+                : Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Image.asset(
+                      avatarAsset,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
           ),
           const SizedBox(width: 12),
           Expanded(

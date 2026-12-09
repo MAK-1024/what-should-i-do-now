@@ -50,7 +50,6 @@ void main() {
     expect(find.text('What Should I Do?'), findsOneWidget);
     expect(find.text('Version 2.4.1 (42)'), findsOneWidget);
     expect(find.text('Our Mission'), findsOneWidget);
-    expect(find.text('APP & LINKS'), findsOneWidget);
     expect(find.text('© 2026 What Should I Do?'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

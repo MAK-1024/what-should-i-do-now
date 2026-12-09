@@ -144,13 +144,13 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserProfile profile)?  authenticated,TResult Function( String email)?  awaitingEmailVerification,TResult Function( String email)?  passwordResetCodeSent,TResult Function( UserProfile profile)?  passwordResetSuccess,TResult Function()?  passwordUpdated,TResult Function()?  unauthenticated,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserProfile profile)?  authenticated,TResult Function( String email,  String password,  String displayName)?  awaitingEmailVerification,TResult Function( String email)?  passwordResetCodeSent,TResult Function( UserProfile profile)?  passwordResetSuccess,TResult Function()?  passwordUpdated,TResult Function()?  unauthenticated,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
 return loading();case _Authenticated() when authenticated != null:
 return authenticated(_that.profile);case _AwaitingEmailVerification() when awaitingEmailVerification != null:
-return awaitingEmailVerification(_that.email);case _PasswordResetCodeSent() when passwordResetCodeSent != null:
+return awaitingEmailVerification(_that.email,_that.password,_that.displayName);case _PasswordResetCodeSent() when passwordResetCodeSent != null:
 return passwordResetCodeSent(_that.email);case _PasswordResetSuccess() when passwordResetSuccess != null:
 return passwordResetSuccess(_that.profile);case _PasswordUpdated() when passwordUpdated != null:
 return passwordUpdated();case _Unauthenticated() when unauthenticated != null:
@@ -173,13 +173,13 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserProfile profile)  authenticated,required TResult Function( String email)  awaitingEmailVerification,required TResult Function( String email)  passwordResetCodeSent,required TResult Function( UserProfile profile)  passwordResetSuccess,required TResult Function()  passwordUpdated,required TResult Function()  unauthenticated,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserProfile profile)  authenticated,required TResult Function( String email,  String password,  String displayName)  awaitingEmailVerification,required TResult Function( String email)  passwordResetCodeSent,required TResult Function( UserProfile profile)  passwordResetSuccess,required TResult Function()  passwordUpdated,required TResult Function()  unauthenticated,required TResult Function( String message)  error,}) {final _that = this;
 switch (_that) {
 case _Initial():
 return initial();case _Loading():
 return loading();case _Authenticated():
 return authenticated(_that.profile);case _AwaitingEmailVerification():
-return awaitingEmailVerification(_that.email);case _PasswordResetCodeSent():
+return awaitingEmailVerification(_that.email,_that.password,_that.displayName);case _PasswordResetCodeSent():
 return passwordResetCodeSent(_that.email);case _PasswordResetSuccess():
 return passwordResetSuccess(_that.profile);case _PasswordUpdated():
 return passwordUpdated();case _Unauthenticated():
@@ -201,13 +201,13 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserProfile profile)?  authenticated,TResult? Function( String email)?  awaitingEmailVerification,TResult? Function( String email)?  passwordResetCodeSent,TResult? Function( UserProfile profile)?  passwordResetSuccess,TResult? Function()?  passwordUpdated,TResult? Function()?  unauthenticated,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserProfile profile)?  authenticated,TResult? Function( String email,  String password,  String displayName)?  awaitingEmailVerification,TResult? Function( String email)?  passwordResetCodeSent,TResult? Function( UserProfile profile)?  passwordResetSuccess,TResult? Function()?  passwordUpdated,TResult? Function()?  unauthenticated,TResult? Function( String message)?  error,}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
 return loading();case _Authenticated() when authenticated != null:
 return authenticated(_that.profile);case _AwaitingEmailVerification() when awaitingEmailVerification != null:
-return awaitingEmailVerification(_that.email);case _PasswordResetCodeSent() when passwordResetCodeSent != null:
+return awaitingEmailVerification(_that.email,_that.password,_that.displayName);case _PasswordResetCodeSent() when passwordResetCodeSent != null:
 return passwordResetCodeSent(_that.email);case _PasswordResetSuccess() when passwordResetSuccess != null:
 return passwordResetSuccess(_that.profile);case _PasswordUpdated() when passwordUpdated != null:
 return passwordUpdated();case _Unauthenticated() when unauthenticated != null:
@@ -365,10 +365,12 @@ $UserProfileCopyWith<$Res> get profile {
 
 
 class _AwaitingEmailVerification implements AuthState {
-  const _AwaitingEmailVerification({required this.email});
+  const _AwaitingEmailVerification({required this.email, this.password = '', this.displayName = ''});
   
 
  final  String email;
+@JsonKey() final  String password;
+@JsonKey() final  String displayName;
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
@@ -380,18 +382,18 @@ _$AwaitingEmailVerificationCopyWith<_AwaitingEmailVerification> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AwaitingEmailVerification&&(identical(other.email, email) || other.email == email));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AwaitingEmailVerification&&(identical(other.email, email) || other.email == email)&&(identical(other.password, password) || other.password == password)&&(identical(other.displayName, displayName) || other.displayName == displayName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,email);
+    return Object.hash(runtimeType,email,password,displayName);
 }
 
 @override
 String toString() {
-    return 'AuthState.awaitingEmailVerification(email: $email)';
+    return 'AuthState.awaitingEmailVerification(email: $email, password: $password, displayName: $displayName)';
 }
 
 
@@ -402,7 +404,7 @@ abstract mixin class _$AwaitingEmailVerificationCopyWith<$Res> implements $AuthS
   factory _$AwaitingEmailVerificationCopyWith(_AwaitingEmailVerification value, $Res Function(_AwaitingEmailVerification) _then) = __$AwaitingEmailVerificationCopyWithImpl;
 @useResult
 $Res call({
- String email
+ String email, String password, String displayName
 });
 
 
@@ -419,9 +421,11 @@ class __$AwaitingEmailVerificationCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? email = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? email = null,Object? password = null,Object? displayName = null,}) {
   return _then(_AwaitingEmailVerification(
 email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
+as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

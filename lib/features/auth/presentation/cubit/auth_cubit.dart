@@ -96,11 +96,23 @@ class AuthCubit extends Cubit<AuthState> {
       (failure) => emit(AuthState.error(message: failure.message)),
       (signUpResult) {
         if (signUpResult.needsEmailVerification) {
-          emit(AuthState.awaitingEmailVerification(email: signUpResult.email));
+          emit(
+            AuthState.awaitingEmailVerification(
+              email: signUpResult.email,
+              password: signUpResult.password ?? password,
+              displayName: signUpResult.displayName ?? displayName,
+            ),
+          );
         } else if (signUpResult.profile != null) {
           emit(AuthState.authenticated(profile: signUpResult.profile!));
         } else {
-          emit(AuthState.awaitingEmailVerification(email: signUpResult.email));
+          emit(
+            AuthState.awaitingEmailVerification(
+              email: signUpResult.email,
+              password: signUpResult.password ?? password,
+              displayName: signUpResult.displayName ?? displayName,
+            ),
+          );
         }
       },
     );
@@ -109,9 +121,16 @@ class AuthCubit extends Cubit<AuthState> {
   Future<bool> verifySignUpOtp({
     required String email,
     required String code,
+    String? password,
+    String? displayName,
   }) async {
     emit(const AuthState.loading());
-    final result = await _verifySignUpOtpUseCase(email: email, code: code);
+    final result = await _verifySignUpOtpUseCase(
+      email: email,
+      code: code,
+      password: password,
+      displayName: displayName,
+    );
     if (isClosed) return false;
     return result.fold(
       (failure) {

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:wsidappp/config/theme/app_colors.dart';
@@ -381,7 +380,7 @@ class _Thumbnail extends StatelessWidget {
                 width: _size,
                 height: _size,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Center(child: fallback),
+                errorBuilder: (_, _, _) => Center(child: fallback),
               ),
       ),
     );

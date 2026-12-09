@@ -1,4 +1,4 @@
-package com.example.wsidappp
+package com.moukhtar.wsidappp
 
 import io.flutter.embedding.android.FlutterActivity
 

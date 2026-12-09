@@ -88,11 +88,18 @@ class _AuthPageState extends State<AuthPage> {
             child: BlocConsumer<AuthCubit, AuthState>(
               listener: (BuildContext context, AuthState state) {
                 state.whenOrNull(
-                  awaitingEmailVerification: (String email) {
+                  awaitingEmailVerification: (
+                    String email,
+                    String password,
+                    String displayName,
+                  ) {
                     Navigator.of(context).push<void>(
                       MaterialPageRoute<void>(
-                        builder: (_) =>
-                            EmailOtpVerificationPage(email: email),
+                        builder: (_) => EmailOtpVerificationPage(
+                          email: email,
+                          password: password,
+                          displayName: displayName,
+                        ),
                       ),
                     );
                   },

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:wsidappp/features/auth/domain/usecases/get_current_profile_use_c
 import 'package:wsidappp/features/profile/domain/repositories/profile_repository.dart';
 import 'package:wsidappp/features/profile/domain/usecases/delete_account_use_case.dart';
 import 'package:wsidappp/features/profile/domain/usecases/update_profile_use_case.dart';
+import 'package:wsidappp/features/profile/domain/usecases/upload_avatar_use_case.dart';
 import 'package:wsidappp/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:wsidappp/features/profile/presentation/cubit/profile_state.dart';
 
@@ -37,10 +39,18 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Future<Either<Failure, UserProfile>> updateProfile({
     required String displayName,
+    String? avatarUrl,
   }) async =>
       failUpdate
           ? left(const ServerFailure(message: 'update failed'))
-          : right(_profile.copyWith(displayName: displayName));
+          : right(_profile.copyWith(
+              displayName: displayName,
+              avatarUrl: avatarUrl ?? _profile.avatarUrl,
+            ));
+
+  @override
+  Future<Either<Failure, String>> uploadAvatar(Uint8List bytes) async =>
+      right('https://example.supabase.co/storage/v1/object/public/avatars/user-1/avatar.jpg?v=1');
 
   @override
   Future<Either<Failure, void>> deleteAccount() async => right(null);
@@ -99,6 +109,33 @@ void main() {
       completer.complete(right(_profile));
 
       await expectLater(loadFuture, completes);
+    });
+  });
+
+  group('ProfileCubit.uploadAvatar', () {
+    test('updates profile.avatarUrl in state on success', () async {
+      final _FakeProfileRepository profileRepository = _FakeProfileRepository();
+      final ProfileCubit cubit = ProfileCubit(
+        GetCurrentProfileUseCase(_FakeAuthRepository()),
+        UpdateProfileUseCase(profileRepository),
+        DeleteAccountUseCase(profileRepository),
+        UploadAvatarUseCase(profileRepository),
+      );
+      await cubit.loadProfile();
+
+      final String? url = await cubit.uploadAvatar(Uint8List.fromList(<int>[1, 2, 3]));
+
+      expect(
+        url,
+        equals(
+          'https://example.supabase.co/storage/v1/object/public/avatars/user-1/avatar.jpg?v=1',
+        ),
+      );
+      expect(
+        cubit.state.mapOrNull(loaded: (s) => s.profile.avatarUrl),
+        equals(url),
+      );
+      await cubit.close();
     });
   });
 }

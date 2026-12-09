@@ -221,6 +221,7 @@ class AppLocalizations {
   String get editDisplayName => _t('editDisplayName');
   String get editProfile => _t('editProfile');
   String get chooseYourAvatar => _t('chooseYourAvatar');
+  String get chooseFromGallery => _t('chooseFromGallery');
   String get customizeYourJourney => _t('customizeYourJourney');
   String get displayName => _t('displayName');
   String get enterYourName => _t('enterYourName');
@@ -451,7 +452,7 @@ class AppLocalizations {
       'edit': 'Edit',
       'joinedOn': 'Joined {date}',
       'accountAndInfo': 'Account & Info',
-      'profileUpdated': 'Display name updated',
+      'profileUpdated': 'Profile updated',
       'notificationsSubtitle': 'Reminders for your active task',
       'newTask': 'New task',
       'couldNotOpenLink': 'Could not open link',
@@ -560,6 +561,7 @@ class AppLocalizations {
       'editDisplayName': 'Edit Display Name',
       'editProfile': 'edit profile',
       'chooseYourAvatar': 'choose your avatar,',
+      'chooseFromGallery': 'Choose from gallery',
       'customizeYourJourney': 'customize your journey',
       'displayName': 'Display Name',
       'enterYourName': 'Enter your name',
@@ -768,7 +770,7 @@ class AppLocalizations {
       'edit': 'تعديل',
       'joinedOn': 'انضم في {date}',
       'accountAndInfo': 'الحساب والمعلومات',
-      'profileUpdated': 'تم تحديث الاسم المعروض',
+      'profileUpdated': 'تم تحديث الملف الشخصي',
       'notificationsSubtitle': 'تذكيرات لمهمتك الحالية',
       'newTask': 'مهمة جديدة',
       'couldNotOpenLink': 'تعذّر فتح الرابط',
@@ -877,6 +879,7 @@ class AppLocalizations {
       'editDisplayName': 'تعديل الاسم المعروض',
       'editProfile': 'تعديل الملف الشخصي',
       'chooseYourAvatar': 'اختر صورتك الرمزية،',
+      'chooseFromGallery': 'اختر من المعرض',
       'customizeYourJourney': 'خصّص رحلتك',
       'displayName': 'الاسم المعروض',
       'enterYourName': 'أدخل اسمك',
@@ -1091,7 +1094,7 @@ class AppLocalizations {
       'edit': 'Modifica',
       'joinedOn': 'Iscritto dal {date}',
       'accountAndInfo': 'Account e informazioni',
-      'profileUpdated': 'Nome visualizzato aggiornato',
+      'profileUpdated': 'Profilo aggiornato',
       'notificationsSubtitle': 'Promemoria per la tua attività in corso',
       'newTask': 'Nuova attività',
       'couldNotOpenLink': 'Impossibile aprire il link',
@@ -1204,6 +1207,7 @@ class AppLocalizations {
       'editDisplayName': 'Modifica nome visualizzato',
       'editProfile': 'modifica profilo',
       'chooseYourAvatar': 'scegli il tuo avatar,',
+      'chooseFromGallery': 'Scegli dalla galleria',
       'customizeYourJourney': 'personalizza il tuo percorso',
       'displayName': 'Nome visualizzato',
       'enterYourName': 'Inserisci il tuo nome',

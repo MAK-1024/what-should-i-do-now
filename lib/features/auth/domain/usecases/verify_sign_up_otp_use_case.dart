@@ -14,6 +14,13 @@ class VerifySignUpOtpUseCase {
   Future<Either<Failure, UserProfile>> call({
     required String email,
     required String code,
+    String? password,
+    String? displayName,
   }) =>
-      _repository.verifySignUpOtp(email: email, code: code);
+      _repository.verifySignUpOtp(
+        email: email,
+        code: code,
+        password: password,
+        displayName: displayName,
+      );
 }

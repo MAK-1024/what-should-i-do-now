@@ -62,15 +62,37 @@ abstract final class AppStartup {
       }
     }
 
-    await dotenv.load();
+    String supabaseUrl =
+        const String.fromEnvironment('SUPABASE_URL').trim();
+    String supabaseAnonKey =
+        const String.fromEnvironment('SUPABASE_ANON_KEY').trim();
 
-    final String supabaseUrl = dotenv.env['SUPABASE_URL'] ?? '';
-    final String supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY'] ?? '';
+    if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
+      try {
+        await dotenv.load();
+        if (supabaseUrl.isEmpty) {
+          supabaseUrl = (dotenv.env['SUPABASE_URL'] ?? '').trim();
+        }
+        if (supabaseAnonKey.isEmpty) {
+          supabaseAnonKey = (dotenv.env['SUPABASE_ANON_KEY'] ?? '').trim();
+        }
+      } catch (e) {
+        debugPrint('AppStartup: could not load .env asset: $e');
+      }
+    }
 
+    final bool hasValidSupabaseUrl =
+        supabaseUrl.startsWith('https://') &&
+        supabaseUrl.contains('.supabase.co');
     assert(
-      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty,
-      'SUPABASE_URL and SUPABASE_ANON_KEY must be set in your .env file.',
+      hasValidSupabaseUrl && supabaseAnonKey.isNotEmpty,
+      'SUPABASE_URL (https://*.supabase.co) and SUPABASE_ANON_KEY must be set via --dart-define or .env.',
     );
+    if (!hasValidSupabaseUrl || supabaseAnonKey.isEmpty) {
+      throw StateError(
+        'Invalid Supabase configuration: SUPABASE_URL must start with https:// and contain .supabase.co, and SUPABASE_ANON_KEY must be non-empty.',
+      );
+    }
 
     await Supabase.initialize(
       url: supabaseUrl,

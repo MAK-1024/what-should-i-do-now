@@ -71,6 +71,8 @@ import 'package:wsidappp/features/profile/domain/usecases/delete_account_use_cas
     as _i321;
 import 'package:wsidappp/features/profile/domain/usecases/update_profile_use_case.dart'
     as _i90;
+import 'package:wsidappp/features/profile/domain/usecases/upload_avatar_use_case.dart'
+    as _i790;
 import 'package:wsidappp/features/profile/presentation/cubit/profile_cubit.dart'
     as _i676;
 import 'package:wsidappp/features/suggestion/data/repositories/suggestion_repository_impl.dart'
@@ -226,6 +228,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i90.UpdateProfileUseCase>(
       () => _i90.UpdateProfileUseCase(gh<_i1016.ProfileRepository>()),
     );
+    gh.factory<_i790.UploadAvatarUseCase>(
+      () => _i790.UploadAvatarUseCase(gh<_i1016.ProfileRepository>()),
+    );
     gh.lazySingleton<_i178.NetworkCubit>(
       () => _i178.NetworkCubit(gh<_i739.NetworkInfo>()),
     );
@@ -241,13 +246,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i267.ResetPasswordWithOtpUseCase>(),
         gh<_i384.UpdatePasswordUseCase>(),
         gh<_i847.AuthRepository>(),
-      ),
-    );
-    gh.factory<_i676.ProfileCubit>(
-      () => _i676.ProfileCubit(
-        gh<_i877.GetCurrentProfileUseCase>(),
-        gh<_i90.UpdateProfileUseCase>(),
-        gh<_i321.DeleteAccountUseCase>(),
       ),
     );
     gh.lazySingleton<_i977.AppSettingsCubit>(
@@ -272,6 +270,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i956.CompleteTaskUseCase>(),
         gh<_i990.ReturnTaskToPoolUseCase>(),
         gh<_i1002.NotificationService>(),
+      ),
+    );
+    gh.factory<_i676.ProfileCubit>(
+      () => _i676.ProfileCubit(
+        gh<_i877.GetCurrentProfileUseCase>(),
+        gh<_i90.UpdateProfileUseCase>(),
+        gh<_i321.DeleteAccountUseCase>(),
+        gh<_i790.UploadAvatarUseCase>(),
       ),
     );
     return this;

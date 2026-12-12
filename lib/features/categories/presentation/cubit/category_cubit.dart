@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:wsidappp/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/categories/domain/usecases/create_category_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/delete_category_use_case.dart';
@@ -14,26 +17,64 @@ class CategoryCubit extends Cubit<CategoryState> {
     this._createCategoryUseCase,
     this._deleteCategoryUseCase, [
     this._updateCategoryUseCase,
-  ]) : super(const CategoryState.initial());
+    this._authRepository,
+  ]) : super(const CategoryState.initial()) {
+    _authStateSubscription =
+        _authRepository?.authStateChanges.listen((bool isAuthenticated) {
+      if (isClosed) return;
+      if (isAuthenticated) {
+        loadCategories();
+      } else {
+        emit(const CategoryState.initial());
+      }
+    });
+  }
 
   final GetCategoriesUseCase _getCategoriesUseCase;
   final CreateCategoryUseCase _createCategoryUseCase;
   final DeleteCategoryUseCase _deleteCategoryUseCase;
   final UpdateCategoryUseCase? _updateCategoryUseCase;
+  final AuthRepository? _authRepository;
+  StreamSubscription<bool>? _authStateSubscription;
 
   Future<void> loadCategories() async {
-    emit(const CategoryState.loading());
+    final List<Category>? existingCategories = state.mapOrNull(
+      loaded: (s) => s.categories,
+    );
+    final Category? previousSelection = state.mapOrNull(
+      loaded: (s) => s.selectedCategory,
+    );
+    if (existingCategories == null) {
+      emit(const CategoryState.loading());
+    }
     final result = await _getCategoriesUseCase();
     if (isClosed) return;
     result.fold(
-      (failure) => emit(CategoryState.error(message: failure.message)),
-      (categories) => emit(
-        CategoryState.loaded(
-          categories: categories,
-          selectedCategory: null,
-        ),
-      ),
+      (failure) {
+        if (existingCategories == null) {
+          emit(CategoryState.error(message: failure.message));
+        }
+      },
+      (categories) {
+        final Category? preservedSelection = previousSelection == null
+            ? null
+            : categories
+                .where((Category c) => c.id == previousSelection.id)
+                .firstOrNull;
+        emit(
+          CategoryState.loaded(
+            categories: categories,
+            selectedCategory: preservedSelection,
+          ),
+        );
+      },
     );
+  }
+
+  @override
+  Future<void> close() async {
+    await _authStateSubscription?.cancel();
+    return super.close();
   }
 
   void selectCategory(Category? category) {

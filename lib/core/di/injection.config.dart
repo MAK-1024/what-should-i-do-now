@@ -222,6 +222,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1002.NotificationService>(),
       ),
     );
+    gh.factory<_i1051.CategoryCubit>(
+      () => _i1051.CategoryCubit(
+        gh<_i656.GetCategoriesUseCase>(),
+        gh<_i751.CreateCategoryUseCase>(),
+        gh<_i187.DeleteCategoryUseCase>(),
+        gh<_i901.UpdateCategoryUseCase>(),
+        gh<_i847.AuthRepository>(),
+      ),
+    );
     gh.factory<_i321.DeleteAccountUseCase>(
       () => _i321.DeleteAccountUseCase(gh<_i1016.ProfileRepository>()),
     );
@@ -252,14 +261,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i977.AppSettingsCubit(
         gh<_i460.SharedPreferences>(),
         gh<_i1002.NotificationService>(),
-      ),
-    );
-    gh.factory<_i1051.CategoryCubit>(
-      () => _i1051.CategoryCubit(
-        gh<_i656.GetCategoriesUseCase>(),
-        gh<_i751.CreateCategoryUseCase>(),
-        gh<_i187.DeleteCategoryUseCase>(),
-        gh<_i901.UpdateCategoryUseCase>(),
       ),
     );
     gh.factory<_i242.SuggestionCubit>(

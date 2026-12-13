@@ -6,18 +6,39 @@ library;
 
 // ignore_for_file: always_declare_return_types
 
+/// Semantic error codes produced by [SupabaseErrorMapper] so the UI can
+/// render clean, localized messages without inspecting raw server strings.
+enum AppErrorCode {
+  invalidOrExpiredOtp,
+  invalidCredentials,
+  emailAlreadyInUse,
+  weakPassword,
+  samePassword,
+  rateLimitExceeded,
+  userNotFound,
+  networkOffline,
+  serverError,
+  unexpectedError,
+  googleSignInCancelled,
+  googleSignInFailed,
+}
+
 /// Base sealed class for all application failures.
 sealed class Failure {
   const Failure({
     required this.message,
     this.statusCode,
+    this.errorCode,
   });
 
-  /// Human-readable description of the failure.
+  /// Human-readable fallback description of the failure.
   final String message;
 
   /// Optional HTTP status code or application error code.
   final int? statusCode;
+
+  /// Optional semantic error code used for UI localization.
+  final AppErrorCode? errorCode;
 
   /// Default user-friendly error message for network connectivity issues.
   static const String defaultNetworkErrorMessage =
@@ -66,6 +87,7 @@ final class ServerFailure extends Failure {
   const ServerFailure({
     required super.message,
     super.statusCode,
+    super.errorCode,
   });
 }
 
@@ -74,6 +96,7 @@ final class NetworkFailure extends Failure {
   const NetworkFailure({
     super.message = Failure.defaultNetworkErrorMessage,
     super.statusCode,
+    super.errorCode = AppErrorCode.networkOffline,
   });
 }
 
@@ -82,6 +105,7 @@ final class AuthFailure extends Failure {
   const AuthFailure({
     required super.message,
     super.statusCode,
+    super.errorCode,
   });
 }
 
@@ -90,6 +114,7 @@ final class CacheFailure extends Failure {
   const CacheFailure({
     required super.message,
     super.statusCode,
+    super.errorCode,
   });
 }
 
@@ -98,5 +123,6 @@ final class ValidationFailure extends Failure {
   const ValidationFailure({
     required super.message,
     super.statusCode,
+    super.errorCode,
   });
 }

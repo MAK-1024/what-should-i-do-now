@@ -5,6 +5,7 @@ import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/pages/add_task_page.dart';
 import 'package:wsidappp/features/tasks/presentation/pages/task_details_page.dart';
+import 'package:wsidappp/features/tasks/presentation/pages/task_timer_page.dart';
 
 /// Opens full-screen task flows with shell-scoped cubits.
 abstract final class TaskFlowNavigation {
@@ -42,6 +43,27 @@ abstract final class TaskFlowNavigation {
             ),
           ],
           child: TaskDetailsPage(task: task),
+        ),
+      ),
+    );
+  }
+
+  static Future<bool?> openTaskTimer(
+    BuildContext context, {
+    required Task task,
+  }) {
+    return Navigator.of(context, rootNavigator: true).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<TaskListCubit>.value(
+              value: context.read<TaskListCubit>(),
+            ),
+            BlocProvider<CategoryCubit>.value(
+              value: context.read<CategoryCubit>(),
+            ),
+          ],
+          child: TaskTimerPage(task: task),
         ),
       ),
     );

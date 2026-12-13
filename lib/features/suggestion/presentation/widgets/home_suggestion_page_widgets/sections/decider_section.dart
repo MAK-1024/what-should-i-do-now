@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -26,6 +25,7 @@ import 'package:wsidappp/shared/widgets/floating_mascot.dart';
 import 'package:wsidappp/shared/widgets/mascot_state_view.dart';
 import 'package:wsidappp/shared/widgets/shimmer/wsid_shimmer.dart';
 import 'package:wsidappp/shared/widgets/wsid_button.dart';
+import 'package:wsidappp/shared/widgets/wsid_celebration_overlay.dart';
 
 /// Main decider area: idle prompt, cycling card, revealed suggestion, or the
 /// currently active task.
@@ -85,11 +85,16 @@ class _DeciderSectionState extends State<DeciderSection> {
     final brand = context.brand;
     final SuggestionState state = context.watch<SuggestionCubit>().state;
 
+    final DateTime now = DateTime.now();
     final List<Task> candidates = context.select<TaskListCubit, List<Task>>(
       (TaskListCubit cubit) =>
           cubit.state.mapOrNull(
             loaded: (l) => l.tasks
-                .where((Task task) => task.status == TaskStatus.pending)
+                .where(
+                  (Task task) =>
+                      task.status == TaskStatus.pending &&
+                      (task.nextDueAt == null || !task.nextDueAt!.isAfter(now)),
+                )
                 .toList(growable: false),
           ) ??
           const <Task>[],
@@ -320,29 +325,7 @@ class _DeciderSectionState extends State<DeciderSection> {
               ),
             ],
           ),
-          Align(
-            alignment: Alignment.center,
-            child: ConfettiWidget(
-              confettiController: _confettiController,
-              blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
-              numberOfParticles: 25,
-              maxBlastForce: 25,
-              minBlastForce: 8,
-              emissionFrequency: 0.05,
-              gravity: 0.15,
-              colors: const <Color>[
-                AppColors.primary,
-                AppColors.primaryLight,
-                AppColors.primaryDark,
-                AppColors.accent,
-                Color(0xFF2A9D8F),
-                Color(0xFFE76F51),
-                Color(0xFFF4A261),
-                Colors.amber,
-              ],
-            ),
-          ),
+          WsidCelebrationOverlay(controller: _confettiController),
         ],
       ),
     );

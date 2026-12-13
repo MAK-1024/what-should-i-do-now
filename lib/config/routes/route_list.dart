@@ -10,4 +10,6 @@ abstract final class RouteList {
   static const String focus = '/focus';
   static const String profile = '/profile';
   static const String about = '/about';
+  static const String streakCalendar = '/streak-calendar';
+  static const String streakStats = '/streak-stats';
 }

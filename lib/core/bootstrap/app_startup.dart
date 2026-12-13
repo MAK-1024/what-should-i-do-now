@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:wsidappp/core/di/injection.dart';
+import 'package:wsidappp/core/notifications/task_reminder_service.dart';
 import 'package:wsidappp/core/services/notification_service.dart';
 
 /// Cold-start timing for the brand splash shown before [MaterialApp.router].
@@ -104,5 +105,6 @@ abstract final class AppStartup {
     final NotificationService notificationService =
         getIt<NotificationService>();
     await notificationService.init();
+    await getIt<TaskReminderService>().initialize();
   }
 }

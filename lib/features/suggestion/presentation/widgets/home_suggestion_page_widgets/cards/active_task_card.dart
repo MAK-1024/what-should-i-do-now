@@ -29,7 +29,23 @@ class ActiveTaskCard extends StatelessWidget {
     final cubit = context.read<TaskListCubit>();
     await cubit.changeTaskStatus(task, TaskStatus.completed);
     if (context.mounted) {
-      await context.read<SuggestionCubit>().checkActiveTask();
+      await _tryReadSuggestionCubit(context)?.checkActiveTask();
+    }
+  }
+
+  Future<void> _returnToPending(BuildContext context) async {
+    final cubit = context.read<TaskListCubit>();
+    await cubit.changeTaskStatus(task, TaskStatus.pending);
+    if (context.mounted) {
+      await _tryReadSuggestionCubit(context)?.checkActiveTask();
+    }
+  }
+
+  SuggestionCubit? _tryReadSuggestionCubit(BuildContext context) {
+    try {
+      return context.read<SuggestionCubit>();
+    } catch (_) {
+      return null;
     }
   }
 
@@ -105,27 +121,48 @@ class ActiveTaskCard extends StatelessWidget {
           ],
           const SizedBox(height: 14),
 
-          // Metadata + Done button Row
+          // Metadata
+          TaskMetaRow(
+            categoryName: categoryName,
+            categoryColor: categoryColor,
+            categoryIcon: categoryIcon,
+            estimatedMinutes: task.estimatedDuration,
+          ),
+          const SizedBox(height: 16),
+
+          // Actions: Start Timer, Mark Done, Return to Pending
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               Expanded(
-                child: TaskMetaRow(
-                  categoryName: categoryName,
-                  categoryColor: categoryColor,
-                  categoryIcon: categoryIcon,
-                  estimatedMinutes: task.estimatedDuration,
+                child: WsidButton(
+                  onPressed: () =>
+                      TaskFlowNavigation.openTaskTimer(context, task: task),
+                  label: l10n.startTimer,
+                  icon: Icons.timer_outlined,
+                  variant: WsidButtonVariant.primary,
+                  size: WsidButtonSize.small,
                 ),
               ),
-              const SizedBox(width: 12),
-              WsidButton(
-                onPressed: () => _markCompleted(context),
-                label: l10n.done,
-                icon: Icons.check_rounded,
-                variant: WsidButtonVariant.primary,
-                size: WsidButtonSize.small,
+              const SizedBox(width: 10),
+              Expanded(
+                child: WsidButton(
+                  onPressed: () => _markCompleted(context),
+                  label: l10n.markDone,
+                  icon: Icons.check_rounded,
+                  variant: WsidButtonVariant.outlined,
+                  size: WsidButtonSize.small,
+                ),
               ),
             ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: TextButton.icon(
+              onPressed: () => _returnToPending(context),
+              icon: const Icon(Icons.undo_rounded, size: 18),
+              label: Text(l10n.returnToPending),
+            ),
           ),
         ],
       ),

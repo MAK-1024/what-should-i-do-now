@@ -31,7 +31,12 @@ class ProfileCubit extends Cubit<ProfileState> {
         await _getCurrentProfileUseCase();
     if (isClosed) return;
     result.fold(
-      (Failure failure) => emit(ProfileState.error(message: failure.message)),
+      (Failure failure) => emit(
+        ProfileState.error(
+          message: failure.message,
+          errorCode: failure.errorCode,
+        ),
+      ),
       (UserProfile? profile) => emit(
         profile != null
             ? ProfileState.loaded(profile: profile)
@@ -55,7 +60,7 @@ class ProfileCubit extends Cubit<ProfileState> {
     if (isClosed) return false;
     return result.fold(
       (Failure failure) {
-        _emitActionError(current, failure.message);
+        _emitActionError(current, failure.message, failure.errorCode);
         return false;
       },
       (UserProfile updated) {
@@ -75,7 +80,7 @@ class ProfileCubit extends Cubit<ProfileState> {
     if (isClosed) return null;
     return result.fold(
       (Failure failure) {
-        _emitActionError(current, failure.message);
+        _emitActionError(current, failure.message, failure.errorCode);
         return null;
       },
       (String url) {
@@ -93,19 +98,30 @@ class ProfileCubit extends Cubit<ProfileState> {
     final Either<Failure, void> result = await _deleteAccountUseCase();
     if (isClosed) return;
     result.fold(
-      (Failure failure) => _emitActionError(current, failure.message),
+      (Failure failure) =>
+          _emitActionError(current, failure.message, failure.errorCode),
       (_) {},
     );
   }
 
   UserProfile? get _currentProfile => state.maybeWhen(
-        loaded: (UserProfile profile, _, _) => profile,
+        loaded: (UserProfile profile, _, _, _) => profile,
         orElse: () => null,
       );
 
-  void _emitActionError(UserProfile profile, String message) {
+  void _emitActionError(
+    UserProfile profile,
+    String message, [
+    AppErrorCode? errorCode,
+  ]) {
     if (isClosed) return;
-    emit(ProfileState.loaded(profile: profile, actionError: message));
+    emit(
+      ProfileState.loaded(
+        profile: profile,
+        actionError: message,
+        actionErrorCode: errorCode,
+      ),
+    );
     emit(ProfileState.loaded(profile: profile));
   }
 }

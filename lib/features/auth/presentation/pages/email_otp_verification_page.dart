@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
+import 'package:wsidappp/core/error/supabase_error_mapper.dart';
+import 'package:wsidappp/core/errors/failure.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_state.dart';
@@ -101,7 +103,7 @@ class _EmailOtpVerificationPageState extends State<EmailOtpVerificationPage> {
       (failure) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(failure.message),
+            content: Text(failure.toLocalizedMessage(context.l10n)),
             backgroundColor: context.colors.error,
           ),
         );
@@ -135,8 +137,11 @@ class _EmailOtpVerificationPageState extends State<EmailOtpVerificationPage> {
             child: BlocConsumer<AuthCubit, AuthState>(
               listener: (BuildContext context, AuthState state) {
                 state.whenOrNull(
-                  error: (String message) {
-                    setState(() => _otpError = message);
+                  error: (String message, AppErrorCode? errorCode) {
+                    setState(
+                      () => _otpError =
+                          errorCode?.toLocalizedMessage(l10n) ?? message,
+                    );
                   },
                 );
               },

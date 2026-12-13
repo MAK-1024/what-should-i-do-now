@@ -31,6 +31,7 @@ class _EditTaskPageState extends State<EditTaskPage> {
   late String _categoryId = widget.task.categoryId;
   late TaskPriority _priority = widget.task.priority;
   late int? _durationMinutes = widget.task.estimatedDuration;
+  late RepeatInterval _repeatInterval = widget.task.repeatInterval;
   bool _isSaving = false;
 
   @override
@@ -47,6 +48,7 @@ class _EditTaskPageState extends State<EditTaskPage> {
   }
 
   Future<void> _save() async {
+    if (widget.task.status == TaskStatus.completed) return;
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     final TaskListCubit cubit = context.read<TaskListCubit>();
@@ -57,6 +59,7 @@ class _EditTaskPageState extends State<EditTaskPage> {
       estimatedDuration: _durationMinutes,
       link: _nullIfBlank(_linkController.text),
       description: _nullIfBlank(_notesController.text),
+      repeatInterval: _repeatInterval,
     );
     final bool ok = await cubit.updateTask(updated);
     if (!mounted) return;
@@ -83,6 +86,7 @@ class _EditTaskPageState extends State<EditTaskPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final bool isCompleted = widget.task.status == TaskStatus.completed;
 
     return Scaffold(
       backgroundColor: context.brand.pageBackground,
@@ -94,33 +98,35 @@ class _EditTaskPageState extends State<EditTaskPage> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
           child: Row(
             children: <Widget>[
-              Expanded(
-                child: SizedBox(
-                  height: 48,
-                  child: FilledButton(
-                    onPressed: _isSaving ? null : _save,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: context.brand.primaryAction,
-                      foregroundColor: context.brand.onPrimaryAction,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: context.radius.lg,
+              if (!isCompleted) ...<Widget>[
+                Expanded(
+                  child: SizedBox(
+                    height: 48,
+                    child: FilledButton(
+                      onPressed: _isSaving ? null : _save,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: context.brand.primaryAction,
+                        foregroundColor: context.brand.onPrimaryAction,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: context.radius.lg,
+                        ),
+                        textStyle: context.typo.title1Bold,
                       ),
-                      textStyle: context.typo.title1Bold,
+                      child: _isSaving
+                          ? SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: context.brand.onPrimaryAction,
+                              ),
+                            )
+                          : Text(l10n.saveChanges),
                     ),
-                    child: _isSaving
-                        ? SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: context.brand.onPrimaryAction,
-                            ),
-                          )
-                        : Text(l10n.saveChanges),
                   ),
                 ),
-              ),
-              const SizedBox(width: 20),
+                const SizedBox(width: 20),
+              ],
               Expanded(
                 child: SizedBox(
                   height: 48,
@@ -142,7 +148,9 @@ class _EditTaskPageState extends State<EditTaskPage> {
           ),
         ),
       ),
-      body: Form(
+      body: AbsorbPointer(
+        absorbing: isCompleted,
+        child: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -154,6 +162,7 @@ class _EditTaskPageState extends State<EditTaskPage> {
               selectedCategoryId: _categoryId,
               selectedPriority: _priority,
               selectedDurationMinutes: _durationMinutes,
+              selectedRepeatInterval: _repeatInterval,
               showLinkClear: true,
               onLinkClear: () => setState(() => _linkController.clear()),
               onCategorySelected: (String id) => setState(() => _categoryId = id),
@@ -161,6 +170,8 @@ class _EditTaskPageState extends State<EditTaskPage> {
                   setState(() => _priority = value),
               onDurationSelected: (int? minutes) =>
                   setState(() => _durationMinutes = minutes),
+              onRepeatIntervalSelected: (RepeatInterval value) =>
+                  setState(() => _repeatInterval = value),
               titleValidator: (String? value) {
                 if (value == null || value.trim().isEmpty) {
                   return l10n.taskTitleRequired;
@@ -170,6 +181,7 @@ class _EditTaskPageState extends State<EditTaskPage> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

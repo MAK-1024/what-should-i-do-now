@@ -75,6 +75,7 @@ class _FakeTaskRepository extends Fake implements TaskRepository {
     TaskPriority priority = TaskPriority.medium,
     int? estimatedDuration,
     String? link,
+    RepeatInterval repeatInterval = RepeatInterval.none,
   }) async {
     lastCreatedTitle = title;
     lastCreatedCategoryId = categoryId;

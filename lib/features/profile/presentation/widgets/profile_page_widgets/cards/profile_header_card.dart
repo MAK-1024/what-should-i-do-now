@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
@@ -33,6 +34,33 @@ class ProfileHeaderCard extends StatelessWidget {
     } catch (_) {
       return AppAssets.mascotGreen;
     }
+  }
+
+  String _resolveDisplayedName() {
+    final String profileName = profile.displayName.trim();
+    if (profileName.isNotEmpty && profileName.toLowerCase() != 'user') {
+      return profileName;
+    }
+    try {
+      final User? authUser = Supabase.instance.client.auth.currentUser;
+      final Map<String, dynamic>? meta = authUser?.userMetadata;
+      for (final Object? candidate in <Object?>[
+        meta?['full_name'],
+        meta?['name'],
+        meta?['display_name'],
+      ]) {
+        final String? text = candidate?.toString().trim();
+        if (text != null && text.isNotEmpty && text.toLowerCase() != 'user') {
+          return text;
+        }
+      }
+      final String? email = authUser?.email;
+      if (email != null && email.contains('@')) {
+        final String local = email.split('@').first.trim();
+        if (local.isNotEmpty) return local;
+      }
+    } catch (_) {}
+    return profileName.isNotEmpty ? profileName : 'User';
   }
 
   void _openEditProfile(BuildContext context) {
@@ -104,7 +132,7 @@ class ProfileHeaderCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  profile.displayName,
+                  _resolveDisplayedName(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.typo.title2Bold.copyWith(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/category_appearance.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -70,6 +71,28 @@ class TaskDetailHeroCard extends StatelessWidget {
                   foreground: brand.categoryBadgeTint,
                 ),
               _StatusChip(status: task.status, l10n: l10n),
+              if (task.repeatInterval != RepeatInterval.none)
+                _DetailBadge(
+                  icon: Icons.repeat_rounded,
+                  label: switch (task.repeatInterval) {
+                    RepeatInterval.none => l10n.repeatNone,
+                    RepeatInterval.daily => l10n.repeatDaily,
+                    RepeatInterval.weekly => l10n.repeatWeekly,
+                    RepeatInterval.monthly => l10n.repeatMonthly,
+                  },
+                  foreground: brand.categoryBadgeTint,
+                ),
+              if (task.nextDueAt != null &&
+                  task.nextDueAt!.isAfter(DateTime.now()))
+                _DetailBadge(
+                  icon: Icons.schedule_send_outlined,
+                  label: l10n.returnsOn(
+                    DateFormat.yMMMd(
+                      Localizations.localeOf(context).toString(),
+                    ).format(task.nextDueAt!.toLocal()),
+                  ),
+                  foreground: brand.warningAccent,
+                ),
             ],
           ),
         ],

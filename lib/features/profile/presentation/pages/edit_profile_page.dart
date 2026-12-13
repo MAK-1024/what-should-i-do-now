@@ -7,14 +7,17 @@ import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/di/injection.dart';
+import 'package:wsidappp/core/error/supabase_error_mapper.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/settings/app_settings_cubit.dart';
 import 'package:wsidappp/features/auth/domain/entities/user_profile.dart';
 import 'package:wsidappp/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:wsidappp/features/profile/presentation/cubit/profile_state.dart';
-import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/cards/update_password_card.dart';
+import 'package:wsidappp/features/profile/presentation/pages/change_password_page.dart';
 import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/dialogs/choose_avatar_sheet.dart';
+import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/shared/settings_tile.dart';
 import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
+import 'package:wsidappp/shared/widgets/wsid_card_container.dart';
 import 'package:wsidappp/shared/widgets/wsid_icon_button.dart';
 import 'package:wsidappp/shared/widgets/wsid_text_field.dart';
 
@@ -171,12 +174,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
     return BlocListener<ProfileCubit, ProfileState>(
       listenWhen: (_, ProfileState current) =>
           current.maybeWhen(
-            loaded: (_, _, String? actionError) => actionError != null,
+            loaded: (_, _, String? actionError, _) => actionError != null,
             orElse: () => false,
           ),
       listener: (BuildContext context, ProfileState state) {
         final String? message = state.maybeWhen(
-          loaded: (_, _, String? actionError) => actionError,
+          loaded: (_, _, String? actionError, actionErrorCode) =>
+              actionErrorCode?.toLocalizedMessage(l10n) ?? actionError,
           orElse: () => null,
         );
         if (message == null) return;
@@ -264,7 +268,33 @@ class _EditProfilePageState extends State<EditProfilePage> {
             ),
             if (widget.showPasswordSection ?? _isEmailProvider()) ...<Widget>[
               const SizedBox(height: 24),
-              const UpdatePasswordCard(),
+              WsidCardContainer(
+                padding: EdgeInsets.zero,
+                child: ClipRRect(
+                  borderRadius: context.radius.card,
+                  child: SettingsTile(
+                    icon: Icons.lock_outline,
+                    title: l10n.changePassword,
+                    subtitle: l10n.changePasswordSubtitle,
+                    trailing: Icon(
+                      Icons.chevron_right,
+                      color: context.colors.onSurfaceVariant,
+                    ),
+                    onTap: _isSaving
+                        ? null
+                        : () {
+                            Navigator.of(context, rootNavigator: true)
+                                .push<void>(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ChangePasswordPage(
+                                  userEmail: _emailController.text.trim(),
+                                ),
+                              ),
+                            );
+                          },
+                  ),
+                ),
+              ),
             ],
           ],
         ),

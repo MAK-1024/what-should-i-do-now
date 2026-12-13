@@ -167,6 +167,88 @@ class AppLocalizations {
   String get createdAtLabel => _t('createdAtLabel');
   String get startTimer => _t('startTimer');
   String get markDone => _t('markDone');
+  String get setTimer => _t('setTimer');
+  String get timer => _t('timer');
+  String get taskDone => _t('taskDone');
+  String get exitTask => _t('exitTask');
+  String get pause => _t('pause');
+  String get resume => _t('resume');
+  String get stop => _t('stop');
+  String get start => _t('start');
+  String get needTimedFocusSession => _t('needTimedFocusSession');
+  String get setYourPreference => _t('setYourPreference');
+  String get hours => _t('hours');
+  String get minutes => _t('minutes');
+  String get seconds => _t('seconds');
+  String get completedIn => _t('completedIn');
+  String get completedOn => _t('completedOn');
+  String get focusSessionComplete => _t('focusSessionComplete');
+  String get focusSessionCompleteSubtitle => _t('focusSessionCompleteSubtitle');
+  String get reset => _t('reset');
+  String get enterDuration => _t('enterDuration');
+  String get tapToEditTime => _t('tapToEditTime');
+  String get setLabel => _t('set');
+  String get streak => _t('streak');
+  String daysStreak(int count) => count == 1
+      ? _t('dayStreakOne')
+      : _t('daysStreakMany').replaceAll('{n}', '$count');
+  String get streakAndStats => _t('streakAndStats');
+  String get thisWeek => _t('thisWeek');
+  String get lastWeek => _t('lastWeek');
+  String get tasksCompleted => _t('tasksCompleted');
+  String get totalFocusTime => _t('totalFocusTime');
+  String get mostProductiveCategory => _t('mostProductiveCategory');
+  String get estimatedVsActual => _t('estimatedVsActual');
+  String get longestStreak => _t('longestStreak');
+  String get noActivityOnDay => _t('noActivityOnDay');
+  String completedOnDate(String date) =>
+      _t('completedOnDate').replaceAll('{date}', date);
+  String get focusSessionLabel => _t('focusSessionLabel');
+  String get noTimedTasksYet => _t('noTimedTasksYet');
+  String get noCategoryDataYet => _t('noCategoryDataYet');
+  String get estimatedAvgLabel => _t('estimatedAvgLabel');
+  String get actualAvgLabel => _t('actualAvgLabel');
+  String get repeat => _t('repeat');
+  String get repeatNone => _t('repeatNone');
+  String get repeatDaily => _t('repeatDaily');
+  String get repeatWeekly => _t('repeatWeekly');
+  String get repeatMonthly => _t('repeatMonthly');
+  String returnsOn(String date) => _t('returnsOn').replaceAll('{date}', date);
+  String get recurringTaskReadyTitle => _t('recurringTaskReadyTitle');
+  String recurringTaskReadyBody(String title) =>
+      _t('recurringTaskReadyBody').replaceAll('{title}', title);
+  String get continueWithGoogle => _t('continueWithGoogle');
+  String get orDivider => _t('orDivider');
+  String get googleSignInCancelled => _t('googleSignInCancelled');
+  String get googleSignInFailed => _t('googleSignInFailed');
+  List<String> get shortWeekdays => <String>[
+        _t('wkMo'),
+        _t('wkTu'),
+        _t('wkWe'),
+        _t('wkTh'),
+        _t('wkFr'),
+        _t('wkSa'),
+        _t('wkSu'),
+      ];
+  String formatCompletedDuration(int totalSeconds) {
+    final int safeSeconds = totalSeconds < 1 ? 1 : totalSeconds;
+    if (safeSeconds < 60) {
+      return _t('durationSecondsFull').replaceAll('{s}', '$safeSeconds');
+    }
+    final int totalMinutes = (safeSeconds / 60).round().clamp(1, 999999);
+    if (totalMinutes < 60) {
+      if (totalMinutes == 1) return _t('durationOneMinuteFull');
+      return _t('durationMinutesFull').replaceAll('{m}', '$totalMinutes');
+    }
+    final int h = totalMinutes ~/ 60;
+    final int m = totalMinutes % 60;
+    if (m == 0) {
+      return _t('durationHoursOnly').replaceAll('{h}', '$h');
+    }
+    return _t('durationHoursMinutes')
+        .replaceAll('{h}', '$h')
+        .replaceAll('{m}', '$m');
+  }
   String get chipPriorityHigh => _t('chipPriorityHigh');
   String get chipPriorityMedium => _t('chipPriorityMedium');
   String get chipPriorityLow => _t('chipPriorityLow');
@@ -362,6 +444,23 @@ class AppLocalizations {
   String get wrongCurrentPasswordError => _t('wrongCurrentPasswordError');
   String get samePasswordError => _t('samePasswordError');
   String get passwordMin8Chars => _t('passwordMin8Chars');
+  String get invalidEmailError => _t('invalidEmailError');
+  String get enterPasswordPrompt => _t('enterPasswordPrompt');
+  String get resetNewPasswordSubtitle => _t('resetNewPasswordSubtitle');
+  String recoveryOtpSentSubtitle(String email) =>
+      _t('recoveryOtpSentSubtitle').replaceAll('{email}', email);
+
+  // ── Friendly Errors ───────────────────────────────────────────────────────
+  String get errorInvalidOrExpiredOtp => _t('errorInvalidOrExpiredOtp');
+  String get errorInvalidCredentials => _t('errorInvalidCredentials');
+  String get errorEmailAlreadyInUse => _t('errorEmailAlreadyInUse');
+  String get errorWeakPassword => _t('errorWeakPassword');
+  String get errorSamePassword => _t('errorSamePassword');
+  String get errorRateLimitExceeded => _t('errorRateLimitExceeded');
+  String get errorUserNotFound => _t('errorUserNotFound');
+  String get errorNetworkOffline => _t('errorNetworkOffline');
+  String get errorServer => _t('errorServer');
+  String get errorUnexpected => _t('errorUnexpected');
 
   // ── Splash ────────────────────────────────────────────────────────────────
   String get whatShouldIDo => _t('whatShouldIDo');
@@ -515,6 +614,69 @@ class AppLocalizations {
       'createdAtLabel': 'created',
       'startTimer': 'start timer',
       'markDone': 'mark done',
+      'setTimer': 'set timer',
+      'timer': 'timer',
+      'taskDone': 'task done',
+      'exitTask': 'exit task',
+      'pause': 'pause',
+      'resume': 'resume',
+      'stop': 'stop',
+      'start': 'start',
+      'needTimedFocusSession': 'need a timed focus session?',
+      'setYourPreference': 'set your preference',
+      'hours': 'hours',
+      'minutes': 'minutes',
+      'seconds': 'seconds',
+      'completedIn': 'completed in',
+      'completedOn': 'completed on',
+      'focusSessionComplete': 'focus session complete!',
+      'focusSessionCompleteSubtitle': 'great job staying focused.',
+      'reset': 'reset',
+      'enterDuration': 'enter duration',
+      'tapToEditTime': 'tap to type time',
+      'set': 'set',
+      'streak': 'Streak',
+      'dayStreakOne': '1 day',
+      'daysStreakMany': '{n} days',
+      'streakAndStats': 'Streak & Statistics',
+      'thisWeek': 'this week',
+      'lastWeek': 'last week',
+      'tasksCompleted': 'tasks completed',
+      'totalFocusTime': 'total focus time',
+      'mostProductiveCategory': 'most productive category',
+      'estimatedVsActual': 'estimated vs. actual pace',
+      'longestStreak': 'longest streak',
+      'noActivityOnDay': 'No tasks or focus sessions completed on this day.',
+      'completedOnDate': 'Completed on {date}',
+      'focusSessionLabel': 'Focus session',
+      'noTimedTasksYet': 'Complete timed tasks to see your estimated vs. actual pace.',
+      'noCategoryDataYet': 'Complete tasks this week to see your top category.',
+      'estimatedAvgLabel': 'estimated',
+      'actualAvgLabel': 'actual',
+      'repeat': 'repeat',
+      'repeatNone': 'none',
+      'repeatDaily': 'daily',
+      'repeatWeekly': 'weekly',
+      'repeatMonthly': 'monthly',
+      'returnsOn': 'Returns {date}',
+      'recurringTaskReadyTitle': 'Task Ready Again',
+      'recurringTaskReadyBody': '"{title}" is back in your pending tasks!',
+      'continueWithGoogle': 'Continue with Google',
+      'orDivider': 'or',
+      'googleSignInCancelled': 'Google sign-in was cancelled.',
+      'googleSignInFailed': 'Could not complete Google sign-in. Please try again.',
+      'wkMo': 'Mo',
+      'wkTu': 'Tu',
+      'wkWe': 'We',
+      'wkTh': 'Th',
+      'wkFr': 'Fr',
+      'wkSa': 'Sa',
+      'wkSu': 'Su',
+      'durationHoursMinutes': '{h} hr {m} mins',
+      'durationHoursOnly': '{h} hr',
+      'durationMinutesFull': '{m} minutes',
+      'durationOneMinuteFull': '1 minute',
+      'durationSecondsFull': '{s} seconds',
       'chipPriorityHigh': 'high',
       'chipPriorityMedium': 'medium',
       'chipPriorityLow': 'low',
@@ -705,6 +867,30 @@ class AppLocalizations {
       'samePasswordError':
           'New password should be different from your current password.',
       'passwordMin8Chars': 'Password must be at least 8 characters',
+      'invalidEmailError': 'Please enter a valid email address',
+      'enterPasswordPrompt': 'Please enter your password',
+      'resetNewPasswordSubtitle':
+          'Choose a strong new password for your account.',
+      'recoveryOtpSentSubtitle': 'Enter the 6-digit code sent to {email}.',
+      'errorInvalidOrExpiredOtp':
+          'That verification code is incorrect or has expired. Please request a new code and try again.',
+      'errorInvalidCredentials':
+          'Incorrect email or password. Please check your details and try again.',
+      'errorEmailAlreadyInUse':
+          'An account with this email already exists. Try logging in instead.',
+      'errorWeakPassword':
+          'Please choose a stronger password with at least 8 characters.',
+      'errorSamePassword':
+          'New password should be different from your current password.',
+      'errorRateLimitExceeded':
+          'Too many requests. Please wait a moment before trying again.',
+      'errorUserNotFound':
+          'Your session is no longer valid. Please sign in again.',
+      'errorNetworkOffline':
+          'Unable to connect. Please check your internet connection and try again.',
+      'errorServer':
+          'Something went wrong while syncing your data. Please try again.',
+      'errorUnexpected': 'Something went wrong. Please try again.',
       // Splash
       'whatShouldIDo': 'What should I do?',
     },
@@ -833,6 +1019,69 @@ class AppLocalizations {
       'createdAtLabel': 'تاريخ الإنشاء',
       'startTimer': 'بدء المؤقت',
       'markDone': 'وضع علامة منجزة',
+      'setTimer': 'ضبط المؤقت',
+      'timer': 'المؤقت',
+      'taskDone': 'تمت المهمة',
+      'exitTask': 'الخروج من المهمة',
+      'pause': 'إيقاف مؤقت',
+      'resume': 'استئناف',
+      'stop': 'إيقاف',
+      'start': 'ابدأ',
+      'needTimedFocusSession': 'هل تحتاج إلى جلسة تركيز مؤقتة؟',
+      'setYourPreference': 'حدد تفضيلاتك',
+      'hours': 'ساعات',
+      'minutes': 'دقائق',
+      'seconds': 'ثوانٍ',
+      'completedIn': 'أُنجزت في',
+      'completedOn': 'أُنجزت بتاريخ',
+      'focusSessionComplete': 'اكتملت جلسة التركيز!',
+      'focusSessionCompleteSubtitle': 'عمل رائع في الحفاظ على تركيزك.',
+      'reset': 'إعادة ضبط',
+      'enterDuration': 'أدخل المدة',
+      'tapToEditTime': 'اضغط لكتابة الوقت',
+      'set': 'تعيين',
+      'streak': 'سلسلة الإنجاز',
+      'dayStreakOne': 'يوم واحد',
+      'daysStreakMany': '{n} أيام',
+      'streakAndStats': 'السلسلة والإحصائيات',
+      'thisWeek': 'هذا الأسبوع',
+      'lastWeek': 'الأسبوع الماضي',
+      'tasksCompleted': 'المهام المنجزة',
+      'totalFocusTime': 'إجمالي وقت التركيز',
+      'mostProductiveCategory': 'الفئة الأكثر إنتاجية',
+      'estimatedVsActual': 'الوقت المقدر مقابل الفعلي',
+      'longestStreak': 'أطول سلسلة',
+      'noActivityOnDay': 'لا توجد مهام أو جلسات تركيز مكتملة في هذا اليوم.',
+      'completedOnDate': 'مكتمل في {date}',
+      'focusSessionLabel': 'جلسة تركيز',
+      'noTimedTasksYet': 'أكمل مهاماً بمؤقت لرؤية مقارنة الوقت المقدر بالفعلي.',
+      'noCategoryDataYet': 'أكمل مهاماً هذا الأسبوع لرؤية الفئة الأعلى.',
+      'estimatedAvgLabel': 'المقدر',
+      'actualAvgLabel': 'الفعلي',
+      'repeat': 'التكرار',
+      'repeatNone': 'بدون',
+      'repeatDaily': 'يومياً',
+      'repeatWeekly': 'أسبوعياً',
+      'repeatMonthly': 'شهرياً',
+      'returnsOn': 'تعود في {date}',
+      'recurringTaskReadyTitle': 'مهمة جاهزة مجدداً',
+      'recurringTaskReadyBody': 'عادت "{title}" إلى مهامك المعلقة!',
+      'continueWithGoogle': 'المتابعة باستخدام Google',
+      'orDivider': 'أو',
+      'googleSignInCancelled': 'تم إلغاء تسجيل الدخول عبر Google.',
+      'googleSignInFailed': 'تعذّر إكمال تسجيل الدخول عبر Google. يرجى المحاولة مرة أخرى.',
+      'wkMo': 'إث',
+      'wkTu': 'ثل',
+      'wkWe': 'أر',
+      'wkTh': 'خم',
+      'wkFr': 'جم',
+      'wkSa': 'سب',
+      'wkSu': 'أح',
+      'durationHoursMinutes': '{h} س {m} د',
+      'durationHoursOnly': '{h} س',
+      'durationMinutesFull': '{m} دقيقة',
+      'durationOneMinuteFull': 'دقيقة واحدة',
+      'durationSecondsFull': '{s} ثانية',
       'chipPriorityHigh': 'عالية',
       'chipPriorityMedium': 'متوسطة',
       'chipPriorityLow': 'منخفضة',
@@ -1026,6 +1275,29 @@ class AppLocalizations {
       'samePasswordError':
           'يجب أن تكون كلمة المرور الجديدة مختلفة عن كلمة المرور الحالية.',
       'passwordMin8Chars': 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل',
+      'invalidEmailError': 'يرجى إدخال بريد إلكتروني صحيح',
+      'enterPasswordPrompt': 'يرجى إدخال كلمة المرور',
+      'resetNewPasswordSubtitle': 'اختر كلمة مرور جديدة قوية لحسابك.',
+      'recoveryOtpSentSubtitle': 'أدخل الرمز المكون من 6 أرقام المرسل إلى {email}.',
+      'errorInvalidOrExpiredOtp':
+          'رمز التحقق غير صحيح أو انتهت صلاحيته. يرجى طلب رمز جديد والمحاولة مرة أخرى.',
+      'errorInvalidCredentials':
+          'البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى التحقق والمحاولة مرة أخرى.',
+      'errorEmailAlreadyInUse':
+          'يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل. جرب تسجيل الدخول بدلاً من ذلك.',
+      'errorWeakPassword':
+          'يرجى اختيار كلمة مرور أقوى مكونة من 8 أحرف على الأقل.',
+      'errorSamePassword':
+          'يجب أن تكون كلمة المرور الجديدة مختلفة عن كلمة المرور الحالية.',
+      'errorRateLimitExceeded':
+          'تم إرسال طلبات كثيرة جداً. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.',
+      'errorUserNotFound':
+          'لم تعد جلستك صالحة. يرجى تسجيل الدخول مرة أخرى.',
+      'errorNetworkOffline':
+          'تعذر الاتصال. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.',
+      'errorServer':
+          'حدث خطأ أثناء مزامنة بياناتك. يرجى المحاولة مرة أخرى.',
+      'errorUnexpected': 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
       // Splash
       'whatShouldIDo': 'ماذا يجب أن أفعل؟',
     },
@@ -1161,6 +1433,69 @@ class AppLocalizations {
       'createdAtLabel': 'creato',
       'startTimer': 'avvia timer',
       'markDone': 'segna come fatto',
+      'setTimer': 'imposta timer',
+      'timer': 'timer',
+      'taskDone': 'attività completata',
+      'exitTask': 'esci dall\'attività',
+      'pause': 'pausa',
+      'resume': 'riprendi',
+      'stop': 'ferma',
+      'start': 'avvia',
+      'needTimedFocusSession': 'hai bisogno di una sessione focus?',
+      'setYourPreference': 'imposta la tua preferenza',
+      'hours': 'ore',
+      'minutes': 'minuti',
+      'seconds': 'secondi',
+      'completedIn': 'completata in',
+      'completedOn': 'completata il',
+      'focusSessionComplete': 'sessione focus completata!',
+      'focusSessionCompleteSubtitle': 'ottimo lavoro nel mantenere la concentrazione.',
+      'reset': 'reimposta',
+      'enterDuration': 'inserisci durata',
+      'tapToEditTime': 'tocca per scrivere',
+      'set': 'imposta',
+      'streak': 'Serie',
+      'dayStreakOne': '1 giorno',
+      'daysStreakMany': '{n} giorni',
+      'streakAndStats': 'Serie e statistiche',
+      'thisWeek': 'questa settimana',
+      'lastWeek': 'settimana scorsa',
+      'tasksCompleted': 'attività completate',
+      'totalFocusTime': 'tempo focus totale',
+      'mostProductiveCategory': 'categoria più produttiva',
+      'estimatedVsActual': 'stimato vs. effettivo',
+      'longestStreak': 'serie più lunga',
+      'noActivityOnDay': 'Nessuna attività o sessione focus completata in questo giorno.',
+      'completedOnDate': 'Completato il {date}',
+      'focusSessionLabel': 'Sessione focus',
+      'noTimedTasksYet': 'Completa attività cronometrate per vedere il confronto.',
+      'noCategoryDataYet': 'Completa attività questa settimana per vedere la tua categoria migliore.',
+      'estimatedAvgLabel': 'stimato',
+      'actualAvgLabel': 'effettivo',
+      'repeat': 'ripeti',
+      'repeatNone': 'mai',
+      'repeatDaily': 'giornaliero',
+      'repeatWeekly': 'settimanale',
+      'repeatMonthly': 'mensile',
+      'returnsOn': 'Torna il {date}',
+      'recurringTaskReadyTitle': 'Attività di nuovo pronta',
+      'recurringTaskReadyBody': '"{title}" è tornata nelle tue attività in sospeso!',
+      'continueWithGoogle': 'Continua con Google',
+      'orDivider': 'o',
+      'googleSignInCancelled': 'Accesso con Google annullato.',
+      'googleSignInFailed': 'Impossibile completare l\'accesso con Google. Riprova.',
+      'wkMo': 'Lu',
+      'wkTu': 'Ma',
+      'wkWe': 'Me',
+      'wkTh': 'Gi',
+      'wkFr': 'Ve',
+      'wkSa': 'Sa',
+      'wkSu': 'Do',
+      'durationHoursMinutes': '{h} h {m} min',
+      'durationHoursOnly': '{h} h',
+      'durationMinutesFull': '{m} minuti',
+      'durationOneMinuteFull': '1 minuto',
+      'durationSecondsFull': '{s} secondi',
       'chipPriorityHigh': 'alta',
       'chipPriorityMedium': 'media',
       'chipPriorityLow': 'bassa',
@@ -1352,6 +1687,30 @@ class AppLocalizations {
       'samePasswordError':
           'La nuova password deve essere diversa da quella attuale.',
       'passwordMin8Chars': 'La password deve contenere almeno 8 caratteri',
+      'invalidEmailError': 'Inserisci un indirizzo email valido',
+      'enterPasswordPrompt': 'Inserisci la tua password',
+      'resetNewPasswordSubtitle':
+          'Scegli una nuova password sicura per il tuo account.',
+      'recoveryOtpSentSubtitle': 'Inserisci il codice a 6 cifre inviato a {email}.',
+      'errorInvalidOrExpiredOtp':
+          'Il codice di verifica non è valido o è scaduto. Richiedi un nuovo codice e riprova.',
+      'errorInvalidCredentials':
+          'Email o password non corretti. Controlla i tuoi dati e riprova.',
+      'errorEmailAlreadyInUse':
+          'Esiste già un account con questa email. Prova ad accedere invece.',
+      'errorWeakPassword':
+          'Scegli una password più sicura con almeno 8 caratteri.',
+      'errorSamePassword':
+          'La nuova password deve essere diversa da quella attuale.',
+      'errorRateLimitExceeded':
+          'Troppi tentativi. Attendi un momento prima di riprovare.',
+      'errorUserNotFound':
+          'La tua sessione non è più valida. Accedi nuovamente.',
+      'errorNetworkOffline':
+          'Impossibile connettersi. Controlla la tua connessione internet e riprova.',
+      'errorServer':
+          'Si è verificato un errore durante la sincronizzazione. Riprova.',
+      'errorUnexpected': 'Qualcosa è andato storto. Riprova.',
       // Splash
       'whatShouldIDo': 'Cosa dovrei fare?',
     },

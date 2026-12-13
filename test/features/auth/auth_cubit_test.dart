@@ -38,6 +38,10 @@ class _FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<Either<Failure, UserProfile>> signInWithGoogle() =>
+      throw UnimplementedError();
+
+  @override
   Future<Either<Failure, UserProfile?>> getCurrentProfile() async {
     if (simulateDeletedUser) {
       await signOutLocal();
@@ -90,6 +94,23 @@ class _FakeAuthRepository implements AuthRepository {
     required String email,
   }) async =>
       right(null);
+
+  @override
+  Future<Either<Failure, void>> verifyRecoveryOtp({
+    required String email,
+    required String code,
+  }) async {
+    if (failOtp) {
+      return left(const AuthFailure(message: 'Invalid recovery code'));
+    }
+    return right(null);
+  }
+
+  @override
+  Future<Either<Failure, UserProfile>> updateRecoveredPassword({
+    required String newPassword,
+  }) async =>
+      right(_testProfile);
 
   @override
   Future<Either<Failure, UserProfile>> resetPasswordWithOtp({
@@ -204,6 +225,31 @@ void main() {
       newPassword: 'newpassword123',
     );
     expect(resetOk, isTrue);
+    expect(
+      cubit.state.mapOrNull(passwordResetSuccess: (s) => s.profile),
+      equals(_testProfile),
+    );
+  });
+
+  test(
+      'two-step recovery sets isPasswordRecoveryInProgress on OTP verify and clears on password update',
+      () async {
+    final bool verified = await cubit.verifyRecoveryOtp(
+      email: 'alex@example.com',
+      code: '123456',
+    );
+    expect(verified, isTrue);
+    expect(cubit.isPasswordRecoveryInProgress, isTrue);
+    expect(
+      cubit.state.mapOrNull(passwordRecoveryVerified: (_) => true),
+      isTrue,
+    );
+
+    final bool updated = await cubit.updateRecoveredPassword(
+      newPassword: 'newpassword123',
+    );
+    expect(updated, isTrue);
+    expect(cubit.isPasswordRecoveryInProgress, isFalse);
     expect(
       cubit.state.mapOrNull(passwordResetSuccess: (s) => s.profile),
       equals(_testProfile),

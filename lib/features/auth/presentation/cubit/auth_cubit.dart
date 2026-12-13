@@ -11,9 +11,12 @@ import 'package:wsidappp/features/auth/domain/usecases/resend_sign_up_otp_use_ca
 import 'package:wsidappp/features/auth/domain/usecases/reset_password_with_otp_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/send_password_reset_otp_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/sign_in_use_case.dart';
+import 'package:wsidappp/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/sign_out_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/sign_up_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/update_password_use_case.dart';
+import 'package:wsidappp/features/auth/domain/usecases/update_recovered_password_use_case.dart';
+import 'package:wsidappp/features/auth/domain/usecases/verify_recovery_otp_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/verify_sign_up_otp_use_case.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_state.dart';
 
@@ -29,11 +32,15 @@ class AuthCubit extends Cubit<AuthState> {
     this._sendPasswordResetOtpUseCase,
     this._resetPasswordWithOtpUseCase,
     this._updatePasswordUseCase,
-    this._authRepository,
-  ) : super(const AuthState.initial()) {
+    this._authRepository, [
+    this._verifyRecoveryOtpUseCase,
+    this._updateRecoveredPasswordUseCase,
+    this._signInWithGoogleUseCase,
+  ]) : super(const AuthState.initial()) {
     _authStateSubscription =
         _authRepository.authStateChanges.listen((isAuthenticated) {
       if (!isAuthenticated && !isClosed) {
+        isPasswordRecoveryInProgress = false;
         emit(const AuthState.unauthenticated());
       }
     });
@@ -49,14 +56,26 @@ class AuthCubit extends Cubit<AuthState> {
   final ResetPasswordWithOtpUseCase _resetPasswordWithOtpUseCase;
   final UpdatePasswordUseCase _updatePasswordUseCase;
   final AuthRepository _authRepository;
+  final VerifyRecoveryOtpUseCase? _verifyRecoveryOtpUseCase;
+  final UpdateRecoveredPasswordUseCase? _updateRecoveredPasswordUseCase;
+  final SignInWithGoogleUseCase? _signInWithGoogleUseCase;
   StreamSubscription<bool>? _authStateSubscription;
+
+  /// True while a recovery OTP has been verified and the user is completing
+  /// [ResetNewPasswordPage], preventing [GoRouter] from redirecting away.
+  bool isPasswordRecoveryInProgress = false;
 
   Future<void> checkAuthStatus() async {
     emit(const AuthState.loading());
     final result = await _getCurrentProfileUseCase();
     if (isClosed) return;
     result.fold(
-      (failure) => emit(AuthState.error(message: failure.message)),
+      (failure) => emit(
+        AuthState.error(
+          message: failure.message,
+          errorCode: failure.errorCode,
+        ),
+      ),
       (profile) {
         if (profile != null) {
           emit(AuthState.authenticated(profile: profile));
@@ -75,8 +94,37 @@ class AuthCubit extends Cubit<AuthState> {
     final result = await _signInUseCase(email: email, password: password);
     if (isClosed) return;
     result.fold(
-      (failure) => emit(AuthState.error(message: failure.message)),
+      (failure) => emit(
+        AuthState.error(
+          message: failure.message,
+          errorCode: failure.errorCode,
+        ),
+      ),
       (profile) => emit(AuthState.authenticated(profile: profile)),
+    );
+  }
+
+  Future<void> signInWithGoogle() async {
+    emit(const AuthState.loading());
+    final Either<Failure, UserProfile> result =
+        _signInWithGoogleUseCase != null
+            ? await _signInWithGoogleUseCase()
+            : await _authRepository.signInWithGoogle();
+    if (isClosed) return;
+    result.fold(
+      (Failure failure) {
+        if (failure.errorCode == AppErrorCode.googleSignInCancelled) {
+          emit(const AuthState.unauthenticated());
+          return;
+        }
+        emit(
+          AuthState.error(
+            message: failure.message,
+            errorCode: failure.errorCode,
+          ),
+        );
+      },
+      (UserProfile profile) => emit(AuthState.authenticated(profile: profile)),
     );
   }
 
@@ -93,7 +141,12 @@ class AuthCubit extends Cubit<AuthState> {
     );
     if (isClosed) return;
     result.fold(
-      (failure) => emit(AuthState.error(message: failure.message)),
+      (failure) => emit(
+        AuthState.error(
+          message: failure.message,
+          errorCode: failure.errorCode,
+        ),
+      ),
       (signUpResult) {
         if (signUpResult.needsEmailVerification) {
           emit(
@@ -134,7 +187,12 @@ class AuthCubit extends Cubit<AuthState> {
     if (isClosed) return false;
     return result.fold(
       (failure) {
-        emit(AuthState.error(message: failure.message));
+        emit(
+          AuthState.error(
+            message: failure.message,
+            errorCode: failure.errorCode,
+          ),
+        );
         return false;
       },
       (profile) {
@@ -155,7 +213,12 @@ class AuthCubit extends Cubit<AuthState> {
     if (isClosed) return false;
     return result.fold(
       (failure) {
-        emit(AuthState.error(message: failure.message));
+        emit(
+          AuthState.error(
+            message: failure.message,
+            errorCode: failure.errorCode,
+          ),
+        );
         return false;
       },
       (_) {
@@ -163,6 +226,69 @@ class AuthCubit extends Cubit<AuthState> {
         return true;
       },
     );
+  }
+
+  Future<bool> verifyRecoveryOtp({
+    required String email,
+    required String code,
+  }) async {
+    emit(const AuthState.loading());
+    isPasswordRecoveryInProgress = true;
+    final VerifyRecoveryOtpUseCase? useCase = _verifyRecoveryOtpUseCase;
+    final Either<Failure, void> result = useCase != null
+        ? await useCase(email: email, code: code)
+        : await _authRepository.verifyRecoveryOtp(email: email, code: code);
+    if (isClosed) return false;
+    return result.fold(
+      (failure) {
+        isPasswordRecoveryInProgress = false;
+        emit(
+          AuthState.error(
+            message: failure.message,
+            errorCode: failure.errorCode,
+          ),
+        );
+        return false;
+      },
+      (_) {
+        emit(const AuthState.passwordRecoveryVerified());
+        return true;
+      },
+    );
+  }
+
+  Future<bool> updateRecoveredPassword({
+    required String newPassword,
+  }) async {
+    emit(const AuthState.loading());
+    final UpdateRecoveredPasswordUseCase? useCase =
+        _updateRecoveredPasswordUseCase;
+    final Either<Failure, UserProfile> result = useCase != null
+        ? await useCase(newPassword: newPassword)
+        : await _authRepository.updateRecoveredPassword(
+            newPassword: newPassword,
+          );
+    if (isClosed) return false;
+    return result.fold(
+      (failure) {
+        emit(
+          AuthState.error(
+            message: failure.message,
+            errorCode: failure.errorCode,
+          ),
+        );
+        return false;
+      },
+      (profile) {
+        isPasswordRecoveryInProgress = false;
+        emit(AuthState.passwordResetSuccess(profile: profile));
+        return true;
+      },
+    );
+  }
+
+  void cancelPasswordRecovery() {
+    isPasswordRecoveryInProgress = false;
   }
 
   Future<bool> resetPasswordWithOtp({
@@ -179,7 +305,12 @@ class AuthCubit extends Cubit<AuthState> {
     if (isClosed) return false;
     return result.fold(
       (failure) {
-        emit(AuthState.error(message: failure.message));
+        emit(
+          AuthState.error(
+            message: failure.message,
+            errorCode: failure.errorCode,
+          ),
+        );
         return false;
       },
       (profile) {

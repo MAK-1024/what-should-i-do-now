@@ -103,6 +103,7 @@ class _FakeTaskRepository extends Fake implements TaskRepository {
     TaskPriority priority = TaskPriority.medium,
     int? estimatedDuration,
     String? link,
+    RepeatInterval repeatInterval = RepeatInterval.none,
   }) async {
     final Task created = Task(
       id: 'task-${tasks.length + 1}',

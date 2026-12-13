@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
+import 'package:wsidappp/core/error/supabase_error_mapper.dart';
+import 'package:wsidappp/core/errors/failure.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_state.dart';
@@ -142,10 +144,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                     context.read<AuthCubit>().completePasswordReset(profile);
                     Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
                   },
-                  error: (String message) {
+                  error: (String message, AppErrorCode? errorCode) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(message),
+                        content: Text(
+                          errorCode?.toLocalizedMessage(l10n) ?? message,
+                        ),
                         backgroundColor: context.colors.error,
                       ),
                     );

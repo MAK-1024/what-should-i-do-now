@@ -27,6 +27,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
   String? _categoryId;
   TaskPriority _priority = TaskPriority.low;
   int? _durationMinutes = 20;
+  RepeatInterval _repeatInterval = RepeatInterval.none;
   bool _isSaving = false;
 
   @override
@@ -78,6 +79,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
       priority: _priority,
       estimatedDuration: _durationMinutes,
       link: _nullIfBlank(_linkController.text),
+      repeatInterval: _repeatInterval,
     );
     if (!mounted) return;
     setState(() => _isSaving = false);
@@ -150,12 +152,15 @@ class _AddTaskPageState extends State<AddTaskPage> {
                 selectedCategoryId: _categoryId,
                 selectedPriority: _priority,
                 selectedDurationMinutes: _durationMinutes,
+                selectedRepeatInterval: _repeatInterval,
                 onCategorySelected: (String id) =>
                     setState(() => _categoryId = id),
                 onPrioritySelected: (TaskPriority value) =>
                     setState(() => _priority = value),
                 onDurationSelected: (int? minutes) =>
                     setState(() => _durationMinutes = minutes),
+                onRepeatIntervalSelected: (RepeatInterval value) =>
+                    setState(() => _repeatInterval = value),
                 titleValidator: (String? value) {
                   if (value == null || value.trim().isEmpty) {
                     return l10n.taskTitleRequired;

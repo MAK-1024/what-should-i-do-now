@@ -153,6 +153,49 @@ class SuggestionCubit extends Cubit<SuggestionState> {
         );
       },
       (task) async {
+        if (task != null &&
+            task.nextDueAt != null &&
+            task.nextDueAt!.isAfter(DateTime.now())) {
+          _excludedIds.add(task.id);
+          final retryResult = await _getRandomSuggestionUseCase(
+            categoryId: effectiveCategoryId,
+            excludeTaskIds: _excludedIds,
+          );
+          if (isClosed) return;
+          retryResult.fold(
+            (retryFailure) => emit(
+              SuggestionState.error(
+                message: retryFailure.message,
+                selectedCategoryId: _selectedCategoryId,
+                categories: _categories,
+              ),
+            ),
+            (nextTask) {
+              if (nextTask != null &&
+                  (nextTask.nextDueAt == null ||
+                      !nextTask.nextDueAt!.isAfter(DateTime.now()))) {
+                _excludedIds.add(nextTask.id);
+                emit(
+                  SuggestionState.hasSuggestion(
+                    suggestedTask: nextTask,
+                    excludedIds: List<String>.unmodifiable(_excludedIds),
+                    selectedCategoryId: _selectedCategoryId,
+                    categories: _categories,
+                  ),
+                );
+              } else {
+                emit(
+                  SuggestionState.empty(
+                    message: 'No pending tasks found. Add tasks to get started!',
+                    selectedCategoryId: _selectedCategoryId,
+                    categories: _categories,
+                  ),
+                );
+              }
+            },
+          );
+          return;
+        }
         if (task != null) {
           _excludedIds.add(task.id);
           emit(
@@ -286,14 +329,20 @@ class SuggestionCubit extends Cubit<SuggestionState> {
     );
   }
 
-  Future<void> completeTask(String taskId) async {
+  Future<void> completeTask(
+    String taskId, {
+    int? completedDurationSeconds,
+  }) async {
     emit(
       SuggestionState.loading(
         selectedCategoryId: _selectedCategoryId,
         categories: _categories,
       ),
     );
-    final result = await _completeTaskUseCase(taskId);
+    final result = await _completeTaskUseCase(
+      taskId,
+      completedDurationSeconds: completedDurationSeconds,
+    );
     if (isClosed) return;
     result.fold(
       (failure) => emit(

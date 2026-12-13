@@ -3,12 +3,14 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
+import 'package:wsidappp/core/error/supabase_error_mapper.dart';
+import 'package:wsidappp/core/errors/failure.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/utils/app_motion.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_state.dart';
 import 'package:wsidappp/features/auth/presentation/pages/email_otp_verification_page.dart';
-import 'package:wsidappp/features/auth/presentation/pages/forgot_password_page.dart';
+import 'package:wsidappp/features/auth/presentation/pages/forgot_password_otp_page.dart';
 import 'package:wsidappp/shared/widgets/floating_mascot.dart';
 import 'package:wsidappp/shared/widgets/wsid_button.dart';
 import 'package:wsidappp/shared/widgets/wsid_card_container.dart';
@@ -24,39 +26,60 @@ class AuthPage extends StatefulWidget {
 }
 
 class _AuthPageState extends State<AuthPage> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _nameController = TextEditingController();
+  static final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  final GlobalKey<FormState> _loginFormKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _signUpFormKey = GlobalKey<FormState>();
+
+  final TextEditingController _loginEmailController = TextEditingController();
+  final TextEditingController _loginPasswordController =
+      TextEditingController();
+
+  final TextEditingController _signUpNameController = TextEditingController();
+  final TextEditingController _signUpEmailController = TextEditingController();
+  final TextEditingController _signUpPasswordController =
+      TextEditingController();
 
   bool _isSignUp = false;
-  bool _obscurePassword = true;
+  bool _obscureLoginPassword = true;
+  bool _obscureSignUpPassword = true;
 
   static const double _cardMaxWidth = 390;
   static const double _loginMascotHeight = 230;
   static const double _registerMascotHeight = 205;
   static const double _mascotWidth = 224;
 
+  GlobalKey<FormState> get _activeFormKey =>
+      _isSignUp ? _signUpFormKey : _loginFormKey;
+
+  TextEditingController get _activeEmailController =>
+      _isSignUp ? _signUpEmailController : _loginEmailController;
+
+  TextEditingController get _activePasswordController =>
+      _isSignUp ? _signUpPasswordController : _loginPasswordController;
+
   @override
   void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    _nameController.dispose();
+    _loginEmailController.dispose();
+    _loginPasswordController.dispose();
+    _signUpNameController.dispose();
+    _signUpEmailController.dispose();
+    _signUpPasswordController.dispose();
     super.dispose();
   }
 
   void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+    if (!(_activeFormKey.currentState?.validate() ?? false)) return;
 
     final cubit = context.read<AuthCubit>();
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
+    final email = _activeEmailController.text.trim();
+    final password = _activePasswordController.text;
 
     if (_isSignUp) {
       cubit.signUp(
         email: email,
         password: password,
-        displayName: _nameController.text.trim(),
+        displayName: _signUpNameController.text.trim(),
       );
     } else {
       cubit.signIn(email: email, password: password);
@@ -65,9 +88,11 @@ class _AuthPageState extends State<AuthPage> {
 
   void _toggleMode(bool isLoading) {
     if (isLoading) return;
+    _activeFormKey.currentState?.reset();
     setState(() {
       _isSignUp = !_isSignUp;
-      _formKey.currentState?.reset();
+      _obscureLoginPassword = true;
+      _obscureSignUpPassword = true;
     });
   }
 
@@ -103,10 +128,12 @@ class _AuthPageState extends State<AuthPage> {
                       ),
                     );
                   },
-                  error: (String message) {
+                  error: (String message, AppErrorCode? errorCode) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(message),
+                        content: Text(
+                          errorCode?.toLocalizedMessage(l10n) ?? message,
+                        ),
                         backgroundColor: context.colors.error,
                       ),
                     );
@@ -130,7 +157,7 @@ class _AuthPageState extends State<AuthPage> {
                       constraints: const BoxConstraints(maxWidth: _cardMaxWidth),
                       child: _AuthFormShell(
                         child: Form(
-                            key: _formKey,
+                            key: _activeFormKey,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
@@ -174,14 +201,19 @@ class _AuthPageState extends State<AuthPage> {
                                 const SizedBox(height: 32),
                                 if (_isSignUp) ...<Widget>[
                                   WsidTextField(
-                                    controller: _nameController,
+                                    controller: _signUpNameController,
                                     label: l10n.nameLabel,
                                     hintText: l10n.nameFieldPlaceholder,
                                     prefixIcon: Icons.person_outline,
                                     textInputAction: TextInputAction.next,
                                     validator: (String? value) {
-                                      if (value == null || value.trim().isEmpty) {
+                                      final String trimmed =
+                                          value?.trim() ?? '';
+                                      if (trimmed.isEmpty) {
                                         return l10n.enterDisplayNamePrompt;
+                                      }
+                                      if (trimmed.length < 2) {
+                                        return l10n.nameTooShort;
                                       }
                                       return null;
                                     },
@@ -189,15 +221,19 @@ class _AuthPageState extends State<AuthPage> {
                                   const SizedBox(height: 24),
                                 ],
                                 WsidTextField(
-                                  controller: _emailController,
+                                  controller: _activeEmailController,
                                   label: l10n.emailLabel,
                                   hintText: l10n.emailFieldPlaceholder,
                                   prefixIcon: Icons.person_outline,
                                   keyboardType: TextInputType.emailAddress,
                                   textInputAction: TextInputAction.next,
                                   validator: (String? value) {
-                                    if (value == null || value.trim().isEmpty) {
+                                    final String trimmed = value?.trim() ?? '';
+                                    if (trimmed.isEmpty) {
                                       return l10n.enterEmailPrompt;
+                                    }
+                                    if (!_emailRegex.hasMatch(trimmed)) {
+                                      return l10n.invalidEmailError;
                                     }
                                     return null;
                                   },
@@ -207,22 +243,37 @@ class _AuthPageState extends State<AuthPage> {
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: <Widget>[
                                     WsidTextField(
-                                      controller: _passwordController,
+                                      controller: _activePasswordController,
                                       label: _isSignUp
                                           ? l10n.createPasswordLabel
                                           : l10n.passwordLabel,
                                       hintText: '••••••••',
                                       prefixIcon: Icons.lock_outline,
                                       textInputAction: TextInputAction.done,
-                                      obscureText: _obscurePassword,
+                                      obscureText: _isSignUp
+                                          ? _obscureSignUpPassword
+                                          : _obscureLoginPassword,
                                       onToggleObscure: () {
                                         setState(() {
-                                          _obscurePassword = !_obscurePassword;
+                                          if (_isSignUp) {
+                                            _obscureSignUpPassword =
+                                                !_obscureSignUpPassword;
+                                          } else {
+                                            _obscureLoginPassword =
+                                                !_obscureLoginPassword;
+                                          }
                                         });
                                       },
                                       onFieldSubmitted: (_) => _submit(),
                                       validator: (String? value) {
-                                        if (value == null || value.length < 6) {
+                                        final String text = value ?? '';
+                                        if (text.isEmpty) {
+                                          return l10n.enterPasswordPrompt;
+                                        }
+                                        if (_isSignUp && text.length < 8) {
+                                          return l10n.passwordMin8Chars;
+                                        }
+                                        if (!_isSignUp && text.length < 6) {
                                           return l10n.passwordTooShort;
                                         }
                                         return null;
@@ -242,9 +293,9 @@ class _AuthPageState extends State<AuthPage> {
                                                       .push<void>(
                                                     MaterialPageRoute<void>(
                                                       builder: (_) =>
-                                                          ForgotPasswordPage(
+                                                          ForgotPasswordOtpPage(
                                                         initialEmail:
-                                                            _emailController
+                                                            _loginEmailController
                                                                 .text
                                                                 .trim(),
                                                       ),
@@ -264,6 +315,81 @@ class _AuthPageState extends State<AuthPage> {
                                   size: WsidButtonSize.large,
                                   isLoading: isLoading,
                                   isExpanded: true,
+                                ),
+                                const SizedBox(height: 16),
+                                Row(
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: Divider(
+                                        color: context.colors.outlineVariant,
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                      ),
+                                      child: Text(
+                                        l10n.orDivider,
+                                        style: context.metaTextStyle,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Divider(
+                                        color: context.colors.outlineVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                SizedBox(
+                                  height: 48,
+                                  child: OutlinedButton(
+                                    key: const ValueKey<String>(
+                                      'auth-google-btn',
+                                    ),
+                                    onPressed: isLoading
+                                        ? null
+                                        : () => context
+                                            .read<AuthCubit>()
+                                            .signInWithGoogle(),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: context.isLightTheme
+                                          ? context.brand.headlineText
+                                          : context.colors.onSurface,
+                                      side: BorderSide(
+                                        color: context.colors.outlineVariant,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: context.radius.lg,
+                                      ),
+                                      textStyle: context.typo.title2Bold,
+                                    ),
+                                    child: isLoading
+                                        ? const SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                        : Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: <Widget>[
+                                              const _GoogleGLogo(),
+                                              const SizedBox(width: 10),
+                                              Flexible(
+                                                child: Text(
+                                                  l10n.continueWithGoogle,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                  ),
                                 ),
                                 const SizedBox(height: 16),
                                 AuthModeSwitch(
@@ -302,6 +428,35 @@ class _AuthFormShell extends StatelessWidget {
     return WsidCardContainer(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
       child: child,
+    );
+  }
+}
+
+class _GoogleGLogo extends StatelessWidget {
+  const _GoogleGLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 22,
+      height: 22,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: context.colors.outlineVariant.withValues(alpha: 0.6),
+        ),
+      ),
+      child: const Text(
+        'G',
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w800,
+          color: Color(0xFF4285F4),
+          height: 1,
+        ),
+      ),
     );
   }
 }

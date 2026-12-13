@@ -11,6 +11,12 @@ class CompleteTaskUseCase {
 
   final TaskRepository _repository;
 
-  Future<Either<Failure, Task>> call(String taskId) =>
-      _repository.completeTask(taskId);
+  Future<Either<Failure, Task>> call(
+    String taskId, {
+    int? completedDurationSeconds,
+  }) =>
+      _repository.completeTask(
+        taskId,
+        completedDurationSeconds: completedDurationSeconds,
+      );
 }

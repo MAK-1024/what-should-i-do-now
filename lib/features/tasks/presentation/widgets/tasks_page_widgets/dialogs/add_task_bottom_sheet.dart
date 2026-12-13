@@ -59,6 +59,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
   String? _selectedCategoryId;
   TaskPriority _selectedPriority = TaskPriority.low;
   int? _selectedDurationMinutes = 20;
+  RepeatInterval _selectedRepeatInterval = RepeatInterval.none;
   bool _isSaving = false;
 
   @override
@@ -111,6 +112,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
       priority: _selectedPriority,
       estimatedDuration: _selectedDurationMinutes,
       link: _nullIfBlank(_linkController.text),
+      repeatInterval: _selectedRepeatInterval,
     );
 
     if (!mounted) return;
@@ -289,6 +291,8 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                                           selectedPriority: _selectedPriority,
                                           selectedDurationMinutes:
                                               _selectedDurationMinutes,
+                                          selectedRepeatInterval:
+                                              _selectedRepeatInterval,
                                           onCategorySelected: (String id) =>
                                               setState(
                                             () => _selectedCategoryId = id,
@@ -302,6 +306,12 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                                               setState(
                                             () => _selectedDurationMinutes =
                                                 minutes,
+                                          ),
+                                          onRepeatIntervalSelected:
+                                              (RepeatInterval value) =>
+                                                  setState(
+                                            () => _selectedRepeatInterval =
+                                                value,
                                           ),
                                           titleValidator: (String? value) {
                                             if (value == null ||

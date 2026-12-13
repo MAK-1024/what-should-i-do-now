@@ -10,7 +10,7 @@ part 'user_profile.g.dart';
 abstract class UserProfile with _$UserProfile {
   const factory UserProfile({
     required String id,
-    @JsonKey(name: 'display_name') required String displayName,
+    @Default('') @JsonKey(name: 'display_name') String displayName,
     @JsonKey(name: 'avatar_url') String? avatarUrl,
     @JsonKey(name: 'created_at') required DateTime createdAt,
   }) = _UserProfile;

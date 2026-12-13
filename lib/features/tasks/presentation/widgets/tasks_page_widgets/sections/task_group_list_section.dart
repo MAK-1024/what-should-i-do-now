@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/constants/category_appearance.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -32,6 +33,27 @@ class TaskGroupListSection extends StatelessWidget {
   final Set<TaskPriority>? selectedPriorities;
   final Set<String>? selectedCategoryIds;
   final VoidCallback? onResetFilters;
+
+  String? _repeatBadgeLabel(
+    BuildContext context,
+    AppLocalizations l10n,
+    Task item,
+  ) {
+    if (item.repeatInterval == RepeatInterval.none) return null;
+    final String cadence = switch (item.repeatInterval) {
+      RepeatInterval.none => '',
+      RepeatInterval.daily => l10n.repeatDaily,
+      RepeatInterval.weekly => l10n.repeatWeekly,
+      RepeatInterval.monthly => l10n.repeatMonthly,
+    };
+    if (item.nextDueAt != null && item.nextDueAt!.isAfter(DateTime.now())) {
+      final String date = DateFormat.MMMd(
+        Localizations.localeOf(context).toString(),
+      ).format(item.nextDueAt!.toLocal());
+      return '$cadence · ${l10n.returnsOn(date)}';
+    }
+    return cadence;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +153,7 @@ class TaskGroupListSection extends StatelessWidget {
                         durationLabel: item.estimatedDuration != null
                             ? l10n.minutesShort(item.estimatedDuration!)
                             : null,
+                        repeatLabel: _repeatBadgeLabel(context, l10n, item),
                         variant: isCompleted
                             ? WsidTaskRowVariant.completed
                             : WsidTaskRowVariant.defaultRow,

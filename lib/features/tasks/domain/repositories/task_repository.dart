@@ -24,6 +24,7 @@ abstract interface class TaskRepository {
     TaskPriority priority = TaskPriority.medium,
     int? estimatedDuration,
     String? link,
+    RepeatInterval repeatInterval = RepeatInterval.none,
   });
 
   /// Persists all mutable fields on [task] and returns the updated [Task].
@@ -41,8 +42,12 @@ abstract interface class TaskRepository {
   /// enforce this constraint.
   Future<Either<Failure, Task>> takeTask(String taskId);
 
-  /// Transitions the task to [TaskStatus.completed] and records [Task.completedAt].
-  Future<Either<Failure, Task>> completeTask(String taskId);
+  /// Transitions the task to [TaskStatus.completed] and records [Task.completedAt]
+  /// and optional [Task.completedDurationSeconds].
+  Future<Either<Failure, Task>> completeTask(
+    String taskId, {
+    int? completedDurationSeconds,
+  });
 
   /// Transitions the task back to [TaskStatus.pending], clearing [Task.completedAt].
   Future<Either<Failure, Task>> returnToPool(String taskId);

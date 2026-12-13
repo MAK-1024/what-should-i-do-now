@@ -21,8 +21,11 @@ import 'package:wsidappp/features/auth/domain/usecases/sign_up_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/update_password_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/verify_sign_up_otp_use_case.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:wsidappp/features/auth/presentation/pages/auth_page.dart';
 import 'package:wsidappp/features/auth/presentation/pages/email_otp_verification_page.dart';
+import 'package:wsidappp/features/auth/presentation/pages/forgot_password_otp_page.dart';
 import 'package:wsidappp/features/auth/presentation/pages/forgot_password_page.dart';
+import 'package:wsidappp/features/auth/presentation/pages/reset_new_password_page.dart';
 import 'package:wsidappp/features/profile/presentation/pages/change_password_page.dart';
 import 'package:wsidappp/shared/widgets/wsid_button.dart';
 
@@ -73,6 +76,23 @@ class _FakeAuthRepository extends Fake implements AuthRepository {
     required String email,
   }) async =>
       right(null);
+
+  @override
+  Future<Either<Failure, void>> verifyRecoveryOtp({
+    required String email,
+    required String code,
+  }) async {
+    resetCode = code;
+    return right(null);
+  }
+
+  @override
+  Future<Either<Failure, UserProfile>> updateRecoveredPassword({
+    required String newPassword,
+  }) async {
+    updatedPassword = newPassword;
+    return right(_profile);
+  }
 
   @override
   Future<Either<Failure, UserProfile>> resetPasswordWithOtp({
@@ -237,6 +257,131 @@ void main() {
     await tester.tap(find.widgetWithText(WsidButton, 'update password'));
     await tester.pump();
     expect(repo.updatedPassword, equals('newpass123'));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    unawaited(cubit.close());
+  });
+
+  testWidgets(
+      'AuthPage enforces strict validation and isolates controllers when switching between Login and Sign-Up',
+      (WidgetTester tester) async {
+    final repo = _FakeAuthRepository();
+    final cubit = makeCubit(repo);
+
+    await tester.pumpWidget(wrap(cubit, const AuthPage()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Login: invalid email + short password show inline errors.
+    final loginFields = find.byType(TextFormField);
+    await tester.enterText(loginFields.at(0), 'not-an-email');
+    await tester.enterText(loginFields.at(1), '123');
+    final loginBtn = find.widgetWithText(WsidButton, 'log in');
+    await tester.ensureVisible(loginBtn);
+    await tester.tap(loginBtn);
+    await tester.pump();
+    expect(find.text('Please enter a valid email address'), findsOneWidget);
+    expect(
+      find.text('Password must be at least 6 characters'),
+      findsOneWidget,
+    );
+
+    // Switch to Sign-Up: Login values do NOT bleed into Sign-Up fields.
+    final switchLink = find.text('create account');
+    await tester.ensureVisible(switchLink);
+    await tester.tap(switchLink);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('not-an-email'), findsNothing);
+    expect(find.text('123'), findsNothing);
+
+    // Sign-Up: enforce name >= 2, valid email, password >= 8.
+    final signUpFields = find.byType(TextFormField);
+    await tester.enterText(signUpFields.at(0), 'A');
+    await tester.enterText(signUpFields.at(1), 'bad');
+    await tester.enterText(signUpFields.at(2), '1234567');
+    final signUpBtn = find.widgetWithText(WsidButton, 'create account').first;
+    await tester.ensureVisible(signUpBtn);
+    await tester.tap(signUpBtn);
+    await tester.pump();
+
+    expect(find.text('Name must be at least 2 characters.'), findsOneWidget);
+    expect(find.text('Please enter a valid email address'), findsOneWidget);
+    expect(
+      find.text('Password must be at least 8 characters'),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    unawaited(cubit.close());
+  });
+
+  testWidgets(
+      'Two-step ForgotPasswordOtpPage verifies OTP first, then navigates to ResetNewPasswordPage',
+      (WidgetTester tester) async {
+    final repo = _FakeAuthRepository();
+    final cubit = makeCubit(repo);
+
+    await tester.pumpWidget(
+      wrap(
+        cubit,
+        const ForgotPasswordOtpPage(initialEmail: 'alex@example.com'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Step 1a: Send code
+    await tester.tap(find.widgetWithText(WsidButton, 'send code'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Step 1b: Enter 6-digit OTP and verify
+    for (int i = 0; i < 6; i++) {
+      await tester.enterText(
+        find.byKey(ValueKey<String>('otp-box-$i')),
+        '${i + 1}',
+      );
+    }
+    await tester.tap(find.widgetWithText(WsidButton, 'verify & continue'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Step 2: Separate ResetNewPasswordPage
+    expect(find.byType(ResetNewPasswordPage), findsOneWidget);
+    expect(repo.resetCode, equals('123456'));
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'newpass123');
+    await tester.enterText(fields.at(1), 'newpass123');
+    final resetBtn = find.widgetWithText(WsidButton, 'reset password');
+    await tester.ensureVisible(resetBtn);
+    await tester.tap(resetBtn);
+    await tester.pump();
+
+    expect(repo.updatedPassword, equals('newpass123'));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    unawaited(cubit.close());
+  });
+
+  testWidgets(
+      'ChangePasswordPage Forgot Password button sends OTP and opens ForgotPasswordOtpPage',
+      (WidgetTester tester) async {
+    final repo = _FakeAuthRepository();
+    final cubit = makeCubit(repo);
+
+    await tester.pumpWidget(
+      wrap(cubit, const ChangePasswordPage(userEmail: 'alex@example.com')),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text('forgot password?'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(ForgotPasswordOtpPage), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     unawaited(cubit.close());

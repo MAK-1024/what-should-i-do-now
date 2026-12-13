@@ -74,7 +74,7 @@ class _SplashPageState extends State<SplashPage> {
     await authCubit.checkAuthStatus();
     final bool isAuthenticated = authCubit.state.maybeWhen(
       authenticated: (_) => true,
-      error: (_) => getIt<SupabaseClient>().auth.currentSession != null,
+      error: (_, _) => getIt<SupabaseClient>().auth.currentSession != null,
       orElse: () => false,
     );
     return _StartupDecision(

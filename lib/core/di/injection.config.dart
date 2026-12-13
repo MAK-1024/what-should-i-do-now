@@ -19,6 +19,8 @@ import 'package:wsidappp/core/di/register_module.dart' as _i151;
 import 'package:wsidappp/core/network/network_cubit.dart' as _i178;
 import 'package:wsidappp/core/network/network_info.dart' as _i739;
 import 'package:wsidappp/core/network/network_info_impl.dart' as _i108;
+import 'package:wsidappp/core/notifications/task_reminder_service.dart'
+    as _i988;
 import 'package:wsidappp/core/services/notification_service.dart' as _i1002;
 import 'package:wsidappp/core/settings/app_settings_cubit.dart' as _i977;
 import 'package:wsidappp/features/app_update/data/repositories/app_update_repository_impl.dart'
@@ -39,12 +41,18 @@ import 'package:wsidappp/features/auth/domain/usecases/send_password_reset_otp_u
     as _i355;
 import 'package:wsidappp/features/auth/domain/usecases/sign_in_use_case.dart'
     as _i689;
+import 'package:wsidappp/features/auth/domain/usecases/sign_in_with_google_use_case.dart'
+    as _i1061;
 import 'package:wsidappp/features/auth/domain/usecases/sign_out_use_case.dart'
     as _i432;
 import 'package:wsidappp/features/auth/domain/usecases/sign_up_use_case.dart'
     as _i653;
 import 'package:wsidappp/features/auth/domain/usecases/update_password_use_case.dart'
     as _i384;
+import 'package:wsidappp/features/auth/domain/usecases/update_recovered_password_use_case.dart'
+    as _i3;
+import 'package:wsidappp/features/auth/domain/usecases/verify_recovery_otp_use_case.dart'
+    as _i655;
 import 'package:wsidappp/features/auth/domain/usecases/verify_sign_up_otp_use_case.dart'
     as _i77;
 import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart'
@@ -63,6 +71,7 @@ import 'package:wsidappp/features/categories/domain/usecases/update_category_use
     as _i901;
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart'
     as _i1051;
+import 'package:wsidappp/features/focus/data/focus_session_store.dart' as _i519;
 import 'package:wsidappp/features/profile/data/repositories/profile_repository_impl.dart'
     as _i132;
 import 'package:wsidappp/features/profile/domain/repositories/profile_repository.dart'
@@ -75,6 +84,10 @@ import 'package:wsidappp/features/profile/domain/usecases/upload_avatar_use_case
     as _i790;
 import 'package:wsidappp/features/profile/presentation/cubit/profile_cubit.dart'
     as _i676;
+import 'package:wsidappp/features/stats/domain/usecases/calculate_streak_and_stats_use_case.dart'
+    as _i994;
+import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_cubit.dart'
+    as _i135;
 import 'package:wsidappp/features/suggestion/data/repositories/suggestion_repository_impl.dart'
     as _i105;
 import 'package:wsidappp/features/suggestion/domain/repositories/suggestion_repository.dart'
@@ -114,12 +127,19 @@ extension GetItInjectableX on _i174.GetIt {
   }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final registerModule = _$RegisterModule();
+    gh.factory<_i994.CalculateStreakAndStatsUseCase>(
+      () => const _i994.CalculateStreakAndStatsUseCase(),
+    );
     gh.lazySingleton<_i454.SupabaseClient>(() => registerModule.supabaseClient);
     gh.lazySingleton<_i895.Connectivity>(() => registerModule.connectivity);
     await gh.lazySingletonAsync<_i460.SharedPreferences>(
       () => registerModule.sharedPreferences,
       preResolve: true,
     );
+    gh.lazySingleton<_i988.TaskReminderService>(
+      () => _i988.TaskReminderService(),
+    );
+    gh.lazySingleton<_i519.FocusSessionStore>(() => _i519.FocusSessionStore());
     gh.lazySingleton<_i316.AppUpdateRepository>(
       () => _i724.AppUpdateRepositoryImpl(gh<_i454.SupabaseClient>()),
     );
@@ -132,14 +152,25 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i890.CategoryRepository>(
       () => _i837.CategoryRepositoryImpl(gh<_i454.SupabaseClient>()),
     );
+    gh.lazySingleton<_i468.TaskRepository>(
+      () => _i799.TaskRepositoryImpl(
+        gh<_i454.SupabaseClient>(),
+        gh<_i988.TaskReminderService>(),
+      ),
+    );
     gh.lazySingleton<_i1016.ProfileRepository>(
       () => _i132.ProfileRepositoryImpl(gh<_i454.SupabaseClient>()),
     );
-    gh.lazySingleton<_i468.TaskRepository>(
-      () => _i799.TaskRepositoryImpl(gh<_i454.SupabaseClient>()),
-    );
     gh.lazySingleton<_i847.AuthRepository>(
       () => _i899.AuthRepositoryImpl(gh<_i454.SupabaseClient>()),
+    );
+    gh.factory<_i135.StreakStatsCubit>(
+      () => _i135.StreakStatsCubit(
+        gh<_i468.TaskRepository>(),
+        gh<_i890.CategoryRepository>(),
+        gh<_i519.FocusSessionStore>(),
+        gh<_i994.CalculateStreakAndStatsUseCase>(),
+      ),
     );
     gh.factory<_i877.GetCurrentProfileUseCase>(
       () => _i877.GetCurrentProfileUseCase(gh<_i847.AuthRepository>()),
@@ -156,6 +187,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i689.SignInUseCase>(
       () => _i689.SignInUseCase(gh<_i847.AuthRepository>()),
     );
+    gh.factory<_i1061.SignInWithGoogleUseCase>(
+      () => _i1061.SignInWithGoogleUseCase(gh<_i847.AuthRepository>()),
+    );
     gh.factory<_i432.SignOutUseCase>(
       () => _i432.SignOutUseCase(gh<_i847.AuthRepository>()),
     );
@@ -164,6 +198,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i384.UpdatePasswordUseCase>(
       () => _i384.UpdatePasswordUseCase(gh<_i847.AuthRepository>()),
+    );
+    gh.factory<_i3.UpdateRecoveredPasswordUseCase>(
+      () => _i3.UpdateRecoveredPasswordUseCase(gh<_i847.AuthRepository>()),
+    );
+    gh.factory<_i655.VerifyRecoveryOtpUseCase>(
+      () => _i655.VerifyRecoveryOtpUseCase(gh<_i847.AuthRepository>()),
     );
     gh.factory<_i77.VerifySignUpOtpUseCase>(
       () => _i77.VerifySignUpOtpUseCase(gh<_i847.AuthRepository>()),
@@ -243,20 +283,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i178.NetworkCubit>(
       () => _i178.NetworkCubit(gh<_i739.NetworkInfo>()),
     );
-    gh.lazySingleton<_i95.AuthCubit>(
-      () => _i95.AuthCubit(
-        gh<_i689.SignInUseCase>(),
-        gh<_i653.SignUpUseCase>(),
-        gh<_i432.SignOutUseCase>(),
-        gh<_i877.GetCurrentProfileUseCase>(),
-        gh<_i77.VerifySignUpOtpUseCase>(),
-        gh<_i561.ResendSignUpOtpUseCase>(),
-        gh<_i355.SendPasswordResetOtpUseCase>(),
-        gh<_i267.ResetPasswordWithOtpUseCase>(),
-        gh<_i384.UpdatePasswordUseCase>(),
-        gh<_i847.AuthRepository>(),
-      ),
-    );
     gh.lazySingleton<_i977.AppSettingsCubit>(
       () => _i977.AppSettingsCubit(
         gh<_i460.SharedPreferences>(),
@@ -271,6 +297,23 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i956.CompleteTaskUseCase>(),
         gh<_i990.ReturnTaskToPoolUseCase>(),
         gh<_i1002.NotificationService>(),
+      ),
+    );
+    gh.lazySingleton<_i95.AuthCubit>(
+      () => _i95.AuthCubit(
+        gh<_i689.SignInUseCase>(),
+        gh<_i653.SignUpUseCase>(),
+        gh<_i432.SignOutUseCase>(),
+        gh<_i877.GetCurrentProfileUseCase>(),
+        gh<_i77.VerifySignUpOtpUseCase>(),
+        gh<_i561.ResendSignUpOtpUseCase>(),
+        gh<_i355.SendPasswordResetOtpUseCase>(),
+        gh<_i267.ResetPasswordWithOtpUseCase>(),
+        gh<_i384.UpdatePasswordUseCase>(),
+        gh<_i847.AuthRepository>(),
+        gh<_i655.VerifyRecoveryOtpUseCase>(),
+        gh<_i3.UpdateRecoveredPasswordUseCase>(),
+        gh<_i1061.SignInWithGoogleUseCase>(),
       ),
     );
     gh.factory<_i676.ProfileCubit>(

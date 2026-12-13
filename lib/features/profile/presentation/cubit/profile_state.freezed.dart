@@ -126,13 +126,13 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserProfile profile,  bool isSaving,  String? actionError)?  loaded,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserProfile profile,  bool isSaving,  String? actionError,  AppErrorCode? actionErrorCode)?  loaded,TResult Function( String message,  AppErrorCode? errorCode)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
 return loading();case _Loaded() when loaded != null:
-return loaded(_that.profile,_that.isSaving,_that.actionError);case _Error() when error != null:
-return error(_that.message);case _:
+return loaded(_that.profile,_that.isSaving,_that.actionError,_that.actionErrorCode);case _Error() when error != null:
+return error(_that.message,_that.errorCode);case _:
   return orElse();
 
 }
@@ -150,13 +150,13 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserProfile profile,  bool isSaving,  String? actionError)  loaded,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserProfile profile,  bool isSaving,  String? actionError,  AppErrorCode? actionErrorCode)  loaded,required TResult Function( String message,  AppErrorCode? errorCode)  error,}) {final _that = this;
 switch (_that) {
 case _Initial():
 return initial();case _Loading():
 return loading();case _Loaded():
-return loaded(_that.profile,_that.isSaving,_that.actionError);case _Error():
-return error(_that.message);}
+return loaded(_that.profile,_that.isSaving,_that.actionError,_that.actionErrorCode);case _Error():
+return error(_that.message,_that.errorCode);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -170,13 +170,13 @@ return error(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserProfile profile,  bool isSaving,  String? actionError)?  loaded,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserProfile profile,  bool isSaving,  String? actionError,  AppErrorCode? actionErrorCode)?  loaded,TResult? Function( String message,  AppErrorCode? errorCode)?  error,}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
 return loading();case _Loaded() when loaded != null:
-return loaded(_that.profile,_that.isSaving,_that.actionError);case _Error() when error != null:
-return error(_that.message);case _:
+return loaded(_that.profile,_that.isSaving,_that.actionError,_that.actionErrorCode);case _Error() when error != null:
+return error(_that.message,_that.errorCode);case _:
   return null;
 
 }
@@ -252,12 +252,13 @@ String toString() {
 
 
 class _Loaded implements ProfileState {
-  const _Loaded({required this.profile, this.isSaving = false, this.actionError});
+  const _Loaded({required this.profile, this.isSaving = false, this.actionError, this.actionErrorCode});
   
 
  final  UserProfile profile;
 @JsonKey() final  bool isSaving;
  final  String? actionError;
+ final  AppErrorCode? actionErrorCode;
 
 /// Create a copy of ProfileState
 /// with the given fields replaced by the non-null parameter values.
@@ -269,18 +270,18 @@ _$LoadedCopyWith<_Loaded> get copyWith => __$LoadedCopyWithImpl<_Loaded>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.actionError, actionError) || other.actionError == actionError));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.actionError, actionError) || other.actionError == actionError)&&(identical(other.actionErrorCode, actionErrorCode) || other.actionErrorCode == actionErrorCode));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,profile,isSaving,actionError);
+    return Object.hash(runtimeType,profile,isSaving,actionError,actionErrorCode);
 }
 
 @override
 String toString() {
-    return 'ProfileState.loaded(profile: $profile, isSaving: $isSaving, actionError: $actionError)';
+    return 'ProfileState.loaded(profile: $profile, isSaving: $isSaving, actionError: $actionError, actionErrorCode: $actionErrorCode)';
 }
 
 
@@ -291,7 +292,7 @@ abstract mixin class _$LoadedCopyWith<$Res> implements $ProfileStateCopyWith<$Re
   factory _$LoadedCopyWith(_Loaded value, $Res Function(_Loaded) _then) = __$LoadedCopyWithImpl;
 @useResult
 $Res call({
- UserProfile profile, bool isSaving, String? actionError
+ UserProfile profile, bool isSaving, String? actionError, AppErrorCode? actionErrorCode
 });
 
 
@@ -308,12 +309,13 @@ class __$LoadedCopyWithImpl<$Res>
 
 /// Create a copy of ProfileState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? profile = null,Object? isSaving = null,Object? actionError = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? profile = null,Object? isSaving = null,Object? actionError = freezed,Object? actionErrorCode = freezed,}) {
   return _then(_Loaded(
 profile: null == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
 as UserProfile,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable
 as bool,actionError: freezed == actionError ? _self.actionError : actionError // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,actionErrorCode: freezed == actionErrorCode ? _self.actionErrorCode : actionErrorCode // ignore: cast_nullable_to_non_nullable
+as AppErrorCode?,
   ));
 }
 
@@ -333,10 +335,11 @@ $UserProfileCopyWith<$Res> get profile {
 
 
 class _Error implements ProfileState {
-  const _Error({required this.message});
+  const _Error({required this.message, this.errorCode});
   
 
  final  String message;
+ final  AppErrorCode? errorCode;
 
 /// Create a copy of ProfileState
 /// with the given fields replaced by the non-null parameter values.
@@ -348,18 +351,18 @@ _$ErrorCopyWith<_Error> get copyWith => __$ErrorCopyWithImpl<_Error>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.message, message) || other.message == message)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,message);
+    return Object.hash(runtimeType,message,errorCode);
 }
 
 @override
 String toString() {
-    return 'ProfileState.error(message: $message)';
+    return 'ProfileState.error(message: $message, errorCode: $errorCode)';
 }
 
 
@@ -370,7 +373,7 @@ abstract mixin class _$ErrorCopyWith<$Res> implements $ProfileStateCopyWith<$Res
   factory _$ErrorCopyWith(_Error value, $Res Function(_Error) _then) = __$ErrorCopyWithImpl;
 @useResult
 $Res call({
- String message
+ String message, AppErrorCode? errorCode
 });
 
 
@@ -387,10 +390,11 @@ class __$ErrorCopyWithImpl<$Res>
 
 /// Create a copy of ProfileState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? message = null,Object? errorCode = freezed,}) {
   return _then(_Error(
 message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
+as String,errorCode: freezed == errorCode ? _self.errorCode : errorCode // ignore: cast_nullable_to_non_nullable
+as AppErrorCode?,
   ));
 }
 

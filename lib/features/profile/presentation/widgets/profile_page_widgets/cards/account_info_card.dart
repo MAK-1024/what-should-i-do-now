@@ -6,7 +6,6 @@ import 'package:wsidappp/config/routes/route_list.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:wsidappp/features/profile/presentation/pages/change_password_page.dart';
 import 'package:wsidappp/features/profile/presentation/widgets/profile_account_actions.dart';
 import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/dialogs/confirm_action_dialog.dart';
 import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/shared/settings_card.dart';
@@ -66,21 +65,6 @@ class AccountInfoCard extends StatelessWidget {
           trailing: openInNew,
           onTap: () =>
               ProfileAccountActions.openLegalPage(context, LegalUrls.termsOfService),
-        ),
-        SettingsTile(
-          icon: Icons.lock_outline,
-          title: l10n.changePassword,
-          subtitle: l10n.changePasswordSubtitle,
-          trailing: chevron,
-          onTap: isBusy
-              ? null
-              : () {
-                  Navigator.of(context, rootNavigator: true).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ChangePasswordPage(),
-                    ),
-                  );
-                },
         ),
         SettingsTile(
           icon: Icons.logout,

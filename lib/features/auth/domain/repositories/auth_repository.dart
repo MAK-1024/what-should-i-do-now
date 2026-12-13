@@ -34,6 +34,19 @@ abstract interface class AuthRepository {
     required String email,
   });
 
+  /// Verifies the 6-digit recovery OTP [code] for [email] and establishes a
+  /// temporary recovery session so the user can set a new password.
+  Future<Either<Failure, void>> verifyRecoveryOtp({
+    required String email,
+    required String code,
+  });
+
+  /// Updates the password to [newPassword] on the active recovery session and
+  /// returns the user's [UserProfile].
+  Future<Either<Failure, UserProfile>> updateRecoveredPassword({
+    required String newPassword,
+  });
+
   /// Verifies the 6-digit recovery OTP [code] for [email] and immediately
   /// updates the password to [newPassword].
   Future<Either<Failure, UserProfile>> resetPasswordWithOtp({
@@ -54,6 +67,9 @@ abstract interface class AuthRepository {
     required String email,
     required String password,
   });
+
+  /// Signs in with Google (OAuth on Web, native GoogleSignIn + ID token on mobile).
+  Future<Either<Failure, UserProfile>> signInWithGoogle();
 
   /// Signs the current user out.
   Future<Either<Failure, void>> signOut();

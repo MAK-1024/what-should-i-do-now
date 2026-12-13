@@ -50,7 +50,10 @@ class _FakeTaskRepository extends Fake implements TaskRepository {
       right(_taskWork1.copyWith(id: taskId, status: TaskStatus.inProgress));
 
   @override
-  Future<Either<Failure, Task>> completeTask(String taskId) async =>
+  Future<Either<Failure, Task>> completeTask(
+    String taskId, {
+    int? completedDurationSeconds,
+  }) async =>
       right(_taskWork1.copyWith(id: taskId, status: TaskStatus.completed));
 
   @override

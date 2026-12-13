@@ -8,6 +8,7 @@ import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/features/app_update/domain/entities/app_version_config.dart';
 import 'package:wsidappp/features/app_update/presentation/pages/force_update_page.dart';
 import 'package:wsidappp/features/auth/domain/repositories/auth_repository.dart';
+import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:wsidappp/features/auth/presentation/pages/auth_page.dart';
 import 'package:wsidappp/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:wsidappp/features/onboarding/presentation/pages/splash_page.dart';
@@ -15,6 +16,8 @@ import 'package:wsidappp/features/categories/presentation/pages/categories_page.
 import 'package:wsidappp/features/focus/presentation/pages/focus_page.dart';
 import 'package:wsidappp/features/profile/presentation/pages/about_app_page.dart';
 import 'package:wsidappp/features/profile/presentation/pages/profile_page.dart';
+import 'package:wsidappp/features/stats/presentation/pages/streak_calendar_page.dart';
+import 'package:wsidappp/features/stats/presentation/pages/streak_stats_page.dart';
 import 'package:wsidappp/features/suggestion/presentation/pages/home_suggestion_page.dart';
 import 'package:wsidappp/features/tasks/presentation/pages/tasks_page.dart';
 
@@ -60,6 +63,12 @@ abstract final class AppRouter {
 
       // Allow splash, force-update, and onboarding to be accessed without auth.
       if (isSplashRoute || isForceUpdateRoute || isOnboardingRoute) {
+        return null;
+      }
+
+      // Do not redirect away from /auth while completing two-step OTP recovery.
+      if (getIt.isRegistered<AuthCubit>() &&
+          getIt<AuthCubit>().isPasswordRecoveryInProgress) {
         return null;
       }
 
@@ -151,6 +160,18 @@ abstract final class AppRouter {
         name: 'about',
         builder: (BuildContext context, GoRouterState state) =>
             const AboutAppPage(),
+      ),
+      GoRoute(
+        path: RouteList.streakCalendar,
+        name: 'streakCalendar',
+        builder: (BuildContext context, GoRouterState state) =>
+            const StreakCalendarPage(),
+      ),
+      GoRoute(
+        path: RouteList.streakStats,
+        name: 'streakStats',
+        builder: (BuildContext context, GoRouterState state) =>
+            const StreakStatsPage(),
       ),
     ],
   );

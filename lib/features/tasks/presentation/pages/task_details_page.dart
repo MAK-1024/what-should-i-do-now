@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
+import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/services/external_link_launcher.dart';
 import 'package:wsidappp/features/categories/domain/entities/category.dart';
@@ -10,11 +11,13 @@ import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_state.dart';
 import 'package:wsidappp/features/tasks/presentation/pages/edit_task_page.dart';
+import 'package:wsidappp/features/tasks/presentation/task_flow_navigation.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/link_preview.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/task_detail_hero_card.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/task_detail_info_card.dart';
 import 'package:wsidappp/shared/widgets/brand_surface_card.dart';
 import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
+import 'package:wsidappp/shared/widgets/wsid_confirmation_dialog.dart';
 
 /// Task details (`333:1716`).
 class TaskDetailsPage extends StatelessWidget {
@@ -67,10 +70,18 @@ class TaskDetailsPage extends StatelessWidget {
   }
 
   Future<void> _startTimer(BuildContext context, Task current) async {
-    await context.read<TaskListCubit>().changeTaskStatus(
-      current,
-      TaskStatus.inProgress,
-    );
+    final TaskListCubit cubit = context.read<TaskListCubit>();
+    if (current.status == TaskStatus.pending ||
+        current.status == TaskStatus.archived) {
+      final bool started = await cubit.changeTaskStatus(
+        current,
+        TaskStatus.inProgress,
+      );
+      if (!started || !context.mounted) return;
+    }
+    final Task latest = cubit.state.taskById(current.id) ?? current;
+    if (!context.mounted) return;
+    await TaskFlowNavigation.openTaskTimer(context, task: latest);
   }
 
   Future<void> _markDone(BuildContext context, Task current) async {
@@ -92,6 +103,22 @@ class TaskDetailsPage extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmDelete(BuildContext context, Task current) async {
+    final l10n = context.l10n;
+    final bool confirmed = await WsidConfirmationDialog.show(
+      context,
+      title: l10n.deleteTask,
+      message: l10n.deleteTaskConfirm(current.title),
+      confirmLabel: l10n.delete,
+      isDestructive: true,
+      mascotAsset: AppAssets.hearbreak,
+    );
+    if (!confirmed || !context.mounted) return;
+    final bool ok = await context.read<TaskListCubit>().deleteTask(current.id);
+    if (!context.mounted) return;
+    if (ok) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -104,51 +131,63 @@ class TaskDetailsPage extends StatelessWidget {
       bottomNavigationBar: BlocBuilder<TaskListCubit, TaskListState>(
         builder: (BuildContext context, TaskListState state) {
           final Task current = state.taskById(task.id) ?? task;
-          final bool completed = current.status == TaskStatus.completed;
+          final bool inProgress = current.status == TaskStatus.inProgress;
+          if (!inProgress) return const SizedBox.shrink();
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: FilledButton(
-                        onPressed: completed
-                            ? null
-                            : () => _startTimer(context, current),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: brand.primaryAction,
-                          foregroundColor: brand.onPrimaryAction,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: context.radius.lg,
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: SizedBox(
+                          height: 48,
+                          child: FilledButton(
+                            onPressed: () => _startTimer(context, current),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: brand.primaryAction,
+                              foregroundColor: brand.onPrimaryAction,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: context.radius.lg,
+                              ),
+                              textStyle: context.typo.title1Bold,
+                            ),
+                            child: Text(l10n.startTimer),
                           ),
-                          textStyle: context.typo.title1Bold,
                         ),
-                        child: Text(l10n.startTimer),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: OutlinedButton(
-                        onPressed: completed
-                            ? null
-                            : () => _markDone(context, current),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: brand.primaryAction,
-                          side: BorderSide(color: brand.primaryAction),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: context.radius.lg,
+                      const SizedBox(width: 20),
+                      Expanded(
+                        child: SizedBox(
+                          height: 48,
+                          child: OutlinedButton(
+                            onPressed: () => _markDone(context, current),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: brand.primaryAction,
+                              side: BorderSide(color: brand.primaryAction),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: context.radius.lg,
+                              ),
+                              textStyle: context.typo.title1Bold,
+                            ),
+                            child: Text(l10n.markDone),
                           ),
-                          textStyle: context.typo.title1Bold,
                         ),
-                        child: Text(l10n.markDone),
                       ),
-                    ),
+                    ],
                   ),
+                  if (inProgress) ...<Widget>[
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: () => context
+                          .read<TaskListCubit>()
+                          .changeTaskStatus(current, TaskStatus.pending),
+                      icon: const Icon(Icons.undo_rounded, size: 18),
+                      label: Text(l10n.returnToPending),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -199,11 +238,20 @@ class TaskDetailsPage extends StatelessWidget {
                   TaskDetailInfoCard(task: current, localeName: localeName),
                   const SizedBox(height: 16),
                   Center(
-                    child: TextButton.icon(
-                      onPressed: () => _openEdit(context, current),
-                      icon: const Icon(Icons.edit_outlined),
-                      label: Text(l10n.editTask),
-                    ),
+                    child: current.status == TaskStatus.completed
+                        ? TextButton.icon(
+                            onPressed: () => _confirmDelete(context, current),
+                            icon: const Icon(Icons.delete_outline),
+                            label: Text(l10n.deleteTaskAction),
+                            style: TextButton.styleFrom(
+                              foregroundColor: brand.destructiveText,
+                            ),
+                          )
+                        : TextButton.icon(
+                            onPressed: () => _openEdit(context, current),
+                            icon: const Icon(Icons.edit_outlined),
+                            label: Text(l10n.editTask),
+                          ),
                   ),
                 ],
               );

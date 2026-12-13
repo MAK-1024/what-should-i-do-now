@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:wsidappp/core/config/app_config.dart';
 import 'package:wsidappp/core/constants/supabase_tables.dart';
 import 'package:wsidappp/core/errors/failure.dart';
 import 'package:wsidappp/core/errors/supabase_error_handler.dart';
@@ -9,12 +12,25 @@ import 'package:wsidappp/features/auth/domain/entities/sign_up_result.dart';
 import 'package:wsidappp/features/auth/domain/entities/user_profile.dart';
 import 'package:wsidappp/features/auth/domain/repositories/auth_repository.dart';
 
+/// Token bundle returned by a native Google sign-in flow.
+typedef GoogleTokenFetcher =
+    Future<({String idToken, String? accessToken, String? displayName})?>
+        Function();
+
 /// Supabase-backed implementation of [AuthRepository].
 @LazySingleton(as: AuthRepository)
 class AuthRepositoryImpl implements AuthRepository {
-  const AuthRepositoryImpl(this._supabase);
+  const AuthRepositoryImpl(this._supabase) : _googleTokenFetcher = null;
+
+  @visibleForTesting
+  const AuthRepositoryImpl.forTest(
+    this._supabase, [
+    this._googleTokenFetcher,
+  ]);
 
   final SupabaseClient _supabase;
+  final GoogleTokenFetcher? _googleTokenFetcher;
+  static bool _googleInitialized = false;
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -23,37 +39,56 @@ class AuthRepositoryImpl implements AuthRepository {
   /// Uses `.maybeSingle()` so a missing `public.profiles` row does not throw
   /// `PGRST116`; when absent, upserts a default profile row from the current
   /// auth user metadata (or returns a fallback [UserProfile]).
-  Future<UserProfile> _fetchProfile(String userId, {User? authUser}) async {
+  Future<UserProfile> _fetchProfile(
+    String userId, {
+    User? authUser,
+    String? googleDisplayName,
+  }) async {
     final User? user = authUser ?? _supabase.auth.currentUser;
     final data = await _supabase
         .from(SupabaseTables.profiles)
         .select()
         .eq('id', userId)
         .maybeSingle();
+    final String? metaAvatar = _resolveAvatarUrl(user);
+
     if (data != null) {
       final UserProfile parsed = UserProfile.fromJson(data);
-      final String resolvedName = parsed.displayName.trim().isNotEmpty
-          ? parsed.displayName
-          : _resolveDisplayName(user);
-      final String? metaAvatar =
-          user?.userMetadata?['avatar_url']?.toString().trim();
+      final String storedName = parsed.displayName.trim();
+      final bool needsNameSync = _isPlaceholderName(storedName);
+      final String resolvedName = needsNameSync
+          ? _resolveDisplayName(user, googleDisplayName: googleDisplayName)
+          : storedName;
+      final String? storedAvatar = parsed.avatarUrl?.trim();
+      final bool needsAvatarSync =
+          (storedAvatar == null || storedAvatar.isEmpty) && metaAvatar != null;
       final String? resolvedAvatar =
-          (parsed.avatarUrl != null && parsed.avatarUrl!.trim().isNotEmpty)
-              ? parsed.avatarUrl
-              : (metaAvatar != null && metaAvatar.isNotEmpty
-                  ? metaAvatar
-                  : null);
+          (storedAvatar != null && storedAvatar.isNotEmpty)
+              ? storedAvatar
+              : metaAvatar;
+
+      if ((needsNameSync && !_isPlaceholderName(resolvedName)) ||
+          needsAvatarSync) {
+        try {
+          await _supabase.from(SupabaseTables.profiles).upsert(
+            <String, dynamic>{
+              'id': userId,
+              'display_name': resolvedName,
+              'avatar_url': ?resolvedAvatar,
+            },
+            onConflict: 'id',
+          );
+        } catch (_) {}
+      }
+
       return parsed.copyWith(
         displayName: resolvedName,
         avatarUrl: resolvedAvatar,
       );
     }
 
-    final String displayName = _resolveDisplayName(user);
-    final String? metaAvatar =
-        user?.userMetadata?['avatar_url']?.toString().trim();
-    final String? avatarUrl =
-        metaAvatar != null && metaAvatar.isNotEmpty ? metaAvatar : null;
+    final String displayName =
+        _resolveDisplayName(user, googleDisplayName: googleDisplayName);
     try {
       final Map<String, dynamic>? inserted = await _supabase
           .from(SupabaseTables.profiles)
@@ -61,7 +96,7 @@ class AuthRepositoryImpl implements AuthRepository {
             <String, dynamic>{
               'id': userId,
               'display_name': displayName,
-              'avatar_url': ?avatarUrl,
+              'avatar_url': ?metaAvatar,
             },
             onConflict: 'id',
           )
@@ -74,18 +109,36 @@ class AuthRepositoryImpl implements AuthRepository {
     return UserProfile(
       id: userId,
       displayName: displayName,
-      avatarUrl: avatarUrl,
+      avatarUrl: metaAvatar,
       createdAt: DateTime.tryParse(user?.createdAt ?? '') ??
           DateTime.now().toUtc(),
     );
   }
 
-  String _resolveDisplayName(User? user) {
+  static bool _isPlaceholderName(String? name) {
+    final String trimmed = name?.trim() ?? '';
+    return trimmed.isEmpty || trimmed.toLowerCase() == 'user';
+  }
+
+  String? _resolveAvatarUrl(User? user) {
     final Map<String, dynamic>? meta = user?.userMetadata;
-    final String? metaName =
-        (meta?['display_name'] ?? meta?['full_name'])?.toString().trim();
-    if (metaName != null && metaName.isNotEmpty) {
-      return metaName;
+    final String? raw =
+        (meta?['avatar_url'] ?? meta?['picture'])?.toString().trim();
+    return (raw != null && raw.isNotEmpty) ? raw : null;
+  }
+
+  String _resolveDisplayName(User? user, {String? googleDisplayName}) {
+    final Map<String, dynamic>? meta = user?.userMetadata;
+    for (final Object? candidate in <Object?>[
+      meta?['full_name'],
+      meta?['name'],
+      meta?['display_name'],
+      googleDisplayName,
+    ]) {
+      final String? text = candidate?.toString().trim();
+      if (text != null && text.isNotEmpty && text.toLowerCase() != 'user') {
+        return text;
+      }
     }
     final String? email = user?.email;
     if (email != null && email.contains('@')) {
@@ -241,6 +294,68 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Either<Failure, void>> verifyRecoveryOtp({
+    required String email,
+    required String code,
+  }) async {
+    try {
+      final verifyResponse = await _supabase.auth.verifyOTP(
+        email: email,
+        token: code,
+        type: OtpType.recovery,
+      );
+      final Session? session =
+          verifyResponse.session ?? _supabase.auth.currentSession;
+      final User? user = verifyResponse.user ?? _supabase.auth.currentUser;
+      if (user == null || session == null) {
+        return left(
+          const AuthFailure(
+            message: 'Verification failed: no active recovery session.',
+          ),
+        );
+      }
+      return right(null);
+    } on AuthException catch (e) {
+      return left(handleSupabaseError(e));
+    } on FormatException catch (e) {
+      return left(handleSupabaseError(e));
+    } on http.ClientException catch (e) {
+      return left(handleSupabaseError(e));
+    } catch (e) {
+      return left(handleSupabaseError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserProfile>> updateRecoveredPassword({
+    required String newPassword,
+  }) async {
+    try {
+      final updateResponse = await _supabase.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+      final user = updateResponse.user ?? _supabase.auth.currentUser;
+      if (user == null) {
+        return left(
+          const AuthFailure(
+            message: 'Password reset failed: no active session.',
+          ),
+        );
+      }
+      final profile = await _fetchProfile(user.id, authUser: user);
+      return right(profile);
+    } on AuthException catch (e) {
+      return left(handleSupabaseError(e));
+    } on FormatException catch (e) {
+      return left(handleSupabaseError(e));
+    } on http.ClientException catch (e) {
+      return left(handleSupabaseError(e));
+    } catch (e) {
+      return left(handleSupabaseError(e));
+    }
+  }
+
+  @override
   Future<Either<Failure, UserProfile>> resetPasswordWithOtp({
     required String email,
     required String code,
@@ -326,8 +441,127 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Either<Failure, UserProfile>> signInWithGoogle() async {
+    try {
+      if (kIsWeb && _googleTokenFetcher == null) {
+        await _supabase.auth.signInWithOAuth(
+          OAuthProvider.google,
+          redirectTo: Uri.base.origin,
+        );
+        final User? current = _supabase.auth.currentUser;
+        if (current != null) {
+          final UserProfile profile = await _fetchProfile(
+            current.id,
+            authUser: current,
+          );
+          return right(profile);
+        }
+        return left(
+          const AuthFailure(
+            message: 'Google sign-in redirected.',
+            errorCode: AppErrorCode.googleSignInCancelled,
+          ),
+        );
+      }
+
+      final ({String idToken, String? accessToken, String? displayName})?
+          tokens = _googleTokenFetcher != null
+              ? await _googleTokenFetcher()
+              : await _authenticateNativeGoogle();
+      if (tokens == null) {
+        return left(
+          const AuthFailure(
+            message: 'Google sign-in was cancelled.',
+            errorCode: AppErrorCode.googleSignInCancelled,
+          ),
+        );
+      }
+
+      final AuthResponse response = await _supabase.auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: tokens.idToken,
+        accessToken: tokens.accessToken,
+      );
+      final User? user = response.user ?? _supabase.auth.currentUser;
+      if (user == null) {
+        return left(
+          const AuthFailure(
+            message: 'Could not complete Google sign-in.',
+            errorCode: AppErrorCode.googleSignInFailed,
+          ),
+        );
+      }
+      final UserProfile profile = await _fetchProfile(
+        user.id,
+        authUser: user,
+        googleDisplayName: tokens.displayName,
+      );
+      return right(profile);
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return left(
+          const AuthFailure(
+            message: 'Google sign-in was cancelled.',
+            errorCode: AppErrorCode.googleSignInCancelled,
+          ),
+        );
+      }
+      return left(
+        const AuthFailure(
+          message: 'Could not complete Google sign-in.',
+          errorCode: AppErrorCode.googleSignInFailed,
+        ),
+      );
+    } on AuthException catch (e) {
+      return left(handleSupabaseError(e));
+    } on FormatException catch (e) {
+      return left(handleSupabaseError(e));
+    } on http.ClientException catch (e) {
+      return left(handleSupabaseError(e));
+    } catch (e) {
+      return left(handleSupabaseError(e));
+    }
+  }
+
+  Future<({String idToken, String? accessToken, String? displayName})?>
+      _authenticateNativeGoogle() async {
+    final GoogleSignIn signIn = GoogleSignIn.instance;
+    if (!_googleInitialized) {
+      final String webClientId = AppConfig.googleWebClientId.trim();
+      await signIn.initialize(
+        serverClientId: webClientId.isEmpty ? null : webClientId,
+      );
+      _googleInitialized = true;
+    }
+
+    const List<String> scopes = <String>['email', 'profile'];
+    final GoogleSignInAccount account = await signIn.authenticate(
+      scopeHint: scopes,
+    );
+    final String? idToken = account.authentication.idToken;
+    if (idToken == null || idToken.isEmpty) {
+      throw const AuthFailure(
+        message: 'Missing Google ID token.',
+        errorCode: AppErrorCode.googleSignInFailed,
+      );
+    }
+    final GoogleSignInClientAuthorization? authz =
+        await account.authorizationClient.authorizationForScopes(scopes);
+    return (
+      idToken: idToken,
+      accessToken: authz?.accessToken,
+      displayName: account.displayName,
+    );
+  }
+
+  @override
   Future<Either<Failure, void>> signOut() async {
     try {
+      if (!kIsWeb && _googleInitialized) {
+        try {
+          await GoogleSignIn.instance.signOut();
+        } catch (_) {}
+      }
       await _supabase.auth.signOut();
       return right(null);
     } catch (e) {

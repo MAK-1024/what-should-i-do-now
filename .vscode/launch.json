@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "wsidappp (Debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=GOOGLE_WEB_CLIENT_ID=547752633306-b6uhksvpj5r1uiiojq5kff8h50is1cbu.apps.googleusercontent.com"
+      ]
+    },
+    {
+      "name": "wsidappp (Release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "args": [
+        "--dart-define=GOOGLE_WEB_CLIENT_ID=547752633306-b6uhksvpj5r1uiiojq5kff8h50is1cbu.apps.googleusercontent.com"
+      ]
+    }
+  ]
+}

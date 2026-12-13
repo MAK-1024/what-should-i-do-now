@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:wsidappp/config/routes/route_list.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
+import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_cubit.dart';
+import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_state.dart';
 import 'package:wsidappp/shared/widgets/wsid_icon_button.dart';
 
 enum WsidAppBarVariant { logo, main, sub }
@@ -66,6 +69,25 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
     router.push(RouteList.profile);
   }
 
+  void _openStreakCalendar(BuildContext context) {
+    final GoRouter? router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    final String currentLocation =
+        router.routerDelegate.currentConfiguration.uri.path;
+    if (currentLocation == RouteList.streakCalendar) return;
+    router.push(RouteList.streakCalendar);
+  }
+
+  int? _tryReadStreak(BuildContext context) {
+    try {
+      final StreakStatsState state = context.watch<StreakStatsCubit>().state;
+      if (state is StreakStatsLoaded) return state.stats.currentStreak;
+      return 0;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Size get preferredSize {
     final view = WidgetsBinding.instance.platformDispatcher.implicitView;
@@ -83,6 +105,7 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
     final isSub = variant == WsidAppBarVariant.sub;
     final iconColor = dark ? Colors.white : theme.colorScheme.primary;
     final lightIcons = dark || theme.brightness == Brightness.dark;
+    final int? currentStreak = isSub ? null : _tryReadStreak(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value:
@@ -140,6 +163,12 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
                           ),
                         ),
                 ),
+                if (!isSub && currentStreak != null)
+                  _AppBarStreakPill(
+                    streak: currentStreak,
+                    isDark: lightIcons,
+                    onTap: () => _openStreakCalendar(context),
+                  ),
                 WsidIconButton(
                   svgAsset: AppAssets.navProfile,
                   foregroundColor: iconColor,
@@ -210,4 +239,65 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize =>
       Size.fromHeight(toolbarHeight + (bottom?.preferredSize.height ?? 0.0));
+}
+
+class _AppBarStreakPill extends StatelessWidget {
+  const _AppBarStreakPill({
+    required this.streak,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  final int streak;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  static const Color _flameOrange = Color(0xFFFF6B35);
+
+  @override
+  Widget build(BuildContext context) {
+    final Color bg = isDark
+        ? _flameOrange.withValues(alpha: 0.16)
+        : _flameOrange.withValues(alpha: 0.12);
+    final Color border = _flameOrange.withValues(alpha: isDark ? 0.35 : 0.28);
+    final Color textColor = isDark ? Colors.white : const Color(0xFF1E293B);
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 4),
+      child: Material(
+        color: bg,
+        shape: StadiumBorder(side: BorderSide(color: border)),
+        child: InkWell(
+          key: const ValueKey<String>('appbar-streak-pill'),
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Icon(
+                  Icons.local_fire_department_rounded,
+                  color: _flameOrange,
+                  size: 18,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '$streak',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: textColor,
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures(),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

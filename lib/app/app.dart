@@ -8,6 +8,7 @@ import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/network/network_cubit.dart';
 import 'package:wsidappp/core/settings/app_settings_cubit.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_cubit.dart';
 import 'package:wsidappp/shared/widgets/network_connection_barrier.dart';
 
 class WhatShouldIDoApp extends StatelessWidget {
@@ -25,6 +26,9 @@ class WhatShouldIDoApp extends StatelessWidget {
         ),
         BlocProvider<NetworkCubit>(
           create: (_) => getIt<NetworkCubit>()..init(),
+        ),
+        BlocProvider<StreakStatsCubit>(
+          create: (_) => getIt<StreakStatsCubit>()..loadStats(),
         ),
       ],
       child: BlocBuilder<AppSettingsCubit, AppSettingsState>(

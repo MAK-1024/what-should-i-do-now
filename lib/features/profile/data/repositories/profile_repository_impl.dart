@@ -126,8 +126,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
         UserAttributes(data: <String, dynamic>{'avatar_url': cacheBustedUrl}),
       );
 
-      final String? existingName =
-          currentUser?.userMetadata?['display_name']?.toString().trim();
+      final String? existingName = (currentUser?.userMetadata?['display_name'] ??
+              currentUser?.userMetadata?['full_name'] ??
+              currentUser?.userMetadata?['name'])
+          ?.toString()
+          .trim();
       final Map<String, dynamic> row = <String, dynamic>{
         'id': userId,
         if (existingName != null && existingName.isNotEmpty)

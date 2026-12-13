@@ -20,6 +20,14 @@ class TaskDetailInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final String created = DateFormat.yMMMd(localeName).format(task.createdAt);
+    final bool isCompleted = task.status == TaskStatus.completed;
+    final String? completedOn = isCompleted && task.completedAt != null
+        ? DateFormat.yMMMd(localeName).format(task.completedAt!)
+        : null;
+    final String? completedIn =
+        isCompleted && task.completedDurationSeconds != null
+            ? l10n.formatCompletedDuration(task.completedDurationSeconds!)
+            : null;
 
     return BrandSurfaceCard(
       child: Column(
@@ -29,6 +37,18 @@ class TaskDetailInfoCard extends StatelessWidget {
             value: created,
             showDivider: true,
           ),
+          if (completedOn != null)
+            _InfoRow(
+              label: l10n.completedOn,
+              value: completedOn,
+              showDivider: true,
+            ),
+          if (completedIn != null)
+            _InfoRow(
+              label: l10n.completedIn,
+              value: completedIn,
+              showDivider: true,
+            ),
           _InfoRow(
             label: l10n.priority,
             value: task.priority.chipLabel(l10n),

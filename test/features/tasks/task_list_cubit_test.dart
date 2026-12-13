@@ -48,6 +48,7 @@ class _FakeTaskRepository implements TaskRepository {
     TaskPriority priority = TaskPriority.medium,
     int? estimatedDuration,
     String? link,
+    RepeatInterval repeatInterval = RepeatInterval.none,
   }) async {
     if (failCreation) {
       return left(const ServerFailure(message: 'Could not create task'));
@@ -69,7 +70,10 @@ class _FakeTaskRepository implements TaskRepository {
       right(_sampleTask.copyWith(status: TaskStatus.inProgress));
 
   @override
-  Future<Either<Failure, Task>> completeTask(String taskId) async =>
+  Future<Either<Failure, Task>> completeTask(
+    String taskId, {
+    int? completedDurationSeconds,
+  }) async =>
       right(_sampleTask.copyWith(status: TaskStatus.completed));
 
   @override

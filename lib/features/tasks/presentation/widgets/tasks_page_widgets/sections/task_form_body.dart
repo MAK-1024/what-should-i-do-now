@@ -25,6 +25,8 @@ class TaskFormBody extends StatelessWidget {
     required this.onCategorySelected,
     required this.onPrioritySelected,
     required this.onDurationSelected,
+    this.selectedRepeatInterval = RepeatInterval.none,
+    this.onRepeatIntervalSelected,
     this.showLinkClear = false,
     this.onLinkClear,
     this.titleValidator,
@@ -36,9 +38,11 @@ class TaskFormBody extends StatelessWidget {
   final String? selectedCategoryId;
   final TaskPriority selectedPriority;
   final int? selectedDurationMinutes;
+  final RepeatInterval selectedRepeatInterval;
   final ValueChanged<String> onCategorySelected;
   final ValueChanged<TaskPriority> onPrioritySelected;
   final ValueChanged<int?> onDurationSelected;
+  final ValueChanged<RepeatInterval>? onRepeatIntervalSelected;
   final bool showLinkClear;
   final VoidCallback? onLinkClear;
   final String? Function(String?)? titleValidator;
@@ -64,6 +68,14 @@ class TaskFormBody extends StatelessWidget {
 
   String _durationLabel(AppLocalizations l10n, int minutes) =>
       minutes == 60 ? l10n.durationOneHour : l10n.durationPreset(minutes);
+
+  String _repeatLabel(AppLocalizations l10n, RepeatInterval interval) =>
+      switch (interval) {
+        RepeatInterval.none => l10n.repeatNone,
+        RepeatInterval.daily => l10n.repeatDaily,
+        RepeatInterval.weekly => l10n.repeatWeekly,
+        RepeatInterval.monthly => l10n.repeatMonthly,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -161,6 +173,23 @@ class TaskFormBody extends StatelessWidget {
                 ],
               ),
             ),
+            if (onRepeatIntervalSelected != null) ...<Widget>[
+              const SizedBox(height: 16),
+              _ChipSection(
+                title: l10n.repeat,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: RepeatInterval.values.map((RepeatInterval interval) {
+                    return TaskSelectionChip(
+                      label: _repeatLabel(l10n, interval),
+                      selected: interval == selectedRepeatInterval,
+                      onTap: () => onRepeatIntervalSelected!(interval),
+                    );
+                  }).toList(growable: false),
+                ),
+              ),
+            ],
           ],
         );
       },

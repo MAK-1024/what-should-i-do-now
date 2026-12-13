@@ -18,6 +18,7 @@ class CreateTaskUseCase {
     TaskPriority priority = TaskPriority.medium,
     int? estimatedDuration,
     String? link,
+    RepeatInterval repeatInterval = RepeatInterval.none,
   }) =>
       _repository.createTask(
         categoryId: categoryId,
@@ -26,5 +27,6 @@ class CreateTaskUseCase {
         priority: priority,
         estimatedDuration: estimatedDuration,
         link: link,
+        repeatInterval: repeatInterval,
       );
 }

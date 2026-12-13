@@ -81,6 +81,7 @@ class TaskListCubit extends Cubit<TaskListState> {
     TaskPriority priority = TaskPriority.medium,
     int? estimatedDuration,
     String? link,
+    RepeatInterval repeatInterval = RepeatInterval.none,
   }) async {
     final Either<Failure, Task> result = await _createTaskUseCase(
       categoryId: categoryId,
@@ -89,6 +90,7 @@ class TaskListCubit extends Cubit<TaskListState> {
       priority: priority,
       estimatedDuration: estimatedDuration,
       link: link,
+      repeatInterval: repeatInterval,
     );
     return _handleMutationResult(result);
   }
@@ -101,7 +103,11 @@ class TaskListCubit extends Cubit<TaskListState> {
 
   /// Moves [task] to [newStatus] using the lifecycle use case that matches the
   /// transition. Only one task may be in progress at a time.
-  Future<bool> changeTaskStatus(Task task, TaskStatus newStatus) async {
+  Future<bool> changeTaskStatus(
+    Task task,
+    TaskStatus newStatus, {
+    int? completedDurationSeconds,
+  }) async {
     if (task.status == newStatus) return true;
 
     if (newStatus == TaskStatus.inProgress && _hasOtherActiveTask(task.id)) {
@@ -114,7 +120,10 @@ class TaskListCubit extends Cubit<TaskListState> {
 
     final Either<Failure, Task> result = switch (newStatus) {
       TaskStatus.inProgress => await _takeTaskUseCase(task.id),
-      TaskStatus.completed => await _completeTaskUseCase(task.id),
+      TaskStatus.completed => await _completeTaskUseCase(
+          task.id,
+          completedDurationSeconds: completedDurationSeconds,
+        ),
       TaskStatus.pending => await _returnTaskToPoolUseCase(task.id),
       TaskStatus.archived =>
         await _updateTaskUseCase(task.copyWith(status: TaskStatus.archived)),

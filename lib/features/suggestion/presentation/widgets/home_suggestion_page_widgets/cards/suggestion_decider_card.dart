@@ -24,6 +24,7 @@ class SuggestionDeciderCard extends StatefulWidget {
     this.categoryNames = const <String, String>{},
     this.categoriesById = const <String, Category>{},
     required this.onDoIt,
+    this.onMarkDone,
     required this.onRollAgain,
   });
 
@@ -32,6 +33,7 @@ class SuggestionDeciderCard extends StatefulWidget {
   final Map<String, String> categoryNames;
   final Map<String, Category> categoriesById;
   final ValueChanged<Task> onDoIt;
+  final ValueChanged<Task>? onMarkDone;
   final VoidCallback onRollAgain;
 
   @override
@@ -167,6 +169,9 @@ class _SuggestionDeciderCardState extends State<SuggestionDeciderCard> {
                   categoryIcon: winnerIcon,
                   categoryColor: winnerColor,
                   onDoIt: () => widget.onDoIt(winner),
+                  onMarkDone: widget.onMarkDone != null
+                      ? () => widget.onMarkDone!(winner)
+                      : null,
                   onRollAgain: widget.onRollAgain,
                 ),
         ),
@@ -268,6 +273,7 @@ class _RevealedContent extends StatelessWidget {
     this.categoryIcon,
     this.categoryColor,
     required this.onDoIt,
+    this.onMarkDone,
     required this.onRollAgain,
   });
 
@@ -276,6 +282,7 @@ class _RevealedContent extends StatelessWidget {
   final IconData? categoryIcon;
   final Color? categoryColor;
   final VoidCallback onDoIt;
+  final VoidCallback? onMarkDone;
   final VoidCallback onRollAgain;
 
   Future<void> _openLink(BuildContext context, String url) async {
@@ -339,31 +346,72 @@ class _RevealedContent extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 24),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: WsidButton(
-                onPressed: onDoIt,
-                label: l10n.startNow,
-                icon: Icons.sentiment_satisfied_alt,
-                iconOnLeading: false,
-                variant: WsidButtonVariant.primary,
-                size: WsidButtonSize.medium,
+        if (task.status == TaskStatus.inProgress) ...<Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: WsidButton(
+                  onPressed: onDoIt,
+                  label: l10n.startTimer,
+                  icon: Icons.timer_outlined,
+                  iconOnLeading: false,
+                  variant: WsidButtonVariant.primary,
+                  size: WsidButtonSize.medium,
+                ),
               ),
+              if (onMarkDone != null) ...<Widget>[
+                const SizedBox(width: 12),
+                Expanded(
+                  child: WsidButton(
+                    onPressed: onMarkDone,
+                    label: l10n.markDone,
+                    icon: Icons.check_rounded,
+                    iconOnLeading: false,
+                    variant: WsidButtonVariant.outlined,
+                    size: WsidButtonSize.medium,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: WsidButton(
+              onPressed: onRollAgain,
+              label: l10n.pickAnother,
+              icon: Icons.sync_rounded,
+              iconOnLeading: false,
+              variant: WsidButtonVariant.outlined,
+              size: WsidButtonSize.medium,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: WsidButton(
-                onPressed: onRollAgain,
-                label: l10n.pickAnother,
-                icon: Icons.sync_rounded,
-                iconOnLeading: false,
-                variant: WsidButtonVariant.outlined,
-                size: WsidButtonSize.medium,
+          ),
+        ] else
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: WsidButton(
+                  onPressed: onDoIt,
+                  label: l10n.startNow,
+                  icon: Icons.sentiment_satisfied_alt,
+                  iconOnLeading: false,
+                  variant: WsidButtonVariant.primary,
+                  size: WsidButtonSize.medium,
+                ),
               ),
-            ),
-          ],
-        ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: WsidButton(
+                  onPressed: onRollAgain,
+                  label: l10n.pickAnother,
+                  icon: Icons.sync_rounded,
+                  iconOnLeading: false,
+                  variant: WsidButtonVariant.outlined,
+                  size: WsidButtonSize.medium,
+                ),
+              ),
+            ],
+          ),
       ],
     )
         .animate()

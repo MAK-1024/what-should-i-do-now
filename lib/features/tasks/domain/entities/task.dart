@@ -23,6 +23,15 @@ enum TaskStatus {
   archived,
 }
 
+/// Recurrence cadence for habit/recurring tasks.
+@JsonEnum()
+enum RepeatInterval {
+  none,
+  daily,
+  weekly,
+  monthly,
+}
+
 // ── Entity ─────────────────────────────────────────────────────────────────
 
 /// Immutable domain entity representing a single actionable task.
@@ -40,7 +49,12 @@ abstract class Task with _$Task {
     @JsonKey(name: 'estimated_duration') int? estimatedDuration,
     String? link,
     @Default(TaskStatus.pending) TaskStatus status,
+    @JsonKey(name: 'repeat_interval')
+    @Default(RepeatInterval.none)
+    RepeatInterval repeatInterval,
+    @JsonKey(name: 'next_due_at') DateTime? nextDueAt,
     @JsonKey(name: 'completed_at') DateTime? completedAt,
+    @JsonKey(name: 'completed_duration_seconds') int? completedDurationSeconds,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
   }) = _Task;

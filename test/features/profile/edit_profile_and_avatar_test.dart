@@ -17,6 +17,7 @@ import 'package:wsidappp/features/profile/domain/usecases/delete_account_use_cas
 import 'package:wsidappp/features/profile/domain/usecases/update_profile_use_case.dart';
 import 'package:wsidappp/features/profile/domain/usecases/upload_avatar_use_case.dart';
 import 'package:wsidappp/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:wsidappp/features/profile/presentation/pages/change_password_page.dart';
 import 'package:wsidappp/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:wsidappp/features/profile/presentation/widgets/profile_page_widgets/dialogs/choose_avatar_sheet.dart';
 
@@ -137,6 +138,52 @@ void main() {
     expect(profileRepo.lastUpdatedName, equals('Sam'));
     expect(profileRepo.lastUpdatedAvatarUrl, equals(AppAssets.mascotBlue));
     expect(find.text('Profile updated'), findsOneWidget);
+    await profileCubit.close();
+  });
+
+  testWidgets(
+      'EditProfilePage shows Change Password tile when email provider and navigates to ChangePasswordPage',
+      (WidgetTester tester) async {
+    final _FakeProfileRepository profileRepo = _FakeProfileRepository();
+    final ProfileCubit profileCubit = ProfileCubit(
+      GetCurrentProfileUseCase(_FakeAuthRepository()),
+      UpdateProfileUseCase(profileRepo),
+      DeleteAccountUseCase(profileRepo),
+      UploadAvatarUseCase(profileRepo),
+    );
+    await profileCubit.loadProfile();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildLightTheme(),
+        locale: const Locale('en'),
+        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<ProfileCubit>.value(
+          value: profileCubit,
+          child: EditProfilePage(
+            profile: UserProfile(
+              id: 'u-1',
+              displayName: 'Alex',
+              createdAt: DateTime.utc(2026),
+            ),
+            showPasswordSection: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('change password'), findsOneWidget);
+    await tester.tap(find.text('change password'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ChangePasswordPage), findsOneWidget);
     await profileCubit.close();
   });
 }

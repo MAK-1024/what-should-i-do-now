@@ -20,6 +20,7 @@ class WsidTaskRow extends StatelessWidget {
     required this.onTap,
     this.categoryForegroundColor,
     this.durationLabel,
+    this.repeatLabel,
     this.variant = WsidTaskRowVariant.defaultRow,
   });
 
@@ -29,6 +30,7 @@ class WsidTaskRow extends StatelessWidget {
   final Color? categoryForegroundColor;
   final IconData categoryIcon;
   final String? durationLabel;
+  final String? repeatLabel;
   final VoidCallback onTap;
   final WsidTaskRowVariant variant;
 
@@ -110,6 +112,22 @@ class WsidTaskRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: context.typo.caption.copyWith(color: metaColor),
+                      ),
+                    ],
+                    if (repeatLabel != null &&
+                        repeatLabel!.isNotEmpty) ...<Widget>[
+                      const SizedBox(width: 8),
+                      Icon(Icons.repeat_rounded, size: 13, color: badgeColor),
+                      const SizedBox(width: 3),
+                      Flexible(
+                        child: Text(
+                          repeatLabel!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.typo.captionBold.copyWith(
+                            color: badgeColor,
+                          ),
+                        ),
                       ),
                     ],
                   ],

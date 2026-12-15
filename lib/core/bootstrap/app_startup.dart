@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:wsidappp/core/config/app_config.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -63,10 +64,8 @@ abstract final class AppStartup {
       }
     }
 
-    String supabaseUrl =
-        const String.fromEnvironment('SUPABASE_URL').trim();
-    String supabaseAnonKey =
-        const String.fromEnvironment('SUPABASE_ANON_KEY').trim();
+    String supabaseUrl = AppConfig.supabaseUrl.trim();
+    String supabaseAnonKey = AppConfig.supabaseAnonKey.trim();
 
     if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
       try {

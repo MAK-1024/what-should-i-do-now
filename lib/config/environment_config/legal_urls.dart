@@ -10,5 +10,5 @@ abstract final class LegalUrls {
   static const String termsOfService = 'https://wsidapp.vercel.app/terms.html';
 
   static const String supportEmail =
-      'mailto:support@wsidapp.com?subject=What%20Should%20I%20Do%3F%20Feedback';
+      'mailto:support@wsidapp.com?subject=Da%27oob%20Feedback';
 }

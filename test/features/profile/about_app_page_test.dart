@@ -47,10 +47,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('What Should I Do?'), findsOneWidget);
+    expect(find.text("Da'oob - دَؤوب"), findsOneWidget);
     expect(find.text('Version 2.4.1 (42)'), findsOneWidget);
     expect(find.text('Our Mission'), findsOneWidget);
-    expect(find.text('© 2026 What Should I Do?'), findsOneWidget);
+    expect(find.text("© 2026 Da'oob - دَؤوب"), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -60,10 +60,10 @@ void main() {
     await tester.pumpWidget(buildTestable(const Locale('ar')));
     await tester.pumpAndSettle();
 
-    expect(find.text('ماذا يجب أن أفعل؟'), findsOneWidget);
+    expect(find.text("Da'oob - دَؤوب"), findsOneWidget);
     expect(find.text('الإصدار 2.4.1 (42)'), findsOneWidget);
     expect(find.text('رسالتنا'), findsOneWidget);
-    expect(find.text('© 2026 ماذا يجب أن أفعل؟'), findsOneWidget);
+    expect(find.text("© 2026 Da'oob - دَؤوب"), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

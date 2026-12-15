@@ -1,9 +1,9 @@
 {
-    "name": "What Should I Do?",
-    "short_name": "What Should I Do?",
+    "name": "Da'oob - دَؤوب",
+    "short_name": "Da'oob - دَؤوب",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#F8F9FA",
+    "background_color": "#133C46",
     "theme_color": "#52796F",
     "description": "A focused task decider that picks your next task for you.",
     "orientation": "any",

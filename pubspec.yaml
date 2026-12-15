@@ -1,5 +1,5 @@
 name: wsidappp
-description: "What Should I Do? — A focused task decider app."
+description: "Da'oob - دَؤوب — A focused task decider app."
 publish_to: "none"
 
 version: 1.0.0+2
@@ -73,25 +73,16 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 
 flutter_launcher_icons:
-  image_path: "assets/icon/app_icon.png"
   android: true
-  image_path_android: "assets/icon/app_icon_rounded.png"
-  adaptive_icon_background: "#5B896F"
-  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
-  ios: true
-  remove_alpha_ios: true
+  ios: false
   web:
     generate: true
-    image_path: "assets/icon/app_icon_rounded.png"
-    background_color: "#F8F9FA"
+    image_path: "assets/icon/app_icon.png"
+    background_color: "#133C46"
     theme_color: "#52796F"
-  windows:
-    generate: true
-    image_path: "assets/icon/app_icon_rounded.png"
-    icon_size: 256
-  macos:
-    generate: true
-    image_path: "assets/icon/app_icon_rounded.png"
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#133C46"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
 
 flutter:
   uses-material-design: true

@@ -54,7 +54,7 @@ void main() {
     expect(find.text('time for a quick refresh!'), findsOneWidget);
     expect(
       find.text(
-        'A newer version of What Should I Do? is ready with important improvements. Please update to continue.',
+        "A newer version of Da'oob is ready with important improvements. Please update to continue.",
       ),
       findsOneWidget,
     );

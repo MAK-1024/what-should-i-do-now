@@ -21,7 +21,7 @@ Future<void> main() async {
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                'Unable to start What Should I Do?.\n$error',
+                "Unable to start Da'oob - دَؤوب.\n$error",
                 textAlign: TextAlign.center,
               ),
             ),

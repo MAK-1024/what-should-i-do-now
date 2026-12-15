@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:wsidappp/config/routes/route_list.dart';
@@ -34,7 +33,7 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   const WsidAppBar.main({
     super.key,
-    this.title = 'What Should I Do?',
+    this.title = "Da'oob",
     this.onLeadingPressed,
     this.onNotificationsPressed,
     this.onProfilePressed,
@@ -43,7 +42,7 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   const WsidAppBar.sub({
     super.key,
-    this.title = 'What Should I Do?',
+    this.title = "Da'oob",
     this.dark = false,
     this.onLeadingPressed,
     this.onNotificationsPressed,
@@ -147,10 +146,21 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
                   child: variant == WsidAppBarVariant.logo
                       ? Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: SvgPicture.asset(
-                            AppAssets.splashWordmark,
-                            height: 53,
-                            semanticsLabel: 'What Should I Do?',
+                          child: Text(
+                            Localizations.localeOf(context).languageCode == 'ar'
+                                ? 'دَؤوب'
+                                : "Da'oob",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: (theme.appBarTheme.titleTextStyle ??
+                                    theme.textTheme.titleLarge)
+                                ?.copyWith(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              color: AppColors.primary,
+                            ),
                           ),
                         )
                       : Text(

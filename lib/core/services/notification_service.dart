@@ -33,7 +33,7 @@ class NotificationService {
   static const int taskCompletedId = 2;
 
   static const String channelId = 'wsid_notifications';
-  static const String channelName = 'What Should I Do Reminders';
+  static const String channelName = "Da'oob Reminders";
   static const String channelDescription =
       'Notifications for daily reminders, active task timers, and celebrations';
 

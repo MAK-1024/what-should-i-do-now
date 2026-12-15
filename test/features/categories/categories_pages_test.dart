@@ -66,6 +66,10 @@ class _FakeCategoryRepository implements CategoryRepository {
     categories.removeWhere((Category c) => c.id == categoryId);
     return right(null);
   }
+
+  @override
+  Future<Either<Failure, List<Category>>> restoreDefaultCategories() async =>
+      right(categories);
 }
 
 class _FakeTaskRepository extends Fake implements TaskRepository {

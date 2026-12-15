@@ -13,12 +13,14 @@ class CategoryGridCard extends StatelessWidget {
     required this.taskCount,
     this.onTap,
     this.onLongPress,
+    this.onMorePressed,
   });
 
   final Category category;
   final int taskCount;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final VoidCallback? onMorePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -78,18 +80,42 @@ class CategoryGridCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: iconContainerColor,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    iconOption.icon,
-                    size: 22,
-                    color: iconAccentColor,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: iconContainerColor,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        iconOption.icon,
+                        size: 22,
+                        color: iconAccentColor,
+                      ),
+                    ),
+                    if (onMorePressed != null)
+                      IconButton(
+                        onPressed: onMorePressed,
+                        icon: Icon(
+                          Icons.more_horiz,
+                          size: 20,
+                          color: isLight
+                              ? brand.bodyText
+                              : context.colors.onSurfaceVariant,
+                        ),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 28,
+                          minHeight: 28,
+                        ),
+                        visualDensity: VisualDensity.compact,
+                        tooltip: l10n.editCategory,
+                      ),
+                  ],
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

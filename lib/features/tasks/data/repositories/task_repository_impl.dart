@@ -129,42 +129,21 @@ class TaskRepositoryImpl implements TaskRepository {
       if (data == null) {
         return left(const ServerFailure(message: 'Task not found.'));
       }
-      final Task completedTask = Task.fromJson(data);
-
-      if (completedTask.repeatInterval != RepeatInterval.none) {
-        final DateTime nextDueAt = computeNextDueAt(
-          DateTime.now().toUtc(),
-          completedTask.repeatInterval,
+      final Task updatedTask = Task.fromJson(data);
+      if (updatedTask.repeatInterval == RepeatInterval.none ||
+          updatedTask.nextDueAt == null ||
+          !updatedTask.nextDueAt!.isAfter(DateTime.now())) {
+        unawaited(_taskReminderService.cancelTaskNotification(updatedTask.id));
+      } else {
+        unawaited(
+          _taskReminderService.scheduleRecurringTaskNotification(
+            taskId: updatedTask.id,
+            taskTitle: updatedTask.title,
+            scheduledAt: updatedTask.nextDueAt!.toLocal(),
+          ),
         );
-        final nextData = await _supabase
-            .from(SupabaseTables.tasks)
-            .insert(<String, dynamic>{
-              'user_id': completedTask.userId,
-              'category_id': completedTask.categoryId,
-              'title': completedTask.title,
-              'description': completedTask.description,
-              'priority': completedTask.priority.name,
-              'estimated_duration': completedTask.estimatedDuration,
-              'link': completedTask.link,
-              'repeat_interval': completedTask.repeatInterval.name,
-              'next_due_at': nextDueAt.toIso8601String(),
-              'status': 'pending',
-            })
-            .select()
-            .maybeSingle();
-        if (nextData != null) {
-          final Task nextTask = Task.fromJson(nextData);
-          unawaited(
-            _taskReminderService.scheduleRecurringTaskNotification(
-              taskId: nextTask.id,
-              taskTitle: nextTask.title,
-              scheduledAt: nextDueAt.toLocal(),
-            ),
-          );
-        }
       }
-
-      return right(completedTask);
+      return right(updatedTask);
     } catch (e) {
       return left(handleSupabaseError(e));
     }
@@ -210,42 +189,7 @@ class TaskRepositoryImpl implements TaskRepository {
       if (data == null) {
         return left(const ServerFailure(message: 'Task not found.'));
       }
-      final Task completedTask = Task.fromJson(data);
-
-      if (completedTask.repeatInterval != RepeatInterval.none) {
-        final DateTime nextDueAt = computeNextDueAt(
-          DateTime.now().toUtc(),
-          completedTask.repeatInterval,
-        );
-        final nextData = await _supabase
-            .from(SupabaseTables.tasks)
-            .insert(<String, dynamic>{
-              'user_id': completedTask.userId,
-              'category_id': completedTask.categoryId,
-              'title': completedTask.title,
-              'description': completedTask.description,
-              'priority': completedTask.priority.name,
-              'estimated_duration': completedTask.estimatedDuration,
-              'link': completedTask.link,
-              'repeat_interval': completedTask.repeatInterval.name,
-              'next_due_at': nextDueAt.toIso8601String(),
-              'status': 'pending',
-            })
-            .select()
-            .maybeSingle();
-        if (nextData != null) {
-          final Task nextTask = Task.fromJson(nextData);
-          unawaited(
-            _taskReminderService.scheduleRecurringTaskNotification(
-              taskId: nextTask.id,
-              taskTitle: nextTask.title,
-              scheduledAt: nextDueAt.toLocal(),
-            ),
-          );
-        }
-      }
-
-      return right(completedTask);
+      return right(Task.fromJson(data));
     } catch (e) {
       return left(handleSupabaseError(e));
     }
@@ -324,42 +268,7 @@ class TaskRepositoryImpl implements TaskRepository {
       if (data == null) {
         return left(const ServerFailure(message: 'Task not found.'));
       }
-      final Task completedTask = Task.fromJson(data);
-
-      if (completedTask.repeatInterval != RepeatInterval.none) {
-        final DateTime nextDueAt = computeNextDueAt(
-          DateTime.now().toUtc(),
-          completedTask.repeatInterval,
-        );
-        final nextData = await _supabase
-            .from(SupabaseTables.tasks)
-            .insert(<String, dynamic>{
-              'user_id': completedTask.userId,
-              'category_id': completedTask.categoryId,
-              'title': completedTask.title,
-              'description': completedTask.description,
-              'priority': completedTask.priority.name,
-              'estimated_duration': completedTask.estimatedDuration,
-              'link': completedTask.link,
-              'repeat_interval': completedTask.repeatInterval.name,
-              'next_due_at': nextDueAt.toIso8601String(),
-              'status': 'pending',
-            })
-            .select()
-            .maybeSingle();
-        if (nextData != null) {
-          final Task nextTask = Task.fromJson(nextData);
-          unawaited(
-            _taskReminderService.scheduleRecurringTaskNotification(
-              taskId: nextTask.id,
-              taskTitle: nextTask.title,
-              scheduledAt: nextDueAt.toLocal(),
-            ),
-          );
-        }
-      }
-
-      return right(completedTask);
+      return right(Task.fromJson(data));
     } catch (e) {
       return left(handleSupabaseError(e));
     }

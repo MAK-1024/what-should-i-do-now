@@ -22,4 +22,8 @@ abstract interface class CategoryRepository {
 
   /// Permanently deletes the category identified by [categoryId].
   Future<Either<Failure, void>> deleteCategory(String categoryId);
+
+  /// Re-adds any missing starter/default categories for the current user
+  /// without duplicating existing ones.
+  Future<Either<Failure, List<Category>>> restoreDefaultCategories();
 }

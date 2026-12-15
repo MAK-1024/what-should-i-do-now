@@ -7,6 +7,7 @@ import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/categories/domain/usecases/create_category_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/delete_category_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/get_categories_use_case.dart';
+import 'package:wsidappp/features/categories/domain/usecases/restore_default_categories_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/update_category_use_case.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_state.dart';
 
@@ -18,6 +19,7 @@ class CategoryCubit extends Cubit<CategoryState> {
     this._deleteCategoryUseCase, [
     this._updateCategoryUseCase,
     this._authRepository,
+    this._restoreDefaultCategoriesUseCase,
   ]) : super(const CategoryState.initial()) {
     _authStateSubscription =
         _authRepository?.authStateChanges.listen((bool isAuthenticated) {
@@ -35,6 +37,7 @@ class CategoryCubit extends Cubit<CategoryState> {
   final DeleteCategoryUseCase _deleteCategoryUseCase;
   final UpdateCategoryUseCase? _updateCategoryUseCase;
   final AuthRepository? _authRepository;
+  final RestoreDefaultCategoriesUseCase? _restoreDefaultCategoriesUseCase;
   StreamSubscription<bool>? _authStateSubscription;
 
   Future<void> loadCategories() async {
@@ -122,6 +125,38 @@ class CategoryCubit extends Cubit<CategoryState> {
     await result.fold(
       (failure) async => emit(CategoryState.error(message: failure.message)),
       (_) async => loadCategories(),
+    );
+  }
+
+  Future<void> restoreDefaultCategories() async {
+    final restoreUseCase = _restoreDefaultCategoriesUseCase;
+    if (restoreUseCase == null) return;
+    final List<Category>? existingCategories = state.mapOrNull(
+      loaded: (s) => s.categories,
+    );
+    final Category? previousSelection = state.mapOrNull(
+      loaded: (s) => s.selectedCategory,
+    );
+    if (existingCategories == null) {
+      emit(const CategoryState.loading());
+    }
+    final result = await restoreUseCase();
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(CategoryState.error(message: failure.message)),
+      (categories) {
+        final Category? preservedSelection = previousSelection == null
+            ? null
+            : categories
+                .where((Category c) => c.id == previousSelection.id)
+                .firstOrNull;
+        emit(
+          CategoryState.loaded(
+            categories: categories,
+            selectedCategory: preservedSelection,
+          ),
+        );
+      },
     );
   }
 }

@@ -279,6 +279,8 @@ class AppLocalizations {
   String get noCategoriesBody => _t('noCategoriesBody');
   String deleteCategoryConfirm(String name) =>
       _t('deleteCategoryConfirm').replaceAll('{name}', name);
+  String get restoreDefaultCategories => _t('restoreDefaultCategories');
+  String get defaultCategoriesRestored => _t('defaultCategoriesRestored');
   String get chooseAColor => _t('chooseAColor');
   String get chooseAnIcon => _t('chooseAnIcon');
   String get preview => _t('preview');
@@ -712,6 +714,8 @@ class AppLocalizations {
       'noCategoriesTitle': 'No categories yet',
       'noCategoriesBody': 'Create categories to organize your tasks and streamline suggestions.',
       'deleteCategoryConfirm': 'Are you sure you want to delete "{name}"? Tasks associated with this category will not be deleted.',
+      'restoreDefaultCategories': 'Restore Default Categories',
+      'defaultCategoriesRestored': 'Default categories restored',
       'profile': 'Profile',
       'settings': 'Settings',
       'menuWelcome': 'welcome,',
@@ -1108,6 +1112,8 @@ class AppLocalizations {
       'noCategoriesTitle': 'لا توجد فئات بعد',
       'noCategoriesBody': 'أنشئ فئات لتنظيم مهامك وتحسين الاقتراحات.',
       'deleteCategoryConfirm': 'هل أنت متأكد من حذف "{name}"؟ لن يتم حذف المهام المرتبطة بهذه الفئة.',
+      'restoreDefaultCategories': 'استعادة الفئات الافتراضية',
+      'defaultCategoriesRestored': 'تمت استعادة الفئات الافتراضية',
       'categoryNameLabel': 'اسم الفئة',
       'categoryNamePlaceholder': 'اسم الفئة',
       'chooseAColor': 'اختر لوناً',
@@ -1522,6 +1528,8 @@ class AppLocalizations {
       'noCategoriesTitle': 'Nessuna categoria',
       'noCategoriesBody': 'Crea categorie per organizzare le tue attività e migliorare i suggerimenti.',
       'deleteCategoryConfirm': 'Vuoi davvero eliminare "{name}"? Le attività associate a questa categoria non verranno eliminate.',
+      'restoreDefaultCategories': 'Ripristina categorie predefinite',
+      'defaultCategoriesRestored': 'Categorie predefinite ripristinate',
       'categoryNameLabel': 'nome categoria',
       'categoryNamePlaceholder': 'nome categoria',
       'chooseAColor': 'scegli un colore',

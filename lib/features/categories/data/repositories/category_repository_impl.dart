@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:wsidappp/core/constants/supabase_tables.dart';
 import 'package:wsidappp/core/errors/failure.dart';
@@ -9,12 +10,15 @@ import 'package:wsidappp/features/categories/domain/repositories/category_reposi
 
 @LazySingleton(as: CategoryRepository)
 class CategoryRepositoryImpl implements CategoryRepository {
-  const CategoryRepositoryImpl(this._supabase);
+  const CategoryRepositoryImpl(this._supabase, [this._prefs]);
 
   final SupabaseClient _supabase;
+  final SharedPreferences? _prefs;
+
+  static const String _seededKeyPrefix = 'categories_seeded_';
 
   static const List<({String suffix, String name, String color, String icon})>
-      _defaultCategories =
+      defaultCategories =
       <({String suffix, String name, String color, String icon})>[
     (
       suffix: '000000000001',
@@ -40,6 +44,12 @@ class CategoryRepositoryImpl implements CategoryRepository {
       color: '#41614F',
       icon: 'school',
     ),
+    (
+      suffix: '000000000005',
+      name: 'YouTube',
+      color: '#FF8A80',
+      icon: 'youtube',
+    ),
   ];
 
   Future<List<Category>> _fetchCategories() async {
@@ -62,8 +72,8 @@ class CategoryRepositoryImpl implements CategoryRepository {
     return '00000000-0000-4000-8000-$suffix';
   }
 
-  Future<void> _seedDefaultCategoriesIfNeeded(String userId) async {
-    final List<Map<String, dynamic>> rows = _defaultCategories
+  Future<void> _seedDefaultCategories(String userId) async {
+    final List<Map<String, dynamic>> rows = defaultCategories
         .map(
           (item) => <String, dynamic>{
             'id': _deterministicCategoryId(userId, item.suffix),
@@ -79,14 +89,30 @@ class CategoryRepositoryImpl implements CategoryRepository {
         .upsert(rows, onConflict: 'id', ignoreDuplicates: true);
   }
 
+  Future<bool> _hasSeededCategories(String userId) async {
+    if (_prefs != null) {
+      return _prefs.getBool('$_seededKeyPrefix$userId') ?? false;
+    }
+    return false;
+  }
+
+  Future<void> _markSeededCategories(String userId) async {
+    await _prefs?.setBool('$_seededKeyPrefix$userId', true);
+  }
+
   @override
   Future<Either<Failure, List<Category>>> getCategories() async {
     try {
       List<Category> categories = await _fetchCategories();
       final User? currentUser = _supabase.auth.currentUser;
-      if (categories.isEmpty && currentUser != null) {
-        await _seedDefaultCategoriesIfNeeded(currentUser.id);
-        categories = await _fetchCategories();
+      if (currentUser != null) {
+        if (categories.isEmpty && !await _hasSeededCategories(currentUser.id)) {
+          await _seedDefaultCategories(currentUser.id);
+          await _markSeededCategories(currentUser.id);
+          categories = await _fetchCategories();
+        } else if (categories.isNotEmpty) {
+          await _markSeededCategories(currentUser.id);
+        }
       }
       return right(categories);
     } catch (e) {
@@ -149,11 +175,37 @@ class CategoryRepositoryImpl implements CategoryRepository {
   @override
   Future<Either<Failure, void>> deleteCategory(String categoryId) async {
     try {
+      final User? currentUser = _supabase.auth.currentUser;
+      var unlinkQuery = _supabase
+          .from(SupabaseTables.tasks)
+          .update(<String, dynamic>{'category_id': null})
+          .eq('category_id', categoryId);
+      if (currentUser != null) {
+        unlinkQuery = unlinkQuery.eq('user_id', currentUser.id);
+      }
+      await unlinkQuery;
+
       await _supabase
           .from(SupabaseTables.categories)
           .delete()
           .eq('id', categoryId);
       return right(null);
+    } catch (e) {
+      return left(handleSupabaseError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Category>>> restoreDefaultCategories() async {
+    try {
+      final User? currentUser = _supabase.auth.currentUser;
+      if (currentUser == null) {
+        return left(const AuthFailure(message: 'User not authenticated'));
+      }
+      await _seedDefaultCategories(currentUser.id);
+      await _markSeededCategories(currentUser.id);
+      final List<Category> categories = await _fetchCategories();
+      return right(categories);
     } catch (e) {
       return left(handleSupabaseError(e));
     }

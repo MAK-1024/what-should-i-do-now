@@ -126,6 +126,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
     CategoryCubit cubit,
   ) async {
     final l10n = context.l10n;
+    final TaskListCubit taskListCubit = context.read<TaskListCubit>();
     final bool confirmed = await WsidConfirmationDialog.show(
       context,
       title: l10n.deleteCategory,
@@ -135,7 +136,29 @@ class _CategoriesPageState extends State<CategoriesPage> {
       isDestructive: true,
       mascotAsset: AppAssets.hearbreak,
     );
-    if (confirmed) await cubit.deleteCategory(category.id);
+    if (confirmed) {
+      await cubit.deleteCategory(category.id);
+      await taskListCubit.loadTasks();
+    }
+  }
+
+  Future<void> _restoreDefaults(
+    BuildContext context,
+    CategoryCubit cubit,
+  ) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final successColor = context.brand.primaryAction;
+    await cubit.restoreDefaultCategories();
+    if (!context.mounted) return;
+    if (cubit.state.maybeMap(loaded: (_) => true, orElse: () => false)) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.defaultCategoriesRestored),
+          backgroundColor: successColor,
+        ),
+      );
+    }
   }
 
   List<Task> _activeTasks(List<Task> tasks) => tasks
@@ -246,7 +269,19 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                   return CategoryGridCard(
                                     category: category,
                                     taskCount: taskCount,
+                                    onTap: () => _showCategoryActions(
+                                      context,
+                                      category,
+                                      taskCount,
+                                      cubit,
+                                    ),
                                     onLongPress: () => _showCategoryActions(
+                                      context,
+                                      category,
+                                      taskCount,
+                                      cubit,
+                                    ),
+                                    onMorePressed: () => _showCategoryActions(
                                       context,
                                       category,
                                       taskCount,
@@ -259,6 +294,30 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                 );
                               },
                               childCount: categories.length + 1,
+                            ),
+                          ),
+                        ),
+                        SliverPadding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            20,
+                            0,
+                            20,
+                            32,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: Center(
+                              child: TextButton.icon(
+                                key: const ValueKey<String>(
+                                  'restore-default-categories-button',
+                                ),
+                                onPressed: () =>
+                                    _restoreDefaults(context, cubit),
+                                icon: const Icon(Icons.restore, size: 18),
+                                label: Text(l10n.restoreDefaultCategories),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: context.brand.primaryAction,
+                                ),
+                              ),
                             ),
                           ),
                         ),

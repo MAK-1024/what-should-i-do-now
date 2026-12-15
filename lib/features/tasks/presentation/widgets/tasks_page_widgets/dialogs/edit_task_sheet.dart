@@ -62,7 +62,7 @@ class _EditTaskSheetState extends State<EditTaskSheet> {
   late final TextEditingController _notesController =
       TextEditingController(text: widget.task.description ?? '');
 
-  late String _categoryId = widget.task.categoryId;
+  late String? _categoryId = widget.task.categoryId;
   late TaskPriority _priority = widget.task.priority;
   bool _saving = false;
   bool _saveFailed = false;

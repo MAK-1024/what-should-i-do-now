@@ -28,6 +28,13 @@ class CategoryIconOption {
 abstract final class CategoryAppearance {
   static const List<CategoryColorOption> colors = <CategoryColorOption>[
     CategoryColorOption(
+      storageHex: '#FF8A80',
+      swatchColor: Color(0xFFFF8A80),
+      iconCircleColor: Color(0xFFFFB4AE),
+      foregroundColor: Color(0xFFC62828),
+      selectedRingColor: Color(0xFFC62828),
+    ),
+    CategoryColorOption(
       storageHex: '#FFB6AD',
       swatchColor: Color(0xFFFFB6AD),
       iconCircleColor: Color(0xFFFFCEC8),
@@ -76,6 +83,7 @@ abstract final class CategoryAppearance {
     CategoryIconOption(key: 'finance', icon: Icons.account_balance_wallet_outlined),
     CategoryIconOption(key: 'hobbies', icon: Icons.palette_outlined),
     CategoryIconOption(key: 'music', icon: Icons.music_note_outlined),
+    CategoryIconOption(key: 'youtube', icon: Icons.play_circle_outline),
     CategoryIconOption(key: 'photo', icon: Icons.photo_camera_outlined),
     CategoryIconOption(key: 'daytime', icon: Icons.light_mode_outlined),
     CategoryIconOption(key: 'coffee', icon: Icons.coffee_outlined),
@@ -99,8 +107,14 @@ abstract final class CategoryAppearance {
 
   static CategoryIconOption iconForKey(String? key) {
     if (key == null || key.isEmpty) return icons[7];
+    final String normalized = switch (key) {
+      'favorite' => 'heart',
+      'school' => 'study',
+      'person' => 'social',
+      _ => key,
+    };
     for (final CategoryIconOption option in icons) {
-      if (option.key == key) return option;
+      if (option.key == normalized) return option;
     }
     return icons.first;
   }

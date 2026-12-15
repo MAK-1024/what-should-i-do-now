@@ -8,7 +8,6 @@ import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.d
 import 'package:wsidappp/features/categories/presentation/cubit/category_state.dart';
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
-import 'package:wsidappp/features/tasks/presentation/cubit/task_list_state.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_form_body.dart';
 import 'package:wsidappp/shared/widgets/wsid_button.dart';
 
@@ -49,8 +48,6 @@ class AddTaskBottomSheet extends StatefulWidget {
 }
 
 class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
-  static const int _maxPendingTasks = 2;
-
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
@@ -85,21 +82,12 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
     super.dispose();
   }
 
-  int _pendingTaskCount(TaskListState state) {
-    return state.maybeWhen(
-      loaded: (List<Task> tasks, _, _, _, _, _) =>
-          tasks.where((Task t) => t.status == TaskStatus.pending).length,
-      orElse: () => 0,
-    );
-  }
-
   String? _nullIfBlank(String value) {
     final String trimmed = value.trim();
     return trimmed.isEmpty ? null : trimmed;
   }
 
-  Future<void> _submit({required bool isLimitReached}) async {
-    if (isLimitReached) return;
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedCategoryId == null) return;
 
@@ -160,24 +148,17 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                 20,
                 bottomInset + 20,
               ),
-              child: BlocBuilder<TaskListCubit, TaskListState>(
-                builder: (BuildContext context, TaskListState taskState) {
-                  final int pendingCount = _pendingTaskCount(taskState);
-                  final bool isLimitReached = pendingCount >= _maxPendingTasks;
+              child: BlocBuilder<CategoryCubit, CategoryState>(
+                builder: (BuildContext context, CategoryState categoryState) {
+                  final List<Category> categories = categoryState.maybeWhen(
+                    loaded: (List<Category> cats, _) => cats,
+                    orElse: () => const <Category>[],
+                  );
+                  if (_selectedCategoryId == null && categories.isNotEmpty) {
+                    _selectedCategoryId = categories.first.id;
+                  }
 
-                  return BlocBuilder<CategoryCubit, CategoryState>(
-                    builder:
-                        (BuildContext context, CategoryState categoryState) {
-                      final List<Category> categories = categoryState.maybeWhen(
-                        loaded: (List<Category> cats, _) => cats,
-                        orElse: () => const <Category>[],
-                      );
-                      if (_selectedCategoryId == null &&
-                          categories.isNotEmpty) {
-                        _selectedCategoryId = categories.first.id;
-                      }
-
-                      return Form(
+                  return Form(
                         key: _formKey,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -272,17 +253,9 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: <Widget>[
-                                    if (isLimitReached) ...<Widget>[
-                                      _PendingLimitBanner(
-                                        message: l10n.pendingTaskLimitReached,
-                                      ),
-                                      const SizedBox(height: 16),
-                                    ],
                                     AbsorbPointer(
-                                      absorbing: isLimitReached || _isSaving,
-                                      child: Opacity(
-                                        opacity: isLimitReached ? 0.5 : 1.0,
-                                        child: TaskFormBody(
+                                      absorbing: _isSaving,
+                                      child: TaskFormBody(
                                           titleController: _titleController,
                                           notesController: _notesController,
                                           linkController: _linkController,
@@ -323,7 +296,6 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                                           },
                                         ),
                                       ),
-                                    ),
                                   ],
                                 ),
                               ),
@@ -332,13 +304,10 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
 
                             // Primary action button
                             WsidButton(
-                              onPressed: (isLimitReached ||
-                                      _isSaving ||
-                                      _selectedCategoryId == null)
-                                  ? null
-                                  : () => _submit(
-                                        isLimitReached: isLimitReached,
-                                      ),
+                              onPressed:
+                                  (_isSaving || _selectedCategoryId == null)
+                                      ? null
+                                      : _submit,
                               label: l10n.addTaskButton,
                               isLoading: _isSaving,
                               isExpanded: true,
@@ -347,63 +316,11 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                           ],
                         ),
                       );
-                    },
-                  );
                 },
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _PendingLimitBanner extends StatelessWidget {
-  const _PendingLimitBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool isLight = context.isLightTheme;
-
-    return Container(
-      key: const ValueKey<String>('pending-limit-banner'),
-      padding: const EdgeInsetsDirectional.all(12),
-      decoration: BoxDecoration(
-        color: isLight
-            ? const Color(0xFFFFF8E6)
-            : AppColors.accent.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.accent.withValues(alpha: 0.65),
-          width: 1.2,
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          const Icon(
-            Icons.lightbulb_outline_rounded,
-            size: 20,
-            color: Color(0xFFB7791F),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              textAlign: TextAlign.start,
-              style: context.typo.body.copyWith(
-                fontSize: 13,
-                height: 1.35,
-                color: isLight
-                    ? const Color(0xFF744210)
-                    : const Color(0xFFFDE68A),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -178,7 +178,8 @@ class _TaskTimerPageState extends State<TaskTimerPage> {
     }
   }
 
-  Category? _findCategory(BuildContext context, String categoryId) {
+  Category? _findCategory(BuildContext context, String? categoryId) {
+    if (categoryId == null) return null;
     try {
       return context.watch<CategoryCubit>().state.maybeWhen(
             loaded: (List<Category> categories, _) {

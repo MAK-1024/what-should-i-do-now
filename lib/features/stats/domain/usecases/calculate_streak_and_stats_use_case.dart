@@ -55,8 +55,11 @@ class CalculateStreakAndStatsUseCase {
       if (!day.isBefore(thisWeekStart) && day.isBefore(nextWeekStart)) {
         tasksThisWeek++;
         secondsThisWeek += taskSecs;
-        categoryCountsThisWeek[task.categoryId] =
-            (categoryCountsThisWeek[task.categoryId] ?? 0) + 1;
+        final String? categoryId = task.categoryId;
+        if (categoryId != null) {
+          categoryCountsThisWeek[categoryId] =
+              (categoryCountsThisWeek[categoryId] ?? 0) + 1;
+        }
       } else if (!day.isBefore(lastWeekStart) && day.isBefore(thisWeekStart)) {
         tasksLastWeek++;
         secondsLastWeek += taskSecs;

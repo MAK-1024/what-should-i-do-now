@@ -42,7 +42,7 @@ abstract class Task with _$Task {
   const factory Task({
     required String id,
     @JsonKey(name: 'user_id') required String userId,
-    @JsonKey(name: 'category_id') required String categoryId,
+    @JsonKey(name: 'category_id') String? categoryId,
     required String title,
     String? description,
     @Default(TaskPriority.medium) TaskPriority priority,

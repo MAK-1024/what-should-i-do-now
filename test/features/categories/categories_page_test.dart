@@ -13,6 +13,7 @@ import 'package:wsidappp/features/categories/domain/repositories/category_reposi
 import 'package:wsidappp/features/categories/domain/usecases/create_category_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/delete_category_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/get_categories_use_case.dart';
+import 'package:wsidappp/features/categories/domain/usecases/restore_default_categories_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/update_category_use_case.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
 import 'package:wsidappp/features/categories/presentation/pages/add_category_page.dart';
@@ -92,11 +93,19 @@ class _FakeCategoryRepo implements CategoryRepository {
     return right(category);
   }
 
+  bool restoreCalled = false;
+
   @override
   Future<Either<Failure, void>> deleteCategory(String categoryId) async {
     lastDeletedId = categoryId;
     categories.removeWhere((c) => c.id == categoryId);
     return right(null);
+  }
+
+  @override
+  Future<Either<Failure, List<Category>>> restoreDefaultCategories() async {
+    restoreCalled = true;
+    return right(List<Category>.from(categories));
   }
 }
 
@@ -159,6 +168,8 @@ void main() {
       CreateCategoryUseCase(catRepo),
       DeleteCategoryUseCase(catRepo),
       UpdateCategoryUseCase(catRepo),
+      null,
+      RestoreDefaultCategoriesUseCase(catRepo),
     );
     final taskRepo = _FakeTaskRepo();
     final taskCubit = TaskListCubit(
@@ -277,6 +288,31 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(deps.catRepo.lastDeletedId, 'c1');
+
+    await deps.catCubit.close();
+    await deps.taskCubit.close();
+  });
+
+  testWidgets('tapping restore default categories triggers restore and snackbar',
+      (tester) async {
+    final deps = await createDeps();
+
+    await tester.pumpWidget(
+      wrapWithShell(
+        categoryRepo: deps.catRepo,
+        categoryCubit: deps.catCubit,
+        taskListCubit: deps.taskCubit,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('restore-default-categories-button')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(deps.catRepo.restoreCalled, isTrue);
+    expect(find.text('Default categories restored'), findsOneWidget);
 
     await deps.catCubit.close();
     await deps.taskCubit.close();

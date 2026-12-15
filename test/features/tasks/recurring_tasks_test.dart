@@ -234,6 +234,10 @@ class _FakeCategoryRepo implements CategoryRepository {
   @override
   Future<Either<Failure, void>> deleteCategory(String categoryId) =>
       throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, List<Category>>> restoreDefaultCategories() =>
+      throw UnimplementedError();
 }
 
 void main() {
@@ -320,6 +324,41 @@ void main() {
 
       await repo.deleteTask('t1');
       expect(reminder.cancelled, <String>['t1']);
+    });
+
+    test('editing, taking, or returning a recurring task updates in-place without creating duplicates', () async {
+      final DateTime futureDue = DateTime.now().toUtc().add(
+            const Duration(days: 1),
+          );
+      final Map<String, dynamic> row = taskRow('t1', RepeatInterval.daily)
+        ..['status'] = 'pending'
+        ..['next_due_at'] = futureDue.toIso8601String();
+      final _FakeSupabaseClient supabase =
+          _FakeSupabaseClient(<Map<String, dynamic>>[row]);
+      final _FakeReminderService reminder = _FakeReminderService();
+      final TaskRepositoryImpl repo = TaskRepositoryImpl(supabase, reminder);
+
+      final Task edited = Task.fromJson(row).copyWith(
+        title: 'Drink 2L water',
+        repeatInterval: RepeatInterval.weekly,
+      );
+      final Either<Failure, Task> updateRes = await repo.updateTask(edited);
+      expect(updateRes.isRight(), isTrue);
+      expect(supabase.rows.length, 1);
+      expect(supabase.rows.first['id'], 't1');
+      expect(supabase.rows.first['title'], 'Drink 2L water');
+      expect(reminder.scheduled.length, 1);
+      expect(reminder.scheduled.first.taskId, 't1');
+
+      final Either<Failure, Task> takeRes = await repo.takeTask('t1');
+      expect(takeRes.isRight(), isTrue);
+      expect(supabase.rows.length, 1);
+      expect(supabase.rows.first['status'], 'in_progress');
+
+      final Either<Failure, Task> returnRes = await repo.returnToPool('t1');
+      expect(returnRes.isRight(), isTrue);
+      expect(supabase.rows.length, 1);
+      expect(supabase.rows.first['status'], 'pending');
     });
   });
 

@@ -1,17 +1,22 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fpdart/fpdart.dart';
+import 'package:fpdart/fpdart.dart' hide Task;
+import 'package:wsidappp/core/constants/category_appearance.dart';
 import 'package:wsidappp/core/errors/failure.dart';
 import 'package:wsidappp/features/auth/domain/repositories/auth_repository.dart';
+import 'package:wsidappp/features/categories/data/repositories/category_repository_impl.dart';
 import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/categories/domain/repositories/category_repository.dart';
 import 'package:wsidappp/features/categories/domain/usecases/create_category_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/delete_category_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/get_categories_use_case.dart';
+import 'package:wsidappp/features/categories/domain/usecases/restore_default_categories_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/update_category_use_case.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_state.dart';
+import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 
 class _FakeCategoryRepository implements CategoryRepository {
   bool failNextGet = false;
@@ -61,6 +66,10 @@ class _FakeCategoryRepository implements CategoryRepository {
   @override
   Future<Either<Failure, void>> deleteCategory(String categoryId) async =>
       right(null);
+
+  @override
+  Future<Either<Failure, List<Category>>> restoreDefaultCategories() async =>
+      right(List<Category>.from(items));
 }
 
 class _FakeAuthRepository extends Fake implements AuthRepository {
@@ -157,5 +166,52 @@ void main() {
 
     await cubit.close();
     await authRepo.dispose();
+  });
+
+  test('YouTube is included in defaultCategories with youtube icon and color',
+      () {
+    final youtube = CategoryRepositoryImpl.defaultCategories
+        .where((c) => c.name == 'YouTube')
+        .firstOrNull;
+    expect(youtube, isNotNull);
+    expect(youtube!.icon, 'youtube');
+    expect(youtube.color, '#FF8A80');
+    expect(
+      CategoryAppearance.iconForKey('youtube').icon,
+      Icons.play_circle_outline,
+    );
+  });
+
+  test('CategoryCubit.restoreDefaultCategories emits restored categories',
+      () async {
+    final _FakeCategoryRepository repo = _FakeCategoryRepository();
+    final CategoryCubit cubit = CategoryCubit(
+      GetCategoriesUseCase(repo),
+      CreateCategoryUseCase(repo),
+      DeleteCategoryUseCase(repo),
+      UpdateCategoryUseCase(repo),
+      null,
+      RestoreDefaultCategoriesUseCase(repo),
+    );
+
+    await cubit.restoreDefaultCategories();
+    expect(
+      cubit.state.mapOrNull(loaded: (s) => s.categories.first.name),
+      equals('Work'),
+    );
+    await cubit.close();
+  });
+
+  test('Task.fromJson handles null category_id when category was deleted', () {
+    final task = Task.fromJson(<String, dynamic>{
+      'id': 't1',
+      'user_id': 'u1',
+      'category_id': null,
+      'title': 'Orphaned task',
+      'created_at': '2026-12-15T10:00:00.000Z',
+      'updated_at': '2026-12-15T10:00:00.000Z',
+    });
+    expect(task.categoryId, isNull);
+    expect(task.title, 'Orphaned task');
   });
 }

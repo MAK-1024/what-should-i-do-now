@@ -28,7 +28,7 @@ class _EditTaskPageState extends State<EditTaskPage> {
   late final TextEditingController _linkController =
       TextEditingController(text: widget.task.link ?? '');
 
-  late String _categoryId = widget.task.categoryId;
+  late String? _categoryId = widget.task.categoryId;
   late TaskPriority _priority = widget.task.priority;
   late int? _durationMinutes = widget.task.estimatedDuration;
   late RepeatInterval _repeatInterval = widget.task.repeatInterval;

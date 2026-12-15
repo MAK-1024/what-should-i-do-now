@@ -56,15 +56,18 @@ class TaskDetailsSheet extends StatelessWidget {
     );
   }
 
-  String? _categoryName(String categoryId) => categoryCubit.state.maybeWhen(
-        loaded: (List<Category> categories, _) {
-          for (final Category category in categories) {
-            if (category.id == categoryId) return category.name;
-          }
-          return null;
-        },
-        orElse: () => null,
-      );
+  String? _categoryName(String? categoryId) {
+    if (categoryId == null) return null;
+    return categoryCubit.state.maybeWhen(
+      loaded: (List<Category> categories, _) {
+        for (final Category category in categories) {
+          if (category.id == categoryId) return category.name;
+        }
+        return null;
+      },
+      orElse: () => null,
+    );
+  }
 
   Future<void> _changeStatus(
     BuildContext context,

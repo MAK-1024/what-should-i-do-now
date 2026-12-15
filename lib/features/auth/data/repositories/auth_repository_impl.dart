@@ -78,7 +78,9 @@ class AuthRepositoryImpl implements AuthRepository {
             },
             onConflict: 'id',
           );
-        } catch (_) {}
+        } catch (e) {
+          debugPrint('AuthRepositoryImpl._fetchProfile upsert warning: $e');
+        }
       }
 
       return parsed.copyWith(
@@ -105,7 +107,9 @@ class AuthRepositoryImpl implements AuthRepository {
       if (inserted != null) {
         return UserProfile.fromJson(inserted);
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('AuthRepositoryImpl._fetchProfile insert warning: $e');
+    }
     return UserProfile(
       id: userId,
       displayName: displayName,
@@ -450,11 +454,7 @@ class AuthRepositoryImpl implements AuthRepository {
         );
         final User? current = _supabase.auth.currentUser;
         if (current != null) {
-          final UserProfile profile = await _fetchProfile(
-            current.id,
-            authUser: current,
-          );
-          return right(profile);
+          return right(await _safeSyncGoogleProfile(current));
         }
         return left(
           const AuthFailure(
@@ -491,12 +491,12 @@ class AuthRepositoryImpl implements AuthRepository {
           ),
         );
       }
-      final UserProfile profile = await _fetchProfile(
-        user.id,
-        authUser: user,
-        googleDisplayName: tokens.displayName,
+      return right(
+        await _safeSyncGoogleProfile(
+          user,
+          googleDisplayName: tokens.displayName,
+        ),
       );
-      return right(profile);
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
         return left(
@@ -520,6 +520,30 @@ class AuthRepositoryImpl implements AuthRepository {
       return left(handleSupabaseError(e));
     } catch (e) {
       return left(handleSupabaseError(e));
+    }
+  }
+
+  Future<UserProfile> _safeSyncGoogleProfile(
+    User user, {
+    String? googleDisplayName,
+  }) async {
+    try {
+      return await _fetchProfile(
+        user.id,
+        authUser: user,
+        googleDisplayName: googleDisplayName,
+      );
+    } catch (e) {
+      debugPrint('AuthRepositoryImpl.signInWithGoogle profile sync warning: $e');
+      return UserProfile(
+        id: user.id,
+        displayName: _resolveDisplayName(
+          user,
+          googleDisplayName: googleDisplayName,
+        ),
+        avatarUrl: _resolveAvatarUrl(user),
+        createdAt: DateTime.tryParse(user.createdAt) ?? DateTime.now().toUtc(),
+      );
     }
   }
 

@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Task {
 
- String get id;@JsonKey(name: 'user_id') String get userId;@JsonKey(name: 'category_id') String get categoryId; String get title; String? get description; TaskPriority get priority;@JsonKey(name: 'estimated_duration') int? get estimatedDuration; String? get link; TaskStatus get status;@JsonKey(name: 'repeat_interval') RepeatInterval get repeatInterval;@JsonKey(name: 'next_due_at') DateTime? get nextDueAt;@JsonKey(name: 'completed_at') DateTime? get completedAt;@JsonKey(name: 'completed_duration_seconds') int? get completedDurationSeconds;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt;
+ String get id;@JsonKey(name: 'user_id') String get userId;@JsonKey(name: 'category_id') String? get categoryId; String get title; String? get description; TaskPriority get priority;@JsonKey(name: 'estimated_duration') int? get estimatedDuration; String? get link; TaskStatus get status;@JsonKey(name: 'repeat_interval') RepeatInterval get repeatInterval;@JsonKey(name: 'next_due_at') DateTime? get nextDueAt;@JsonKey(name: 'completed_at') DateTime? get completedAt;@JsonKey(name: 'completed_duration_seconds') int? get completedDurationSeconds;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt;
 /// Create a copy of Task
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $TaskCopyWith<$Res>  {
   factory $TaskCopyWith(Task value, $Res Function(Task) _then) = _$TaskCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'user_id') String userId,@JsonKey(name: 'category_id') String categoryId, String title, String? description, TaskPriority priority,@JsonKey(name: 'estimated_duration') int? estimatedDuration, String? link, TaskStatus status,@JsonKey(name: 'repeat_interval') RepeatInterval repeatInterval,@JsonKey(name: 'next_due_at') DateTime? nextDueAt,@JsonKey(name: 'completed_at') DateTime? completedAt,@JsonKey(name: 'completed_duration_seconds') int? completedDurationSeconds,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
+ String id,@JsonKey(name: 'user_id') String userId,@JsonKey(name: 'category_id') String? categoryId, String title, String? description, TaskPriority priority,@JsonKey(name: 'estimated_duration') int? estimatedDuration, String? link, TaskStatus status,@JsonKey(name: 'repeat_interval') RepeatInterval repeatInterval,@JsonKey(name: 'next_due_at') DateTime? nextDueAt,@JsonKey(name: 'completed_at') DateTime? completedAt,@JsonKey(name: 'completed_duration_seconds') int? completedDurationSeconds,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
 });
 
 
@@ -71,12 +71,12 @@ class _$TaskCopyWithImpl<$Res>
 
 /// Create a copy of Task
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? userId = null,Object? categoryId = null,Object? title = null,Object? description = freezed,Object? priority = null,Object? estimatedDuration = freezed,Object? link = freezed,Object? status = null,Object? repeatInterval = null,Object? nextDueAt = freezed,Object? completedAt = freezed,Object? completedDurationSeconds = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? userId = null,Object? categoryId = freezed,Object? title = null,Object? description = freezed,Object? priority = null,Object? estimatedDuration = freezed,Object? link = freezed,Object? status = null,Object? repeatInterval = null,Object? nextDueAt = freezed,Object? completedAt = freezed,Object? completedDurationSeconds = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(Task(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
-as String,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
-as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as String?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,priority: null == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
 as TaskPriority,estimatedDuration: freezed == estimatedDuration ? _self.estimatedDuration : estimatedDuration // ignore: cast_nullable_to_non_nullable
@@ -173,7 +173,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'category_id')  String categoryId,  String title,  String? description,  TaskPriority priority, @JsonKey(name: 'estimated_duration')  int? estimatedDuration,  String? link,  TaskStatus status, @JsonKey(name: 'repeat_interval')  RepeatInterval repeatInterval, @JsonKey(name: 'next_due_at')  DateTime? nextDueAt, @JsonKey(name: 'completed_at')  DateTime? completedAt, @JsonKey(name: 'completed_duration_seconds')  int? completedDurationSeconds, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'category_id')  String? categoryId,  String title,  String? description,  TaskPriority priority, @JsonKey(name: 'estimated_duration')  int? estimatedDuration,  String? link,  TaskStatus status, @JsonKey(name: 'repeat_interval')  RepeatInterval repeatInterval, @JsonKey(name: 'next_due_at')  DateTime? nextDueAt, @JsonKey(name: 'completed_at')  DateTime? completedAt, @JsonKey(name: 'completed_duration_seconds')  int? completedDurationSeconds, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Task() when $default != null:
 return $default(_that.id,_that.userId,_that.categoryId,_that.title,_that.description,_that.priority,_that.estimatedDuration,_that.link,_that.status,_that.repeatInterval,_that.nextDueAt,_that.completedAt,_that.completedDurationSeconds,_that.createdAt,_that.updatedAt);case _:
@@ -194,7 +194,7 @@ return $default(_that.id,_that.userId,_that.categoryId,_that.title,_that.descrip
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'category_id')  String categoryId,  String title,  String? description,  TaskPriority priority, @JsonKey(name: 'estimated_duration')  int? estimatedDuration,  String? link,  TaskStatus status, @JsonKey(name: 'repeat_interval')  RepeatInterval repeatInterval, @JsonKey(name: 'next_due_at')  DateTime? nextDueAt, @JsonKey(name: 'completed_at')  DateTime? completedAt, @JsonKey(name: 'completed_duration_seconds')  int? completedDurationSeconds, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'category_id')  String? categoryId,  String title,  String? description,  TaskPriority priority, @JsonKey(name: 'estimated_duration')  int? estimatedDuration,  String? link,  TaskStatus status, @JsonKey(name: 'repeat_interval')  RepeatInterval repeatInterval, @JsonKey(name: 'next_due_at')  DateTime? nextDueAt, @JsonKey(name: 'completed_at')  DateTime? completedAt, @JsonKey(name: 'completed_duration_seconds')  int? completedDurationSeconds, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _Task():
 return $default(_that.id,_that.userId,_that.categoryId,_that.title,_that.description,_that.priority,_that.estimatedDuration,_that.link,_that.status,_that.repeatInterval,_that.nextDueAt,_that.completedAt,_that.completedDurationSeconds,_that.createdAt,_that.updatedAt);case _:
@@ -214,7 +214,7 @@ return $default(_that.id,_that.userId,_that.categoryId,_that.title,_that.descrip
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'category_id')  String categoryId,  String title,  String? description,  TaskPriority priority, @JsonKey(name: 'estimated_duration')  int? estimatedDuration,  String? link,  TaskStatus status, @JsonKey(name: 'repeat_interval')  RepeatInterval repeatInterval, @JsonKey(name: 'next_due_at')  DateTime? nextDueAt, @JsonKey(name: 'completed_at')  DateTime? completedAt, @JsonKey(name: 'completed_duration_seconds')  int? completedDurationSeconds, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'category_id')  String? categoryId,  String title,  String? description,  TaskPriority priority, @JsonKey(name: 'estimated_duration')  int? estimatedDuration,  String? link,  TaskStatus status, @JsonKey(name: 'repeat_interval')  RepeatInterval repeatInterval, @JsonKey(name: 'next_due_at')  DateTime? nextDueAt, @JsonKey(name: 'completed_at')  DateTime? completedAt, @JsonKey(name: 'completed_duration_seconds')  int? completedDurationSeconds, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Task() when $default != null:
 return $default(_that.id,_that.userId,_that.categoryId,_that.title,_that.description,_that.priority,_that.estimatedDuration,_that.link,_that.status,_that.repeatInterval,_that.nextDueAt,_that.completedAt,_that.completedDurationSeconds,_that.createdAt,_that.updatedAt);case _:
@@ -229,12 +229,12 @@ return $default(_that.id,_that.userId,_that.categoryId,_that.title,_that.descrip
 @JsonSerializable()
 
 class _Task implements Task {
-  const _Task({required this.id, @JsonKey(name: 'user_id') required this.userId, @JsonKey(name: 'category_id') required this.categoryId, required this.title, this.description, this.priority = TaskPriority.medium, @JsonKey(name: 'estimated_duration') this.estimatedDuration, this.link, this.status = TaskStatus.pending, @JsonKey(name: 'repeat_interval') this.repeatInterval = RepeatInterval.none, @JsonKey(name: 'next_due_at') this.nextDueAt, @JsonKey(name: 'completed_at') this.completedAt, @JsonKey(name: 'completed_duration_seconds') this.completedDurationSeconds, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt});
+  const _Task({required this.id, @JsonKey(name: 'user_id') required this.userId, @JsonKey(name: 'category_id') this.categoryId, required this.title, this.description, this.priority = TaskPriority.medium, @JsonKey(name: 'estimated_duration') this.estimatedDuration, this.link, this.status = TaskStatus.pending, @JsonKey(name: 'repeat_interval') this.repeatInterval = RepeatInterval.none, @JsonKey(name: 'next_due_at') this.nextDueAt, @JsonKey(name: 'completed_at') this.completedAt, @JsonKey(name: 'completed_duration_seconds') this.completedDurationSeconds, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt});
   factory _Task.fromJson(Map<String, dynamic> json) => _$TaskFromJson(json);
 
 @override final  String id;
 @override@JsonKey(name: 'user_id') final  String userId;
-@override@JsonKey(name: 'category_id') final  String categoryId;
+@override@JsonKey(name: 'category_id') final  String? categoryId;
 @override final  String title;
 @override final  String? description;
 @override@JsonKey() final  TaskPriority priority;
@@ -283,7 +283,7 @@ abstract mixin class _$TaskCopyWith<$Res> implements $TaskCopyWith<$Res> {
   factory _$TaskCopyWith(_Task value, $Res Function(_Task) _then) = __$TaskCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'user_id') String userId,@JsonKey(name: 'category_id') String categoryId, String title, String? description, TaskPriority priority,@JsonKey(name: 'estimated_duration') int? estimatedDuration, String? link, TaskStatus status,@JsonKey(name: 'repeat_interval') RepeatInterval repeatInterval,@JsonKey(name: 'next_due_at') DateTime? nextDueAt,@JsonKey(name: 'completed_at') DateTime? completedAt,@JsonKey(name: 'completed_duration_seconds') int? completedDurationSeconds,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
+ String id,@JsonKey(name: 'user_id') String userId,@JsonKey(name: 'category_id') String? categoryId, String title, String? description, TaskPriority priority,@JsonKey(name: 'estimated_duration') int? estimatedDuration, String? link, TaskStatus status,@JsonKey(name: 'repeat_interval') RepeatInterval repeatInterval,@JsonKey(name: 'next_due_at') DateTime? nextDueAt,@JsonKey(name: 'completed_at') DateTime? completedAt,@JsonKey(name: 'completed_duration_seconds') int? completedDurationSeconds,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
 });
 
 
@@ -300,12 +300,12 @@ class __$TaskCopyWithImpl<$Res>
 
 /// Create a copy of Task
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? userId = null,Object? categoryId = null,Object? title = null,Object? description = freezed,Object? priority = null,Object? estimatedDuration = freezed,Object? link = freezed,Object? status = null,Object? repeatInterval = null,Object? nextDueAt = freezed,Object? completedAt = freezed,Object? completedDurationSeconds = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? userId = null,Object? categoryId = freezed,Object? title = null,Object? description = freezed,Object? priority = null,Object? estimatedDuration = freezed,Object? link = freezed,Object? status = null,Object? repeatInterval = null,Object? nextDueAt = freezed,Object? completedAt = freezed,Object? completedDurationSeconds = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_Task(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
-as String,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
-as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as String?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,priority: null == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
 as TaskPriority,estimatedDuration: freezed == estimatedDuration ? _self.estimatedDuration : estimatedDuration // ignore: cast_nullable_to_non_nullable

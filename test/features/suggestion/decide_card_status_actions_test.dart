@@ -108,6 +108,10 @@ class _FakeCategoryRepo implements CategoryRepository {
   @override
   Future<Either<Failure, void>> deleteCategory(String categoryId) =>
       throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, List<Category>>> restoreDefaultCategories() =>
+      throw UnimplementedError();
 }
 
 class _FakeNotificationService extends Fake implements NotificationService {

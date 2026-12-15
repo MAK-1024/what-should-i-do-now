@@ -51,6 +51,10 @@ class _FakeCategoryRepository implements CategoryRepository {
   @override
   Future<Either<Failure, void>> deleteCategory(String categoryId) async =>
       right(null);
+
+  @override
+  Future<Either<Failure, List<Category>>> restoreDefaultCategories() async =>
+      right(categories);
 }
 
 class _FakeTaskRepository extends Fake implements TaskRepository {

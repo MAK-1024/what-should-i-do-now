@@ -9,7 +9,7 @@ part of 'task.dart';
 _Task _$TaskFromJson(Map<String, dynamic> json) => _Task(
   id: json['id'] as String,
   userId: json['user_id'] as String,
-  categoryId: json['category_id'] as String,
+  categoryId: json['category_id'] as String?,
   title: json['title'] as String,
   description: json['description'] as String?,
   priority:

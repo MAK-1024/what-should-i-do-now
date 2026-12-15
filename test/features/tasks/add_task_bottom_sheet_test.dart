@@ -50,6 +50,10 @@ class _FakeCategoryRepository implements CategoryRepository {
   @override
   Future<Either<Failure, void>> deleteCategory(String categoryId) async =>
       right(null);
+
+  @override
+  Future<Either<Failure, List<Category>>> restoreDefaultCategories() async =>
+      right(categories);
 }
 
 class _FakeTaskRepository extends Fake implements TaskRepository {
@@ -224,7 +228,7 @@ void main() {
   });
 
   testWidgets(
-      'shows 2-pending-task limit warning banner and disables submission when 2 pending tasks exist',
+      'allows adding unlimited pending tasks when 2 or more pending tasks already exist',
       (WidgetTester tester) async {
     final taskRepo = _FakeTaskRepository(<Task>[
       Task(
@@ -278,12 +282,18 @@ void main() {
 
     expect(
       find.byKey(const ValueKey<String>('pending-limit-banner')),
-      findsOneWidget,
+      findsNothing,
     );
     final WsidButton submitBtn = tester.widget<WsidButton>(
       find.widgetWithText(WsidButton, 'add task'),
     );
-    expect(submitBtn.onPressed, isNull);
+    expect(submitBtn.onPressed, isNotNull);
+
+    await tester.enterText(find.byType(TextFormField).first, 'Task 3');
+    await tester.tap(find.widgetWithText(WsidButton, 'add task'));
+    await tester.pumpAndSettle();
+
+    expect(taskRepo.lastCreatedTitle, equals('Task 3'));
 
     await taskListCubit.close();
     await categoryCubit.close();

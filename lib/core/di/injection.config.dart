@@ -67,6 +67,8 @@ import 'package:wsidappp/features/categories/domain/usecases/delete_category_use
     as _i187;
 import 'package:wsidappp/features/categories/domain/usecases/get_categories_use_case.dart'
     as _i656;
+import 'package:wsidappp/features/categories/domain/usecases/restore_default_categories_use_case.dart'
+    as _i815;
 import 'package:wsidappp/features/categories/domain/usecases/update_category_use_case.dart'
     as _i901;
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart'
@@ -149,9 +151,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i237.GetRandomSuggestionUseCase>(
       () => _i237.GetRandomSuggestionUseCase(gh<_i529.SuggestionRepository>()),
     );
-    gh.lazySingleton<_i890.CategoryRepository>(
-      () => _i837.CategoryRepositoryImpl(gh<_i454.SupabaseClient>()),
-    );
     gh.lazySingleton<_i468.TaskRepository>(
       () => _i799.TaskRepositoryImpl(
         gh<_i454.SupabaseClient>(),
@@ -163,14 +162,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i847.AuthRepository>(
       () => _i899.AuthRepositoryImpl(gh<_i454.SupabaseClient>()),
-    );
-    gh.factory<_i135.StreakStatsCubit>(
-      () => _i135.StreakStatsCubit(
-        gh<_i468.TaskRepository>(),
-        gh<_i890.CategoryRepository>(),
-        gh<_i519.FocusSessionStore>(),
-        gh<_i994.CalculateStreakAndStatsUseCase>(),
-      ),
     );
     gh.factory<_i877.GetCurrentProfileUseCase>(
       () => _i877.GetCurrentProfileUseCase(gh<_i847.AuthRepository>()),
@@ -208,6 +199,16 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i77.VerifySignUpOtpUseCase>(
       () => _i77.VerifySignUpOtpUseCase(gh<_i847.AuthRepository>()),
     );
+    gh.lazySingleton<_i890.CategoryRepository>(
+      () => _i837.CategoryRepositoryImpl(
+        gh<_i454.SupabaseClient>(),
+        gh<_i460.SharedPreferences>(),
+      ),
+    );
+    gh.lazySingleton<_i815.RestoreDefaultCategoriesUseCase>(
+      () =>
+          _i815.RestoreDefaultCategoriesUseCase(gh<_i890.CategoryRepository>()),
+    );
     gh.factory<_i751.CreateCategoryUseCase>(
       () => _i751.CreateCategoryUseCase(gh<_i890.CategoryRepository>()),
     );
@@ -219,6 +220,16 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i901.UpdateCategoryUseCase>(
       () => _i901.UpdateCategoryUseCase(gh<_i890.CategoryRepository>()),
+    );
+    gh.factory<_i1051.CategoryCubit>(
+      () => _i1051.CategoryCubit(
+        gh<_i656.GetCategoriesUseCase>(),
+        gh<_i751.CreateCategoryUseCase>(),
+        gh<_i187.DeleteCategoryUseCase>(),
+        gh<_i901.UpdateCategoryUseCase>(),
+        gh<_i847.AuthRepository>(),
+        gh<_i815.RestoreDefaultCategoriesUseCase>(),
+      ),
     );
     gh.lazySingleton<_i1002.NotificationService>(
       () => _i1002.NotificationService(gh<_i460.SharedPreferences>()),
@@ -262,15 +273,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1002.NotificationService>(),
       ),
     );
-    gh.factory<_i1051.CategoryCubit>(
-      () => _i1051.CategoryCubit(
-        gh<_i656.GetCategoriesUseCase>(),
-        gh<_i751.CreateCategoryUseCase>(),
-        gh<_i187.DeleteCategoryUseCase>(),
-        gh<_i901.UpdateCategoryUseCase>(),
-        gh<_i847.AuthRepository>(),
-      ),
-    );
     gh.factory<_i321.DeleteAccountUseCase>(
       () => _i321.DeleteAccountUseCase(gh<_i1016.ProfileRepository>()),
     );
@@ -287,6 +289,14 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i977.AppSettingsCubit(
         gh<_i460.SharedPreferences>(),
         gh<_i1002.NotificationService>(),
+      ),
+    );
+    gh.factory<_i135.StreakStatsCubit>(
+      () => _i135.StreakStatsCubit(
+        gh<_i468.TaskRepository>(),
+        gh<_i890.CategoryRepository>(),
+        gh<_i519.FocusSessionStore>(),
+        gh<_i994.CalculateStreakAndStatsUseCase>(),
       ),
     );
     gh.factory<_i242.SuggestionCubit>(

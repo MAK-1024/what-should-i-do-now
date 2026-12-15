@@ -76,13 +76,14 @@ class NotificationService {
 
   /// Checks whether notification permission is actively granted in the OS.
   Future<bool> isPermissionGranted() async {
+    if (kIsWeb) return false;
     final PermissionStatus status = await Permission.notification.status;
     return status.isGranted;
   }
 
   /// Initializes the notification plugin settings.
   Future<void> init() async {
-    if (_isInitialized) return;
+    if (kIsWeb || _isInitialized) return;
 
     const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -99,24 +100,28 @@ class NotificationService {
       iOS: darwinSettings,
     );
 
-    await _plugin.initialize(settings: settings);
+    try {
+      await _plugin.initialize(settings: settings);
 
-    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    if (androidPlugin != null) {
-      const AndroidNotificationChannel channel = AndroidNotificationChannel(
-        channelId,
-        channelName,
-        description: channelDescription,
-        importance: Importance.max,
-        playSound: true,
-        enableVibration: true,
-        showBadge: true,
-      );
-      await androidPlugin.createNotificationChannel(channel);
+      final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      if (androidPlugin != null) {
+        const AndroidNotificationChannel channel = AndroidNotificationChannel(
+          channelId,
+          channelName,
+          description: channelDescription,
+          importance: Importance.max,
+          playSound: true,
+          enableVibration: true,
+          showBadge: true,
+        );
+        await androidPlugin.createNotificationChannel(channel);
+      }
+
+      _isInitialized = true;
+    } catch (e) {
+      debugPrint('[NotificationService] init skipped: $e');
     }
-
-    _isInitialized = true;
   }
 
   /// Whether the in-app first-launch notification explainer still needs to run.
@@ -151,6 +156,7 @@ class NotificationService {
   /// - If permanently denied (or denied again): routes user to the OS settings.
   /// - Returns `true` if permission is granted, otherwise `false`.
   Future<bool> requestPermissionOrOpenSettings() async {
+    if (kIsWeb) return false;
     PermissionStatus status = await Permission.notification.status;
 
     if (status.isPermanentlyDenied) {
@@ -180,6 +186,7 @@ class NotificationService {
 
   /// Requests notification and alarm permissions on supported platforms.
   Future<bool> requestPermissions() async {
+    if (kIsWeb) return false;
     bool granted = true;
 
     final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
@@ -266,6 +273,7 @@ class NotificationService {
   /// If notifications are disabled or permission is missing, cancels any
   /// existing daily reminder and returns immediately.
   Future<void> scheduleDailyReminder({int hour = 9, int minute = 0}) async {
+    if (kIsWeb) return;
     if (!await areNotificationsEnabled()) {
       await cancelDailyReminder();
       return;
@@ -293,6 +301,7 @@ class NotificationService {
   ///
   /// Does nothing if notifications are disabled or permission is missing.
   Future<void> scheduleTaskTimer(Task task) async {
+    if (kIsWeb) return;
     if (!await areNotificationsEnabled()) return;
 
     final int? minutes = task.estimatedDuration;
@@ -314,6 +323,7 @@ class NotificationService {
   ///
   /// Does nothing if notifications are disabled or permission is missing.
   Future<void> showTaskCompletedCelebration(Task task) async {
+    if (kIsWeb) return;
     if (!await areNotificationsEnabled()) return;
 
     await init();
@@ -327,16 +337,19 @@ class NotificationService {
 
   /// Cancels the scheduled task timer notification (ID 1).
   Future<void> cancelTaskTimer() async {
+    if (kIsWeb) return;
     await _plugin.cancel(id: taskTimerId);
   }
 
   /// Cancels the recurring daily reminder notification (ID 0).
   Future<void> cancelDailyReminder() async {
+    if (kIsWeb) return;
     await _plugin.cancel(id: dailyReminderId);
   }
 
   /// Cancels all notifications across all IDs.
   Future<void> cancelAllNotifications() async {
+    if (kIsWeb) return;
     await _plugin.cancelAll();
   }
 

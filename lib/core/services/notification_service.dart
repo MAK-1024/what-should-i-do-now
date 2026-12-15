@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:injectable/injectable.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -173,18 +172,10 @@ class NotificationService {
       }
     }
 
-    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    if (androidPlugin != null) {
-      try {
-        await androidPlugin.requestExactAlarmsPermission();
-      } catch (_) {}
-    }
-
     return status.isGranted;
   }
 
-  /// Requests notification and alarm permissions on supported platforms.
+  /// Requests notification permissions on supported platforms.
   Future<bool> requestPermissions() async {
     if (kIsWeb) return false;
     bool granted = true;
@@ -194,7 +185,6 @@ class NotificationService {
     if (androidPlugin != null) {
       final bool? notifGranted =
           await androidPlugin.requestNotificationsPermission();
-      await androidPlugin.requestExactAlarmsPermission();
       granted = notifGranted ?? false;
     }
 
@@ -212,26 +202,8 @@ class NotificationService {
     return granted;
   }
 
-  /// Resolves the optimal Android schedule mode based on device permissions.
-  Future<AndroidScheduleMode> _resolveScheduleMode() async {
-    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    if (androidPlugin != null) {
-      try {
-        final bool? canExact =
-            await androidPlugin.canScheduleExactNotifications();
-        if (canExact == true) {
-          return AndroidScheduleMode.exactAllowWhileIdle;
-        }
-      } catch (_) {
-        // Fallback to inexact mode
-      }
-    }
-    return AndroidScheduleMode.inexactAllowWhileIdle;
-  }
-
-  /// Safely schedules a zoned notification with fallback to inexact timing if exact
-  /// alarm permission is not granted by the OS.
+  /// Schedules a zoned notification using [AndroidScheduleMode.inexactAllowWhileIdle]
+  /// so task and daily reminders work reliably without restricted exact-alarm permissions.
   Future<void> _safeZonedSchedule({
     required int id,
     required String title,
@@ -239,32 +211,15 @@ class NotificationService {
     required tz.TZDateTime scheduledDate,
     DateTimeComponents? matchDateTimeComponents,
   }) async {
-    final AndroidScheduleMode mode = await _resolveScheduleMode();
-    try {
-      await _plugin.zonedSchedule(
-        id: id,
-        title: title,
-        body: body,
-        scheduledDate: scheduledDate,
-        notificationDetails: _notificationDetails,
-        androidScheduleMode: mode,
-        matchDateTimeComponents: matchDateTimeComponents,
-      );
-    } on PlatformException catch (e) {
-      if (e.code == 'exact_alarms_not_permitted') {
-        await _plugin.zonedSchedule(
-          id: id,
-          title: title,
-          body: body,
-          scheduledDate: scheduledDate,
-          notificationDetails: _notificationDetails,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          matchDateTimeComponents: matchDateTimeComponents,
-        );
-      } else {
-        rethrow;
-      }
-    }
+    await _plugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: scheduledDate,
+      notificationDetails: _notificationDetails,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: matchDateTimeComponents,
+    );
   }
 
   /// Schedules a recurring daily notification at [hour]:[minute].

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,10 +50,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('renders wordmark, first slide and actions', (tester) async {
+  testWidgets('renders first slide and actions without old wordmark',
+      (tester) async {
     await pumpOnboarding(tester);
 
-    expect(find.byType(SvgPicture), findsOneWidget);
     expect(find.text('stuck on what to do?'), findsOneWidget);
     expect(find.text('skip'), findsOneWidget);
     expect(find.text('next'), findsOneWidget);

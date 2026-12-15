@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 
-/// App icon and wordmark positioned per Figma `448:3734` (430×932).
+/// App icon and Da'oob wordmark positioned cleanly.
 class SplashBrandSection extends StatelessWidget {
   const SplashBrandSection({
     super.key,
@@ -11,57 +10,50 @@ class SplashBrandSection extends StatelessWidget {
 
   final String wordmarkSemanticsLabel;
 
-  static const double _frameWidth = 430;
-  static const double _frameHeight = 932;
-
-  static const double _iconLeft = 178;
-  static const double _iconTop = 312;
-  static const double _iconWidth = 75;
-  static const double _iconHeight = 71;
-
-  static const double _wordmarkLeft = 123;
-  static const double _wordmarkTop = 431;
-  static const double _wordmarkWidth = 184;
-  static const double _wordmarkHeight = 159.467;
-
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final double scaleX = constraints.maxWidth / _frameWidth;
-        final double scaleY = constraints.maxHeight / _frameHeight;
-
-        return Stack(
-          clipBehavior: Clip.none,
+    return Center(
+      child: Semantics(
+        label: wordmarkSemanticsLabel,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Positioned(
-              left: _iconLeft * scaleX,
-              top: _iconTop * scaleY,
-              width: _iconWidth * scaleX,
-              height: _iconHeight * scaleY,
-              child: SvgPicture.asset(
-                AppAssets.splashIcon,
-                width: _iconWidth * scaleX,
-                height: _iconHeight * scaleY,
-                fit: BoxFit.contain,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Image.asset(
+                AppAssets.appIcon,
+                width: 92,
+                height: 92,
+                fit: BoxFit.cover,
               ),
             ),
-            Positioned(
-              left: _wordmarkLeft * scaleX,
-              top: _wordmarkTop * scaleY,
-              width: _wordmarkWidth * scaleX,
-              height: _wordmarkHeight * scaleY,
-              child: SvgPicture.asset(
-                AppAssets.splashWordmark,
-                width: _wordmarkWidth * scaleX,
-                height: _wordmarkHeight * scaleY,
-                fit: BoxFit.contain,
-                semanticsLabel: wordmarkSemanticsLabel,
+            const SizedBox(height: 24),
+            const Text(
+              "Da'oob",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'Tajawal',
+                fontSize: 40,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.5,
+                color: Color(0xFF4F795E),
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'دَؤوب',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'Tajawal',
+                fontSize: 30,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF4F795E),
               ),
             ),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 }

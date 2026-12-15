@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wsidappp/config/routes/route_list.dart';
@@ -29,7 +27,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
   /// Reference frame height; vertical offsets scale proportionally to it.
   static const double _designHeight = 932;
   static const double _maxContentWidth = 430;
-  static const Size _wordmarkSize = Size(90, 78);
   static const double _controlsHeight = 80;
 
   @override
@@ -96,31 +93,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
           LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
               final double scale = constraints.maxHeight / _designHeight;
-              final double wordmarkTop =
-                  math.max(safeArea.top + 12, 122 * scale);
+              final double contentTop = math.max(safeArea.top + 24, 56 * scale);
               final double controlsBottom =
                   math.max(safeArea.bottom + 16, 127 * scale);
 
               return Stack(
                 children: <Widget>[
                   Positioned(
-                    top: wordmarkTop,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: SvgPicture.asset(
-                        AppAssets.brandWordmark,
-                        width: _wordmarkSize.width,
-                        height: _wordmarkSize.height,
-                        semanticsLabel: l10n.whatShouldIDo,
-                      ),
-                    ).animate().fadeIn(
-                          duration: AppMotion.of(context, AppMotion.slow),
-                          curve: AppMotion.standard,
-                        ),
-                  ),
-                  Positioned(
-                    top: wordmarkTop + _wordmarkSize.height,
+                    top: contentTop,
                     bottom: controlsBottom + _controlsHeight,
                     left: 0,
                     right: 0,

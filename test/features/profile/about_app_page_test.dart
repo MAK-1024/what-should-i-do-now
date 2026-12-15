@@ -49,6 +49,11 @@ void main() {
     );
     expect(find.text("Da'oob - دَؤوب"), findsOneWidget);
     expect(find.text('Version 2.4.1 (42)'), findsOneWidget);
+    expect(find.text('Why "Da\'oob" (دَؤوب)?'), findsOneWidget);
+    expect(
+      find.textContaining("Al-Mu'jam Al-Wasit"),
+      findsOneWidget,
+    );
     expect(find.text('Our Mission'), findsOneWidget);
     expect(find.text("© 2026 Da'oob - دَؤوب"), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -62,8 +67,26 @@ void main() {
 
     expect(find.text("Da'oob - دَؤوب"), findsOneWidget);
     expect(find.text('الإصدار 2.4.1 (42)'), findsOneWidget);
+    expect(find.text("معنى الاسم: دَؤوب (Da'oob)"), findsOneWidget);
+    expect(
+      find.textContaining('المعجم الوسيط'),
+      findsOneWidget,
+    );
     expect(find.text('رسالتنا'), findsOneWidget);
     expect(find.text("© 2026 Da'oob - دَؤوب"), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('AboutAppPage renders Name Meaning card in Italian',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(buildTestable(const Locale('it')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Perché "Da\'oob" (دَؤوب)?'), findsOneWidget);
+    expect(
+      find.textContaining('Lisan Al-Arab'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

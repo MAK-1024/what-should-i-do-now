@@ -1,11 +1,10 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 
-/// Animated splash screen for "What Should I Do?".
+/// Animated splash screen for "Da'oob - دَؤوب".
 ///
 /// Re-creates the 5-frame Figma prototype (Smart Animate, ease-in-out):
 ///
@@ -36,10 +35,9 @@ class SplashScreen extends StatefulWidget {
     required this.onFinished,
     this.backgroundColor = AppColors.green500,
     this.faceColor = _green400, // not in AppColors yet (Figma green-400)
-    this.wordmarkColor = AppColors.green500, // final wordmark colour
-    this.finalBackgroundColor = AppColors.surface,
-    this.wordmarkAsset = AppAssets.splashWordmark,
-    this.iconAsset = AppAssets.splashIcon,
+    this.wordmarkColor = const Color(0xFF4F795E), // final wordmark colour
+    this.finalBackgroundColor = const Color(0xFFF8FAF8),
+    this.iconAsset = AppAssets.appIcon,
     this.holdAfter = Duration.zero,
   });
 
@@ -57,7 +55,6 @@ class SplashScreen extends StatefulWidget {
   final Color wordmarkColor;
 
   final Color finalBackgroundColor;
-  final String wordmarkAsset;
   final String iconAsset;
 
   /// How long to keep the final frame before [onFinished].
@@ -126,7 +123,7 @@ class _SplashScreenState extends State<SplashScreen>
           backgroundColor: bg,
           body: Center(
             child: Semantics(
-              label: 'What Should I Do',
+              label: "Da'oob - دَؤوب",
               child: FittedBox(
                 child: SizedBox(
                   width: _designWidth,
@@ -141,41 +138,75 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ),
                       ),
-                      // Wordmark: white at the bottom -> green and bigger,
+                      // Wordmark: white at the bottom -> sage green and bigger,
                       // moving to the centre.
                       Positioned(
-                        left: lerpDouble(151, 123, p.finale)!,
-                        top: lerpDouble(689, 431, p.finale)!,
-                        width: lerpDouble(128, 184, p.finale)!,
-                        height: lerpDouble(128, 184, p.finale)! * 160 / 184,
+                        left: lerpDouble(95, 75, p.finale)!,
+                        top: lerpDouble(689, 435, p.finale)!,
+                        width: lerpDouble(240, 280, p.finale)!,
                         child: Opacity(
                           opacity: p.fade,
-                          child: SvgPicture.asset(
-                            widget.wordmarkAsset,
-                            fit: BoxFit.contain,
-                            colorFilter: ColorFilter.mode(
-                              Color.lerp(
+                          child: Builder(
+                            builder: (BuildContext context) {
+                              final Color textColor = Color.lerp(
                                 Colors.white,
                                 widget.wordmarkColor,
                                 p.finale,
-                              )!,
-                              BlendMode.srcIn,
-                            ),
+                              )!;
+                              final double titleSize =
+                                  lerpDouble(30, 40, p.finale)!;
+                              final double arabicSize =
+                                  lerpDouble(24, 30, p.finale)!;
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Text(
+                                    "Da'oob",
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontFamily: 'Tajawal',
+                                      fontSize: titleSize,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.5,
+                                      height: 1.1,
+                                      color: textColor,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'دَؤوب',
+                                    textDirection: TextDirection.rtl,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontFamily: 'Tajawal',
+                                      fontSize: arabicSize,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.15,
+                                      color: textColor.withValues(alpha: 0.9),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
                           ),
                         ),
                       ),
                       // App icon: fades in with the last transition.
                       if (p.finale > 0)
                         Positioned(
-                          left: 178,
-                          top: 312,
-                          width: 75,
-                          height: 71,
+                          left: 169,
+                          top: 304,
+                          width: 92,
+                          height: 92,
                           child: Opacity(
                             opacity: p.finale,
-                            child: widget.iconAsset.toLowerCase().endsWith('.svg')
-                                ? SvgPicture.asset(widget.iconAsset)
-                                : Image.asset(widget.iconAsset),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(24),
+                              child: Image.asset(
+                                widget.iconAsset,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
                           ),
                         ),
                     ],

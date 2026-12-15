@@ -53,6 +53,11 @@ class _AboutAppPageState extends State<AboutAppPage> {
                       children: <Widget>[
                         _HeroHeaderCard(info: info),
                         const SizedBox(height: 20),
+                        _NameMeaningCard(
+                          title: l10n.aboutNameMeaningTitle,
+                          body: l10n.aboutNameMeaningBody,
+                        ),
+                        const SizedBox(height: 16),
                         _MissionCard(
                           title: l10n.aboutMissionTitle,
                           body: l10n.aboutMissionBody,
@@ -163,8 +168,8 @@ class _HeroHeaderCard extends StatelessWidget {
   }
 }
 
-class _MissionCard extends StatelessWidget {
-  const _MissionCard({
+class _NameMeaningCard extends StatelessWidget {
+  const _NameMeaningCard({
     required this.title,
     required this.body,
   });
@@ -184,20 +189,21 @@ class _MissionCard extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: AppColors.warning50,
+                  color: AppColors.primary.withValues(alpha: 0.12),
                   borderRadius: context.radius.md,
                 ),
-                child: Image.asset(
-                  AppAssets.mascotGreen,
-                  fit: BoxFit.contain,
+                child: const Icon(
+                  Icons.menu_book_rounded,
+                  color: AppColors.primary,
+                  size: 22,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   title,
+                  textAlign: TextAlign.start,
                   style: context.typo.title2Bold.copyWith(
                     color: context.brand.headlineText,
                   ),
@@ -208,6 +214,45 @@ class _MissionCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             body,
+            textAlign: TextAlign.start,
+            style: context.typo.body.copyWith(
+              height: 1.55,
+              color: context.brand.fieldValue,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MissionCard extends StatelessWidget {
+  const _MissionCard({
+    required this.title,
+    required this.body,
+  });
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return WsidCardContainer(
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            title,
+            textAlign: TextAlign.start,
+            style: context.typo.title2Bold.copyWith(
+              color: context.brand.headlineText,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            body,
+            textAlign: TextAlign.start,
             style: context.typo.body.copyWith(
               height: 1.55,
               color: context.brand.fieldValue,

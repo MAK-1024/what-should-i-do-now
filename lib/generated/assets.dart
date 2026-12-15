@@ -32,8 +32,6 @@ class Assets {
   static const String imagesMascotForceUpdate = 'assets/images/mascot_force_update.png';
   static const String imagesOnboardingBackground = 'assets/images/onboarding_background.png';
   static const String imagesSplashEyes = 'assets/images/splash_eyes.png';
-  static const String splashAppIcon = 'assets/splash/app_icon.svg';
-  static const String splashWordmark = 'assets/splash/wordmark.svg';
   static const String wsidappp = '.env';
 
 }

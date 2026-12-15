@@ -24,11 +24,6 @@ abstract final class AppAssets {
   static const String bgSoftGradient = 'assets/images/bg_soft_gradient.png';
   static const String splashEyes = 'assets/images/splash_eyes.png';
 
-  // Splash
-  static const String splashIcon = 'assets/splash/app_icon.svg';
-  static const String splashWordmark = 'assets/splash/wordmark.svg';
-  static const String brandWordmark = splashWordmark;
-
   static const String onboardingSpin = 'assets/images/char/onboarding_1.png';
   static const String onboardingIdea = 'assets/images/char/onboarding_2.png';
   static const String onboardingFocus = 'assets/images/char/onboarding_3.png';

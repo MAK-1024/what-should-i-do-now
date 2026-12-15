@@ -92,7 +92,6 @@ flutter:
     - assets/icon/
     - assets/images/
     - assets/images/char/
-    - assets/splash/
     - assets/fonts/Tajawal-OFL.txt
 
   fonts:

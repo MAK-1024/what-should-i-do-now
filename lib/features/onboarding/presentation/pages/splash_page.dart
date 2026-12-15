@@ -121,8 +121,8 @@ class _SplashPageState extends State<SplashPage> {
       onFinished: _navigate,
       holdAfter: Duration.zero,
       finalBackgroundColor: context.brand.splashBackground,
-      wordmarkAsset: AppAssets.splashWordmark,
-      iconAsset: AppAssets.splashIcon,
+      wordmarkColor: const Color(0xFF4F795E),
+      iconAsset: AppAssets.appIcon,
     );
   }
 }

@@ -301,6 +301,8 @@ class AppLocalizations {
   String get focusComingSoon => _t('focusComingSoon');
   String get preferences => _t('preferences');
   String get about => _t('about');
+  String get aboutNameMeaningTitle => _t('aboutNameMeaningTitle');
+  String get aboutNameMeaningBody => _t('aboutNameMeaningBody');
   String get account => _t('account');
   String get editDisplayName => _t('editDisplayName');
   String get editProfile => _t('editProfile');
@@ -753,6 +755,9 @@ class AppLocalizations {
       'aboutAppTagline': 'Calm, focused help for your next small step',
       'versionBuildBadge': 'Version {version} ({build})',
       'aboutMissionTitle': 'Our Mission',
+      'aboutNameMeaningTitle': 'Why "Da\'oob" (دَؤوب)?',
+      'aboutNameMeaningBody':
+          'Da\'oob (دَؤوب) is an intensive classical Arabic adjective derived from the trilateral root d-ʾ-b (د أ ب), conveying tireless persistence, steady habit, and unwavering dedication.\n\nIn Al-Mu\'jam Al-Wasit (المعجم الوسيط), it is defined as "staying committed to a task and practicing it consistently without fading or losing momentum," while Ibn Manzur\'s Lisan Al-Arab (لسان العرب) ties the root to "consistent habit, devotion, and diligent effort."\n\nThat spirit is the heart of Da\'oob: turning daily indecision into calm, consistent progress—one focused session at a time.',
       'aboutMissionBody':
           "When everything feels urgent, choosing where to start can feel impossible. Da'oob gently clears away the noise—turning overwhelming to-do lists into calm, achievable next steps so you can move forward without decision fatigue.",
       'aboutLinksTitle': 'App & Links',
@@ -1160,6 +1165,9 @@ class AppLocalizations {
       'aboutAppTagline': 'مساعدة هادئة ومركزة لخطوتك الصغيرة القادمة',
       'versionBuildBadge': 'الإصدار {version} ({build})',
       'aboutMissionTitle': 'رسالتنا',
+      'aboutNameMeaningTitle': 'معنى الاسم: دَؤوب (Da\'oob)',
+      'aboutNameMeaningBody':
+          '«دَؤوب» صيغة مبالغة على وزن (فَعُول) من الجذر العربي (د أ ب).\n\nجاء في المعجم الوسيط: «دَأَبَ الشيءَ: لازَمَهُ واعتادَهُ من غيرِ فُتُور، فهو وهي دَؤوب»، وجاء في لسان العرب: «الدَّأْبُ: العادةُ والمُلازَمَة، ودَأَبَ في عملِه أي جَدَّ واجتهد».\n\nومن هنا اخترنا اسم «دَؤوب» ليعبّر عن روح التطبيق: تحويل المهام المتراكمة إلى خطوات هادئة وعادات يومية مستمرة دون انقطاع أو فتور.',
       'aboutMissionBody':
           'عندما يبدو كل شيء عاجلاً، يصبح اختيار نقطة البداية صعباً. تطبيق «دَؤوب» يزيل التشتت بلطف ويحوّل قوائم المهام المربكة إلى خطوات هادئة وقابلة للتحقيق لتتقدم دون إرهاق القرار.',
       'aboutLinksTitle': 'التطبيق والروابط',
@@ -1576,6 +1584,9 @@ class AppLocalizations {
       'aboutAppTagline': 'Un aiuto calmo e mirato per il tuo prossimo piccolo passo',
       'versionBuildBadge': 'Versione {version} ({build})',
       'aboutMissionTitle': 'La nostra missione',
+      'aboutNameMeaningTitle': 'Perché "Da\'oob" (دَؤوب)?',
+      'aboutNameMeaningBody':
+          'Da\'oob (دَؤوب) è un aggettivo intensivo dell\'arabo classico derivato dalla radice trilittera d-ʾ-b (د أ ب), che esprime perseveranza instancabile, costanza nelle abitudini e dedizione continua.\n\nNel dizionario Al-Mu\'jam Al-Wasit (المعجم الوسيط) significa "rimanere fedeli a un\'attività e praticarla con regolarità, senza cali di impegno", mentre nel celebre Lisan Al-Arab (لسان العرب) di Ibn Manzur indica "l\'abitudine costante e l\'impegno assiduo".\n\nÈ proprio questo lo spirito di Da\'oob: trasformare l\'indecisione quotidiana in un progresso calmo e costante, una sessione di concentrazione alla volta.',
       'aboutMissionBody':
           "Quando tutto sembra urgente, scegliere da dove iniziare può sembrare impossibile. Da'oob elimina il rumore con dolcezza, trasformando liste infinite in piccoli passi sereni e raggiungibili.",
       'aboutLinksTitle': 'App e link',

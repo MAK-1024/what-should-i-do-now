@@ -2,10 +2,10 @@ name: wsidappp
 description: "Da'oob - دَؤوب — A focused task decider app."
 publish_to: "none"
 
-version: 1.0.0+4
+version: 1.0.0+7
 
 environment:
-  sdk: ^3.13.5
+  sdk: ^3.13.0
 
 dependencies:
   flutter:

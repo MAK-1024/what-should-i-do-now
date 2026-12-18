@@ -19,6 +19,7 @@ import 'package:wsidappp/core/di/register_module.dart' as _i151;
 import 'package:wsidappp/core/network/network_cubit.dart' as _i178;
 import 'package:wsidappp/core/network/network_info.dart' as _i739;
 import 'package:wsidappp/core/network/network_info_impl.dart' as _i108;
+import 'package:wsidappp/core/notifications/fcm_service.dart' as _i989;
 import 'package:wsidappp/core/notifications/task_reminder_service.dart'
     as _i988;
 import 'package:wsidappp/core/services/notification_service.dart' as _i1002;
@@ -144,6 +145,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i519.FocusSessionStore>(() => _i519.FocusSessionStore());
     gh.lazySingleton<_i316.AppUpdateRepository>(
       () => _i724.AppUpdateRepositoryImpl(gh<_i454.SupabaseClient>()),
+    );
+    gh.lazySingleton<_i989.FcmService>(
+      () => _i989.FcmService(
+        gh<_i454.SupabaseClient>(),
+        gh<_i316.AppUpdateRepository>(),
+      ),
     );
     gh.lazySingleton<_i529.SuggestionRepository>(
       () => _i105.SuggestionRepositoryImpl(gh<_i454.SupabaseClient>()),

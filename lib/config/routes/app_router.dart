@@ -104,6 +104,9 @@ abstract final class AppRouter {
                   minSupportedVersion: '0.0.0',
                   latestVersion: '0.0.0',
                 ),
+            isPlayStoreUpdateAvailable:
+                result?.isPlayStoreUpdateAvailable ?? false,
+            immediateUpdateAllowed: result?.immediateUpdateAllowed ?? false,
           );
         },
       ),

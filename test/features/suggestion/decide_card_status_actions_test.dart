@@ -50,6 +50,7 @@ class _FakeTaskRepo implements TaskRepository {
     int? estimatedDuration,
     String? link,
     RepeatInterval repeatInterval = RepeatInterval.none,
+    DateTime? nextDueAt,
   }) =>
       throw UnimplementedError();
 

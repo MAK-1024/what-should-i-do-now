@@ -64,6 +64,7 @@ class _SplashPageState extends State<SplashPage> {
 
     final SharedPreferences prefs = results[1] as SharedPreferences;
     final bool hasCompletedOnboarding =
+        prefs.getBool('has_seen_onboarding') ??
         prefs.getBool('has_completed_onboarding') ??
         prefs.getBool('onboarding_complete') ??
         false;

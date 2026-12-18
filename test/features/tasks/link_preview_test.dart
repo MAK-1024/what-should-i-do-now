@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide Task;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wsidappp/config/theme/app_theme.dart';
 import 'package:wsidappp/core/errors/failure.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -29,7 +30,6 @@ import 'package:wsidappp/features/tasks/domain/usecases/update_task_use_case.dar
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/pages/task_details_page.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/link_preview.dart';
-import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/task_link_preview_card.dart';
 
 class _MockNotificationService implements NotificationService {
   @override
@@ -97,19 +97,79 @@ void main() {
   });
 
   group('fetchLinkPreview', () {
-    test('does not hit network for non-video links', () async {
-      var requests = 0;
-      final client = MockClient((_) async {
-        requests++;
-        return http.Response('', 200);
+    setUp(() {
+      LinkPreviewCache.clearMemory();
+    });
+
+    test('fetches og:title and og:image for regular web links', () async {
+      final client = MockClient((request) async {
+        expect(request.url.toString(), 'https://example.com/post');
+        return http.Response(
+          '''
+          <html>
+            <head>
+              <meta property="og:title" content="How to Build Calm Habits" />
+              <meta property="og:image" content="/assets/cover.png" />
+            </head>
+          </html>
+          ''',
+          200,
+        );
       });
 
       final seed = LinkPreviewData.fromUrl('https://example.com/post');
-      final result = await fetchLinkPreview(seed, client: client);
+      final result = await fetchLinkPreview(
+        seed,
+        client: client,
+        isWebOverride: false,
+      );
 
-      expect(requests, 0);
+      expect(result.title, 'How to Build Calm Habits');
+      expect(result.imageUrl, 'https://example.com/assets/cover.png');
+    });
+
+    test('falls back to favicon URL when scraping fails or is blocked', () async {
+      final client = MockClient((_) async => http.Response('Forbidden', 403));
+
+      final seed = LinkPreviewData.fromUrl('https://docs.flutter.dev/get-started');
+      final result = await fetchLinkPreview(
+        seed,
+        client: client,
+        isWebOverride: false,
+      );
+
       expect(result.title, isNull);
-      expect(result.imageUrl, isNull);
+      expect(result.fallbackTitle, 'get-started');
+      expect(
+        result.imageUrl,
+        'https://www.google.com/s2/favicons?domain=docs.flutter.dev&sz=128',
+      );
+    });
+
+    test('fetches metadata via Microlink on Web and falls back gracefully', () async {
+      final client = MockClient((request) async {
+        expect(request.url.host, 'api.microlink.io');
+        return http.Response(
+          jsonEncode(<String, dynamic>{
+            'status': 'success',
+            'data': <String, dynamic>{
+              'title': 'Flutter Documentation',
+              'image': <String, dynamic>{'url': 'https://docs.flutter.dev/og.png'},
+            },
+          }),
+          200,
+        );
+      });
+
+      final seed = LinkPreviewData.fromUrl('https://docs.flutter.dev');
+      final result = await fetchLinkPreview(
+        seed,
+        client: client,
+        isWebOverride: true,
+      );
+
+      expect(result.title, 'Flutter Documentation');
+      expect(result.imageUrl, 'https://docs.flutter.dev/og.png');
     });
 
     test('fetches YouTube title via oEmbed', () async {
@@ -137,6 +197,11 @@ void main() {
   });
 
   group('LinkPreviewCard & TaskDetailsPage', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      LinkPreviewCache.clearMemory();
+    });
+
     Widget wrap(Widget child) {
       return MaterialApp(
         theme: buildLightTheme(),
@@ -152,7 +217,7 @@ void main() {
       );
     }
 
-    testWidgets('non-video link renders TaskLinkPreviewCard without loading', (
+    testWidgets('regular web link loads metadata and falls back to domain/path when empty', (
       tester,
     ) async {
       var loaderCalled = false;
@@ -163,16 +228,15 @@ void main() {
             url: 'https://docs.flutter.dev/cookbook/networking',
             loader: (seed) async {
               loaderCalled = true;
-              return seed;
+              return seed.copyWith(title: 'Networking in Flutter');
             },
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(loaderCalled, isFalse);
-      expect(find.byType(TaskLinkPreviewCard), findsOneWidget);
-      expect(find.text('networking'), findsOneWidget);
+      expect(loaderCalled, isTrue);
+      expect(find.text('Networking in Flutter'), findsOneWidget);
       expect(find.text('docs.flutter.dev'), findsOneWidget);
     });
 
@@ -195,7 +259,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(loaderCalled, isTrue);
-        expect(find.byType(TaskLinkPreviewCard), findsNothing);
         expect(find.text('Morning Stretch Routine'), findsOneWidget);
         expect(find.text('vimeo.com'), findsOneWidget);
         expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
@@ -203,9 +266,33 @@ void main() {
       },
     );
 
+    testWidgets('uses cached metadata synchronously without re-fetching', (
+      tester,
+    ) async {
+      await LinkPreviewCache.put(
+        LinkPreviewData(
+          url: Uri.parse('https://example.org/article'),
+          title: 'Cached Article Title',
+        ),
+      );
+
+      await tester.pumpWidget(
+        wrap(
+          const LinkPreviewCard(url: 'https://example.org/article'),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Cached Article Title'), findsOneWidget);
+      expect(find.text('example.org'), findsOneWidget);
+    });
+
     testWidgets('TaskDetailsPage renders LinkPreviewCard when task has link', (
       tester,
     ) async {
+      await LinkPreviewCache.put(
+        LinkPreviewData(url: Uri.parse('https://example.com/reading-list')),
+      );
       final taskRepo = _FakeTaskRepo();
       final catRepo = _FakeCategoryRepo();
       final taskListCubit = TaskListCubit(

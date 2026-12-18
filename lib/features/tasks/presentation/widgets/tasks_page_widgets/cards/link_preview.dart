@@ -1,14 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
-import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/task_link_preview_card.dart';
 import 'package:wsidappp/shared/widgets/brand_surface_card.dart';
 
-/// Parsed metadata for a video link preview card (`446:409`).
+/// Parsed metadata for a link preview card (`446:409`).
 class LinkPreviewData {
   const LinkPreviewData({
     required this.url,
@@ -19,13 +20,33 @@ class LinkPreviewData {
   final Uri url;
   final String? title;
 
-  /// Video thumbnail or page preview image (`og:image`).
+  /// Video thumbnail, Open Graph preview image (`og:image`), or favicon.
   final String? imageUrl;
 
   String get domain {
     final host = url.host.replaceFirst(RegExp(r'^www\.'), '');
     return host.isNotEmpty ? host : url.toString();
   }
+
+  /// Readable fallback title when no `<title>` or `og:title` was fetched.
+  String get fallbackTitle {
+    final String path = url.path;
+    if (path.isNotEmpty && path != '/') {
+      final Iterable<String> segments =
+          path.split('/').where((String s) => s.isNotEmpty);
+      if (segments.isNotEmpty) {
+        try {
+          return Uri.decodeComponent(segments.last);
+        } catch (_) {
+          return segments.last;
+        }
+      }
+    }
+    return domain;
+  }
+
+  bool get hasHttpScheme =>
+      url.scheme == 'http' || url.scheme == 'https';
 
   LinkPreviewData copyWith({String? title, String? imageUrl}) =>
       LinkPreviewData(
@@ -44,7 +65,7 @@ class LinkPreviewData {
     return Uri.tryParse(normalized) ?? Uri();
   }
 
-  /// Whether [raw] points to a supported video link that should show a preview.
+  /// Whether [raw] points to a supported video link.
   static bool isVideoUrl(String raw) => isVideoUri(parseNormalizedUri(raw));
 
   /// Whether [uri] points to a video-based link.
@@ -66,6 +87,13 @@ class LinkPreviewData {
     return isVideoFile || videoHosts.contains(host);
   }
 
+  /// Returns a Google S2 favicon URL for [uri], or `null` when host is empty.
+  static String? faviconUrl(Uri uri) {
+    final String host = uri.host.replaceFirst(RegExp(r'^www\.'), '');
+    if (host.isEmpty) return null;
+    return 'https://www.google.com/s2/favicons?domain=$host&sz=128';
+  }
+
   /// Builds an instant offline seed from [raw]. YouTube links receive their
   /// thumbnail URL immediately without waiting for network metadata.
   factory LinkPreviewData.fromUrl(String raw) {
@@ -78,6 +106,62 @@ class LinkPreviewData {
           : 'https://img.youtube.com/vi/$youtubeId/mqdefault.jpg',
     );
   }
+}
+
+/// In-memory + [SharedPreferences] cache for fetched link metadata so previews
+/// render immediately on list/details rebuilds without redundant network calls.
+class LinkPreviewCache {
+  LinkPreviewCache._();
+
+  static const String _prefix = 'wsid_link_preview_v1::';
+  static final Map<String, LinkPreviewData> _memory =
+      <String, LinkPreviewData>{};
+
+  static LinkPreviewData? getSync(String normalizedUrl) =>
+      _memory[normalizedUrl];
+
+  static Future<LinkPreviewData?> get(Uri uri) async {
+    final String keyUrl = uri.toString();
+    final LinkPreviewData? inMemory = _memory[keyUrl];
+    if (inMemory != null) return inMemory;
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String? raw = prefs.getString('$_prefix$keyUrl');
+      if (raw == null || raw.isEmpty) return null;
+      final dynamic decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return null;
+      final LinkPreviewData cached = LinkPreviewData(
+        url: uri,
+        title: decoded['title'] as String?,
+        imageUrl: decoded['imageUrl'] as String?,
+      );
+      _memory[keyUrl] = cached;
+      return cached;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> put(LinkPreviewData data) async {
+    final String keyUrl = data.url.toString();
+    if (keyUrl.isEmpty) return;
+    _memory[keyUrl] = data;
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        '$_prefix$keyUrl',
+        jsonEncode(<String, dynamic>{
+          'title': data.title,
+          'imageUrl': data.imageUrl,
+        }),
+      );
+    } catch (_) {
+      // Ignore storage errors (e.g. unmocked SharedPreferences in unit tests).
+    }
+  }
+
+  @visibleForTesting
+  static void clearMemory() => _memory.clear();
 }
 
 String? _extractYouTubeId(Uri uri) {
@@ -101,34 +185,85 @@ String? _extractYouTubeId(Uri uri) {
   return null;
 }
 
-/// Fetches preview metadata (title and thumbnail) for video [seed.url].
-/// Non-video URLs are returned unchanged without hitting the network.
+/// Fetches preview metadata (title and `og:image`/thumbnail/favicon) for any
+/// HTTP/HTTPS [seed.url]. Uses YouTube oEmbed when applicable, direct HTML
+/// scraping on native platforms, and a CORS-safe metadata fallback on Web.
 Future<LinkPreviewData> fetchLinkPreview(
   LinkPreviewData seed, {
   http.Client? client,
+  bool useCache = true,
+  bool? isWebOverride,
 }) async {
-  if (!LinkPreviewData.isVideoUri(seed.url)) return seed;
+  if (!seed.hasHttpScheme || seed.url.host.isEmpty) return seed;
 
+  if (useCache && client == null) {
+    final LinkPreviewData? cached = await LinkPreviewCache.get(seed.url);
+    if (cached != null) return cached;
+  }
+
+  final bool isWeb = isWebOverride ?? kIsWeb;
   final ownedClient = client == null;
   final httpClient = client ?? http.Client();
+  LinkPreviewData resolved = seed;
+
   try {
     final youtubeId = _extractYouTubeId(seed.url);
     if (youtubeId != null) {
       final oembed = await _fetchYouTubeOEmbed(seed, youtubeId, httpClient);
-      if (oembed != null) return oembed;
+      if (oembed != null) {
+        resolved = oembed;
+        if (useCache && client == null) {
+          await LinkPreviewCache.put(resolved);
+        }
+        return resolved;
+      }
     }
 
-    final res = await httpClient
-        .get(seed.url, headers: const {'User-Agent': 'Mozilla/5.0'})
-        .timeout(const Duration(seconds: 6));
-    if (res.statusCode < 200 || res.statusCode >= 300) return seed;
-
-    return parseHtmlLinkPreview(seed, res.body);
+    if (isWeb) {
+      final webMeta = await _fetchWebMetadataViaMicrolink(seed, httpClient);
+      resolved = webMeta ?? _withFaviconFallback(seed);
+    } else {
+      final res = await httpClient
+          .get(
+            seed.url,
+            headers: const <String, String>{
+              'User-Agent': 'Mozilla/5.0 (compatible; DaoobBot/1.0)',
+              'Accept': 'text/html,application/xhtml+xml',
+            },
+          )
+          .timeout(const Duration(seconds: 6));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final String html = utf8.decode(res.bodyBytes, allowMalformed: true);
+        resolved = _withFaviconFallback(parseHtmlLinkPreview(seed, html));
+      } else {
+        resolved = _withFaviconFallback(seed);
+      }
+    }
   } catch (_) {
-    return seed;
+    resolved = _withFaviconFallback(seed);
   } finally {
     if (ownedClient) httpClient.close();
   }
+
+  if (useCache && client == null) {
+    await LinkPreviewCache.put(resolved);
+  }
+  return resolved;
+}
+
+LinkPreviewData _withFaviconFallback(LinkPreviewData data) {
+  if (data.imageUrl != null && data.imageUrl!.trim().isNotEmpty) {
+    return data;
+  }
+  return data.copyWith(imageUrl: LinkPreviewData.faviconUrl(data.url));
+}
+
+/// Fire-and-forget helper called when a task with a link is created or updated
+/// so its metadata is cached before the user opens Task Details.
+Future<void> prefetchLinkPreview(String rawUrl) async {
+  final LinkPreviewData seed = LinkPreviewData.fromUrl(rawUrl);
+  if (!seed.hasHttpScheme || seed.url.host.isEmpty) return;
+  await fetchLinkPreview(seed);
 }
 
 Future<LinkPreviewData?> _fetchYouTubeOEmbed(
@@ -161,7 +296,46 @@ Future<LinkPreviewData?> _fetchYouTubeOEmbed(
   }
 }
 
-/// Extracts `og:title` / `<title>` and `og:image` from an HTML document.
+Future<LinkPreviewData?> _fetchWebMetadataViaMicrolink(
+  LinkPreviewData seed,
+  http.Client client,
+) async {
+  try {
+    final Uri apiUri = Uri.https('api.microlink.io', '/', <String, String>{
+      'url': seed.url.toString(),
+    });
+    final http.Response res =
+        await client.get(apiUri).timeout(const Duration(seconds: 5));
+    if (res.statusCode < 200 || res.statusCode >= 300) return null;
+    final dynamic decoded = jsonDecode(res.body);
+    if (decoded is! Map<String, dynamic>) return null;
+    final dynamic data = decoded['data'];
+    if (data is! Map<String, dynamic>) return null;
+
+    final String? title = (data['title'] as String?)?.trim();
+    final dynamic imageObj = data['image'];
+    final dynamic logoObj = data['logo'];
+    final String? imageUrl =
+        (imageObj is Map<String, dynamic> ? imageObj['url'] as String? : null)
+                ?.trim() ??
+            (logoObj is Map<String, dynamic> ? logoObj['url'] as String? : null)
+                ?.trim();
+
+    return _withFaviconFallback(
+      LinkPreviewData(
+        url: seed.url,
+        title: (title == null || title.isEmpty) ? seed.title : title,
+        imageUrl: seed.imageUrl ??
+            (imageUrl != null && imageUrl.isNotEmpty ? imageUrl : null),
+      ),
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Extracts `og:title` / `twitter:title` / `<title>` and `og:image` /
+/// `twitter:image` / `<link rel="icon">` from an HTML document.
 @visibleForTesting
 LinkPreviewData parseHtmlLinkPreview(LinkPreviewData seed, String html) {
   String? meta(String property) {
@@ -179,15 +353,33 @@ LinkPreviewData parseHtmlLinkPreview(LinkPreviewData seed, String html) {
     return _unescape(raw.trim());
   }
 
+  String? linkIcon() {
+    const tagPattern =
+        '<link[^>]+rel=(?:"[^"]*icon[^"]*"|\'[^\']*icon[^\']*\')[^>]*>';
+    final tag =
+        RegExp(tagPattern, caseSensitive: false).firstMatch(html)?.group(0);
+    if (tag == null) return null;
+    final match = RegExp(
+      '''href=(?:"([^"]*)"|'([^']*)')''',
+      caseSensitive: false,
+    ).firstMatch(tag);
+    final raw = match?.group(1) ?? match?.group(2);
+    if (raw == null || raw.trim().isEmpty) return null;
+    return raw.trim();
+  }
+
   final rawTitle = meta('og:title') ??
       meta('twitter:title') ??
+      meta('title') ??
       RegExp(r'<title[^>]*>([^<]*)</title>', caseSensitive: false)
           .firstMatch(html)
           ?.group(1)
           ?.trim();
 
-  var image = meta('og:image') ?? meta('twitter:image');
-  if (image != null) image = seed.url.resolve(image).toString();
+  var image = meta('og:image') ?? meta('twitter:image') ?? meta('twitter:image:src') ?? linkIcon();
+  if (image != null && image.isNotEmpty) {
+    image = seed.url.resolve(image).toString();
+  }
 
   final title = (rawTitle == null || rawTitle.isEmpty)
       ? seed.title
@@ -208,8 +400,9 @@ String _unescape(String s) => s
     .replaceAll('&lt;', '<')
     .replaceAll('&gt;', '>');
 
-/// Displays a compact social-style preview (thumbnail, title, and domain) for
-/// video-based links, and falls back to [TaskLinkPreviewCard] for other links.
+/// Displays a compact social-style preview (thumbnail/favicon, title, and
+/// domain) for any HTTP/HTTPS URL, with instant cache hits and clean domain
+/// fallback when scraping is blocked.
 class LinkPreviewCard extends StatefulWidget {
   const LinkPreviewCard({
     super.key,
@@ -234,7 +427,6 @@ class LinkPreviewCard extends StatefulWidget {
 }
 
 class _LinkPreviewCardState extends State<LinkPreviewCard> {
-  late bool _isVideo;
   late LinkPreviewData _seed;
   Future<LinkPreviewData>? _future;
 
@@ -256,21 +448,27 @@ class _LinkPreviewCardState extends State<LinkPreviewCard> {
 
   void _load() {
     if (widget.data != null) {
-      _isVideo = true;
       _seed = widget.data!;
       _future = null;
       return;
     }
-    _isVideo = LinkPreviewData.isVideoUrl(widget.url);
     _seed = LinkPreviewData.fromUrl(widget.url);
-    _future = _isVideo ? widget.loader(_seed) : null;
+    if (widget.loader == fetchLinkPreview) {
+      final LinkPreviewData? cached =
+          LinkPreviewCache.getSync(_seed.url.toString());
+      if (cached != null) {
+        _seed = cached;
+        _future = null;
+        return;
+      }
+    }
+    _future = _seed.hasHttpScheme && _seed.url.host.isNotEmpty
+        ? widget.loader(_seed)
+        : null;
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_isVideo) {
-      return TaskLinkPreviewCard(url: widget.url, onTap: widget.onTap);
-    }
     if (_future == null) {
       return _PreviewCard(data: _seed, onTap: widget.onTap);
     }
@@ -295,7 +493,7 @@ class _PreviewCard extends StatelessWidget {
     final String displayTitle =
         (data.title != null && data.title!.trim().isNotEmpty)
             ? data.title!.trim()
-            : data.domain;
+            : data.fallbackTitle;
 
     return BrandSurfaceCard(
       onTap: onTap,

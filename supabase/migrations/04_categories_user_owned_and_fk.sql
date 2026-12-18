@@ -1,7 +1,6 @@
 -- Ensure every user can SELECT, INSERT, UPDATE, and DELETE their own
 -- categories (including per-user seeded starter categories), and ensure
--- deleting a category safely sets tasks.category_id = NULL rather than
--- deleting tasks or failing with a foreign-key violation.
+-- deleting a category cascades to delete all tasks referencing it.
 
 alter table public.categories enable row level security;
 
@@ -38,15 +37,39 @@ create policy "Users can delete their own categories"
   to authenticated
   using (auth.uid() = user_id);
 
--- Allow tasks to become uncategorized (category_id = NULL) when a category is deleted.
-alter table public.tasks
-  alter column category_id drop not null;
-
-alter table public.tasks
-  drop constraint if exists tasks_category_id_fkey;
-
-alter table public.tasks
-  add constraint tasks_category_id_fkey
-  foreign key (category_id)
-  references public.categories(id)
-  on delete set null;
+-- Update every foreign key referencing public.categories(id) to ON DELETE CASCADE
+-- (including public.tasks.category_id) so deleting a category deletes its tasks.
+do $$
+declare
+  r record;
+begin
+  for r in
+    select
+      con.conname as constraint_name,
+      ns.nspname as table_schema,
+      cls.relname as table_name,
+      att.attname as column_name
+    from pg_constraint con
+    join pg_class cls on cls.oid = con.conrelid
+    join pg_namespace ns on ns.oid = cls.relnamespace
+    join pg_attribute att
+      on att.attrelid = con.conrelid
+     and att.attnum = con.conkey[1]
+    where con.contype = 'f'
+      and con.confrelid = 'public.categories'::regclass
+  loop
+    execute format(
+      'alter table %I.%I drop constraint if exists %I',
+      r.table_schema,
+      r.table_name,
+      r.constraint_name
+    );
+    execute format(
+      'alter table %I.%I add constraint %I foreign key (%I) references public.categories(id) on delete cascade',
+      r.table_schema,
+      r.table_name,
+      r.constraint_name,
+      r.column_name
+    );
+  end loop;
+end $$;

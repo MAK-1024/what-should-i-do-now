@@ -25,6 +25,7 @@ abstract interface class TaskRepository {
     int? estimatedDuration,
     String? link,
     RepeatInterval repeatInterval = RepeatInterval.none,
+    DateTime? nextDueAt,
   });
 
   /// Persists all mutable fields on [task] and returns the updated [Task].

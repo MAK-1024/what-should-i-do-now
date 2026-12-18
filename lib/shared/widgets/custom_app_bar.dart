@@ -24,6 +24,7 @@ enum WsidAppBarVariant { logo, main, sub }
 class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
   const WsidAppBar.logo({
     super.key,
+    this.showProfileAction = true,
     this.onLeadingPressed,
     this.onNotificationsPressed,
     this.onProfilePressed,
@@ -34,6 +35,7 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
   const WsidAppBar.main({
     super.key,
     this.title = "Da'oob",
+    this.showProfileAction = true,
     this.onLeadingPressed,
     this.onNotificationsPressed,
     this.onProfilePressed,
@@ -44,6 +46,7 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     this.title = "Da'oob",
     this.dark = false,
+    this.showProfileAction = true,
     this.onLeadingPressed,
     this.onNotificationsPressed,
     this.onProfilePressed,
@@ -51,6 +54,7 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final WsidAppBarVariant variant;
   final String title;
+  final bool showProfileAction;
 
   /// Forces the dark look regardless of the app theme ([WsidAppBar.sub] only).
   final bool dark;
@@ -105,6 +109,12 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
     final iconColor = dark ? Colors.white : theme.colorScheme.primary;
     final lightIcons = dark || theme.brightness == Brightness.dark;
     final int? currentStreak = isSub ? null : _tryReadStreak(context);
+    bool onProfileRoute = false;
+    try {
+      onProfileRoute =
+          GoRouterState.of(context).matchedLocation == RouteList.profile;
+    } catch (_) {}
+    final bool displayProfileAction = showProfileAction && !onProfileRoute;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value:
@@ -179,14 +189,17 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
                     isDark: lightIcons,
                     onTap: () => _openStreakCalendar(context),
                   ),
-                WsidIconButton(
-                  svgAsset: AppAssets.navProfile,
-                  foregroundColor: iconColor,
-                  tooltip: 'profile',
-                  onPressed: onProfilePressed ??
-                      onNotificationsPressed ??
-                      () => _openProfile(context),
-                ),
+                if (displayProfileAction)
+                  WsidIconButton(
+                    svgAsset: AppAssets.navProfile,
+                    foregroundColor: iconColor,
+                    tooltip: 'profile',
+                    onPressed: onProfilePressed ??
+                        onNotificationsPressed ??
+                        () => _openProfile(context),
+                  )
+                else
+                  const SizedBox(width: 48),
               ],
             ),
           ),

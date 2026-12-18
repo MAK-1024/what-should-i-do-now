@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/core/services/notification_service.dart';
+import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_cubit.dart';
 import 'package:wsidappp/core/utils/app_motion.dart';
 import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/suggestion/domain/usecases/get_random_suggestion_use_case.dart';
@@ -354,6 +358,13 @@ class SuggestionCubit extends Cubit<SuggestionState> {
       ),
       (completedTask) {
         _excludedIds.clear();
+        if (getIt.isRegistered<StreakStatsCubit>()) {
+          final StreakStatsCubit streakCubit = getIt<StreakStatsCubit>();
+          streakCubit.recordCompletionOptimistically(
+            completedAt: completedTask.completedAt,
+          );
+          unawaited(streakCubit.loadStats());
+        }
         emit(
           SuggestionState.initial(
             selectedCategoryId: _selectedCategoryId,

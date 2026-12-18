@@ -32,6 +32,7 @@ class _EditTaskPageState extends State<EditTaskPage> {
   late TaskPriority _priority = widget.task.priority;
   late int? _durationMinutes = widget.task.estimatedDuration;
   late RepeatInterval _repeatInterval = widget.task.repeatInterval;
+  late DateTime? _repeatStartAt = widget.task.nextDueAt;
   bool _isSaving = false;
 
   @override
@@ -60,6 +61,9 @@ class _EditTaskPageState extends State<EditTaskPage> {
       link: _nullIfBlank(_linkController.text),
       description: _nullIfBlank(_notesController.text),
       repeatInterval: _repeatInterval,
+      nextDueAt: _repeatInterval == RepeatInterval.none
+          ? null
+          : _repeatStartAt?.toUtc(),
     );
     final bool ok = await cubit.updateTask(updated);
     if (!mounted) return;
@@ -163,6 +167,7 @@ class _EditTaskPageState extends State<EditTaskPage> {
               selectedPriority: _priority,
               selectedDurationMinutes: _durationMinutes,
               selectedRepeatInterval: _repeatInterval,
+              selectedRepeatStartAt: _repeatStartAt,
               showLinkClear: true,
               onLinkClear: () => setState(() => _linkController.clear()),
               onCategorySelected: (String id) => setState(() => _categoryId = id),
@@ -172,6 +177,8 @@ class _EditTaskPageState extends State<EditTaskPage> {
                   setState(() => _durationMinutes = minutes),
               onRepeatIntervalSelected: (RepeatInterval value) =>
                   setState(() => _repeatInterval = value),
+              onRepeatStartAtChanged: (DateTime? value) =>
+                  setState(() => _repeatStartAt = value),
               titleValidator: (String? value) {
                 if (value == null || value.trim().isEmpty) {
                   return l10n.taskTitleRequired;

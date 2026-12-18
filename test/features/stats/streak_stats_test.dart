@@ -15,6 +15,7 @@ import 'package:wsidappp/features/focus/data/focus_session_store.dart';
 import 'package:wsidappp/features/stats/domain/entities/streak_stats.dart';
 import 'package:wsidappp/features/stats/domain/usecases/calculate_streak_and_stats_use_case.dart';
 import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_cubit.dart';
+import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_state.dart';
 import 'package:wsidappp/features/stats/presentation/pages/streak_calendar_page.dart';
 import 'package:wsidappp/features/stats/presentation/pages/streak_stats_page.dart';
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
@@ -42,6 +43,7 @@ class _FakeTaskRepo implements TaskRepository {
     int? estimatedDuration,
     String? link,
     RepeatInterval repeatInterval = RepeatInterval.none,
+    DateTime? nextDueAt,
   }) =>
       throw UnimplementedError();
 
@@ -367,5 +369,38 @@ void main() {
         await cubit.close();
       },
     );
+
+    test('recordCompletionOptimistically immediately marks today active and increments streak', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final FocusSessionStore store = FocusSessionStore.withPrefs(prefs);
+      final StreakStatsCubit cubit = StreakStatsCubit(
+        _FakeTaskRepo(const <Task>[]),
+        _FakeCategoryRepo(categories),
+        store,
+        calculator,
+      );
+
+      await cubit.loadStats();
+      expect(cubit.state, isA<StreakStatsLoaded>());
+      expect((cubit.state as StreakStatsLoaded).stats.currentStreak, 0);
+
+      final DateTime now = DateTime.now();
+      cubit.recordCompletionOptimistically(completedAt: now);
+
+      expect(cubit.state, isA<StreakStatsLoaded>());
+      final StreakStats updated = (cubit.state as StreakStatsLoaded).stats;
+      expect(updated.currentStreak, 1);
+      expect(updated.longestStreak, 1);
+      expect(
+        updated.activeDates.contains(
+          DateTime(now.year, now.month, now.day),
+        ),
+        isTrue,
+      );
+      expect(updated.currentWeekActiveDays[now.weekday - 1], isTrue);
+
+      await cubit.close();
+    });
   });
 }

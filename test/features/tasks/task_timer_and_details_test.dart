@@ -50,6 +50,7 @@ class _FakeTaskRepository implements TaskRepository {
     int? estimatedDuration,
     String? link,
     RepeatInterval repeatInterval = RepeatInterval.none,
+    DateTime? nextDueAt,
   }) =>
       throw UnimplementedError();
 
@@ -377,7 +378,7 @@ void main() {
   );
 
   testWidgets(
-    'TaskDetailsPage hides start timer and mark done when pending, and shows them when inProgress',
+    'TaskDetailsPage shows start timer and mark done when pending and inProgress',
     (WidgetTester tester) async {
       final _FakeTaskRepository repo = _FakeTaskRepository(<Task>[sampleTask]);
       final TaskListCubit taskCubit = buildTaskCubit(repo);
@@ -389,8 +390,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('start timer'), findsNothing);
-      expect(find.text('mark done'), findsNothing);
+      expect(find.text('start timer'), findsOneWidget);
+      expect(find.text('mark done'), findsOneWidget);
+      expect(find.text('Return to Pending'), findsNothing);
       expect(find.text('edit task'), findsOneWidget);
 
       final Task inProgressTask =

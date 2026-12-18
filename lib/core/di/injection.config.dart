@@ -291,7 +291,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1002.NotificationService>(),
       ),
     );
-    gh.factory<_i135.StreakStatsCubit>(
+    gh.lazySingleton<_i135.StreakStatsCubit>(
       () => _i135.StreakStatsCubit(
         gh<_i468.TaskRepository>(),
         gh<_i890.CategoryRepository>(),

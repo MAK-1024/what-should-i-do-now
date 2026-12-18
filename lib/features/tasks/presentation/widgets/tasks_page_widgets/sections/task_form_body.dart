@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/task_duration_presets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -27,6 +28,8 @@ class TaskFormBody extends StatelessWidget {
     required this.onDurationSelected,
     this.selectedRepeatInterval = RepeatInterval.none,
     this.onRepeatIntervalSelected,
+    this.selectedRepeatStartAt,
+    this.onRepeatStartAtChanged,
     this.showLinkClear = false,
     this.onLinkClear,
     this.titleValidator,
@@ -43,6 +46,8 @@ class TaskFormBody extends StatelessWidget {
   final ValueChanged<TaskPriority> onPrioritySelected;
   final ValueChanged<int?> onDurationSelected;
   final ValueChanged<RepeatInterval>? onRepeatIntervalSelected;
+  final DateTime? selectedRepeatStartAt;
+  final ValueChanged<DateTime?>? onRepeatStartAtChanged;
   final bool showLinkClear;
   final VoidCallback? onLinkClear;
   final String? Function(String?)? titleValidator;
@@ -62,6 +67,48 @@ class TaskFormBody extends StatelessWidget {
           value: context.read<CategoryCubit>(),
           child: const AddCategoryPage(),
         ),
+      ),
+    );
+  }
+
+  Future<void> _pickRepeatDate(BuildContext context) async {
+    final DateTime now = DateTime.now();
+    final DateTime current = (selectedRepeatStartAt ?? now).toLocal();
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: current.isBefore(DateTime(now.year, now.month, now.day))
+          ? now
+          : current,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 5),
+    );
+    if (pickedDate == null) return;
+    onRepeatStartAtChanged?.call(
+      DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        current.hour,
+        current.minute,
+      ),
+    );
+  }
+
+  Future<void> _pickRepeatTime(BuildContext context) async {
+    final DateTime now = DateTime.now();
+    final DateTime current = (selectedRepeatStartAt ?? now).toLocal();
+    final TimeOfDay? pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(current),
+    );
+    if (pickedTime == null) return;
+    onRepeatStartAtChanged?.call(
+      DateTime(
+        current.year,
+        current.month,
+        current.day,
+        pickedTime.hour,
+        pickedTime.minute,
       ),
     );
   }
@@ -184,11 +231,56 @@ class TaskFormBody extends StatelessWidget {
                     return TaskSelectionChip(
                       label: _repeatLabel(l10n, interval),
                       selected: interval == selectedRepeatInterval,
-                      onTap: () => onRepeatIntervalSelected!(interval),
+                      onTap: () {
+                        onRepeatIntervalSelected!(interval);
+                        if (interval == RepeatInterval.none) {
+                          onRepeatStartAtChanged?.call(null);
+                        }
+                      },
                     );
                   }).toList(growable: false),
                 ),
               ),
+              if (selectedRepeatInterval != RepeatInterval.none &&
+                  onRepeatStartAtChanged != null) ...<Widget>[
+                const SizedBox(height: 16),
+                _ChipSection(
+                  title: l10n.repeatStartDateTime,
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      TaskSelectionChip(
+                        key: const ValueKey<String>('repeat-date-chip'),
+                        label: selectedRepeatStartAt != null
+                            ? DateFormat.yMMMd().format(
+                                selectedRepeatStartAt!.toLocal(),
+                              )
+                            : l10n.pickDate,
+                        selected: selectedRepeatStartAt != null,
+                        onTap: () => _pickRepeatDate(context),
+                      ),
+                      TaskSelectionChip(
+                        key: const ValueKey<String>('repeat-time-chip'),
+                        label: selectedRepeatStartAt != null
+                            ? DateFormat.jm().format(
+                                selectedRepeatStartAt!.toLocal(),
+                              )
+                            : l10n.pickTime,
+                        selected: selectedRepeatStartAt != null,
+                        onTap: () => _pickRepeatTime(context),
+                      ),
+                      if (selectedRepeatStartAt != null)
+                        TaskSelectionChip(
+                          key: const ValueKey<String>('repeat-datetime-clear'),
+                          label: l10n.clearSearch,
+                          selected: false,
+                          onTap: () => onRepeatStartAtChanged!(null),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ],
         );

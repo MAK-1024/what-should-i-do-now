@@ -46,7 +46,10 @@ class _ProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: WsidAppBar.sub(title: l10n.profile),
+      appBar: WsidAppBar.sub(
+        title: l10n.profile,
+        showProfileAction: false,
+      ),
       body: BlocConsumer<ProfileCubit, ProfileState>(
         listenWhen: (_, ProfileState current) =>
             _actionError(current, l10n) != null ||

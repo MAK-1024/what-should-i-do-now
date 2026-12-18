@@ -7,6 +7,7 @@ import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/utils/app_motion.dart';
+import 'package:wsidappp/features/app_update/data/services/play_store_in_app_update_service.dart';
 import 'package:wsidappp/features/app_update/domain/entities/app_version_config.dart';
 import 'package:wsidappp/shared/widgets/floating_mascot.dart';
 import 'package:wsidappp/shared/widgets/wsid_button.dart';
@@ -19,11 +20,19 @@ class ForceUpdatePage extends StatelessWidget {
     super.key,
     required this.currentVersion,
     required this.config,
+    this.isPlayStoreUpdateAvailable = false,
+    this.immediateUpdateAllowed = false,
+    this.onPerformImmediateUpdate,
     this.onLaunchStoreUrl,
   });
 
   final String currentVersion;
   final AppVersionConfig config;
+  final bool isPlayStoreUpdateAvailable;
+  final bool immediateUpdateAllowed;
+
+  /// Optional test hook overriding `PlayStoreInAppUpdateService.performImmediateUpdate`.
+  final Future<bool> Function()? onPerformImmediateUpdate;
 
   /// Optional test hook overriding `launchUrl`.
   final Future<bool> Function(Uri uri)? onLaunchStoreUrl;
@@ -34,13 +43,22 @@ class ForceUpdatePage extends StatelessWidget {
 
     final TargetPlatform platform = platformOverride ?? defaultTargetPlatform;
     return switch (platform) {
-      TargetPlatform.android => config.androidStoreUrl ?? config.webAppUrl,
+      TargetPlatform.android =>
+        config.androidStoreUrl ??
+            PlayStoreInAppUpdateService.playStoreUrl,
       TargetPlatform.iOS => config.iosStoreUrl ?? config.webAppUrl,
       _ => config.webAppUrl ?? config.androidStoreUrl ?? config.iosStoreUrl,
     };
   }
 
   Future<void> _openStore(BuildContext context) async {
+    if (isPlayStoreUpdateAvailable && immediateUpdateAllowed) {
+      final bool started = await (onPerformImmediateUpdate != null
+          ? onPerformImmediateUpdate!()
+          : PlayStoreInAppUpdateService.performImmediateUpdate());
+      if (started) return;
+    }
+
     final String? rawUrl = resolveStoreUrl();
     if (rawUrl == null || rawUrl.isEmpty) return;
 
@@ -107,8 +125,7 @@ class ForceUpdatePage extends StatelessWidget {
                         const SizedBox(height: 20),
 
                         // Version badge (current -> latest)
-                        if (currentVersion.isNotEmpty ||
-                            config.latestVersion.isNotEmpty) ...<Widget>[
+                        if (config.latestVersion.isNotEmpty) ...<Widget>[
                           Container(
                             padding: const EdgeInsetsDirectional.symmetric(
                               horizontal: 14,

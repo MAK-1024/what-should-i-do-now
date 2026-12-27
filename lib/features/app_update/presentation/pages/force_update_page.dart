@@ -88,8 +88,8 @@ class ForceUpdatePage extends StatelessWidget {
                         FloatingMascot(
                           child: Image.asset(
                             AppAssets.mascotForceUpdate,
-                            width: 170,
-                            height: 170,
+                            width: 210,
+                            height: 210,
                             fit: BoxFit.contain,
                           )
                               .animate()

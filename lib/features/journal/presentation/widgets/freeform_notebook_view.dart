@@ -275,7 +275,16 @@ class _FreeformNotebookViewState extends State<FreeformNotebookView> {
                       Column(
                         children: <Widget>[
                           Expanded(
-                            child: PageView.builder(
+                            child: ScrollConfiguration(
+                              behavior:
+                                  ScrollConfiguration.of(context).copyWith(
+                                dragDevices: const <ui.PointerDeviceKind>{
+                                  ui.PointerDeviceKind.touch,
+                                  ui.PointerDeviceKind.mouse,
+                                  ui.PointerDeviceKind.trackpad,
+                                },
+                              ),
+                              child: PageView.builder(
                               key: const ValueKey<String>(
                                 'notebook-page-view',
                               ),
@@ -378,6 +387,7 @@ class _FreeformNotebookViewState extends State<FreeformNotebookView> {
                                   ),
                                 );
                               },
+                            ),
                             ),
                           ),
                           const SizedBox(height: 64),

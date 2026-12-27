@@ -113,8 +113,11 @@ class _ChallengesView extends StatelessWidget {
               RefreshIndicator(
                 onRefresh: () =>
                     context.read<ChallengesCubit>().loadChallenges(),
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 620),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
                   children: <Widget>[
                     Row(
@@ -216,9 +219,11 @@ class _ChallengesView extends StatelessWidget {
                           },
                         ),
                       ],
-                  ],
+                    ],
+                  ),
                 ),
               ),
+            ),
           };
         },
       ),

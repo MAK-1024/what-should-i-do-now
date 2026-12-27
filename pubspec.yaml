@@ -2,7 +2,7 @@ name: wsidappp
 description: "Da'oob - دَؤوب — A focused task decider app."
 publish_to: "none"
 
-version: 1.0.0+9
+version: 1.1.0+10
 
 environment:
   sdk: ^3.13.0

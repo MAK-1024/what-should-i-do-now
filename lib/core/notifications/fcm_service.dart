@@ -62,12 +62,6 @@ class FcmService {
     };
   }
 
-  String _tokenPreview(String? token) {
-    if (token == null || token.isEmpty) return 'null';
-    final int len = token.length < 12 ? token.length : 12;
-    return '${token.substring(0, len)}...';
-  }
-
   /// Initializes FCM permissions, token syncing, foreground notifications, and
   /// tap handlers. Wrapped in `try/catch` so offline/debug/emulator failures
   /// never crash or block app startup.
@@ -78,30 +72,26 @@ class FcmService {
     try {
       final FirebaseMessaging messaging = FirebaseMessaging.instance;
 
-      final NotificationSettings settings = await messaging.requestPermission(
+      await messaging.requestPermission(
         alert: true,
         badge: true,
         sound: true,
       );
-      debugPrint('FCM: permission status = ${settings.authorizationStatus}');
 
       await _initLocalNotifications();
 
       if (_supabase.auth.currentSession != null) {
         await syncCurrentToken(session: _supabase.auth.currentSession);
-      } else {
-        debugPrint(
-          'FCM: auth check user_id = null (waiting for sign-in before syncing push_tokens)',
-        );
       }
 
       // ignore: deprecated_member_use
       _tokenRefreshSub ??= messaging.onTokenRefresh.listen(
         (String token) {
-          debugPrint('FCM: onTokenRefresh token = ${_tokenPreview(token)}');
           unawaited(_upsertToken(token, session: _supabase.auth.currentSession));
         },
-        onError: (Object e) => debugPrint('FCM: onTokenRefresh error: $e'),
+        onError: (Object e) {
+          if (kDebugMode) debugPrint('FCM: onTokenRefresh error: $e');
+        },
       );
 
       _authSub ??= _supabase.auth.onAuthStateChange.listen(
@@ -111,13 +101,12 @@ class FcmService {
                   data.event == AuthChangeEvent.initialSession ||
                   data.event == AuthChangeEvent.tokenRefreshed) &&
               session != null) {
-            debugPrint(
-              'FCM: auth event ${data.event.name}, syncing token for user_id = ${session.user.id}',
-            );
             unawaited(syncCurrentToken(session: session));
           }
         },
-        onError: (Object e) => debugPrint('FCM: auth listener error: $e'),
+        onError: (Object e) {
+          if (kDebugMode) debugPrint('FCM: auth listener error: $e');
+        },
       );
 
       _foregroundSub ??= FirebaseMessaging.onMessage.listen(
@@ -163,29 +152,21 @@ class FcmService {
   Future<void> syncCurrentToken({Session? session}) async {
     try {
       final Session? activeSession = session ?? _supabase.auth.currentSession;
-      debugPrint('FCM: auth check user_id = ${activeSession?.user.id ?? 'null'}');
-      if (activeSession == null) {
-        debugPrint('FCM: skipping push_tokens upsert — no active session');
-        return;
-      }
+      if (activeSession == null) return;
 
       // ignore: deprecated_member_use
       final String? token = await FirebaseMessaging.instance.getToken();
-      debugPrint('FCM: getToken() returned ${_tokenPreview(token)}');
       if (token != null && token.isNotEmpty) {
         await _upsertToken(token, session: activeSession);
       }
     } catch (e) {
-      debugPrint('FCM: syncCurrentToken failed: $e');
+      if (kDebugMode) debugPrint('FCM: syncCurrentToken failed: $e');
     }
   }
 
   Future<void> _upsertToken(String token, {Session? session}) async {
     final Session? activeSession = session ?? _supabase.auth.currentSession;
-    if (activeSession == null) {
-      debugPrint('FCM: skipping push_tokens upsert — user_id is null');
-      return;
-    }
+    if (activeSession == null) return;
 
     try {
       await _supabase.from(SupabaseTables.pushTokens).upsert(
@@ -197,11 +178,8 @@ class FcmService {
         },
         onConflict: 'fcm_token',
       );
-      debugPrint(
-        'FCM: push_tokens upsert succeeded for user_id=${activeSession.user.id} (${_tokenPreview(token)})',
-      );
     } catch (e) {
-      debugPrint('FCM: push_tokens upsert FAILED: $e');
+      if (kDebugMode) debugPrint('FCM: push_tokens upsert failed: $e');
     }
   }
 

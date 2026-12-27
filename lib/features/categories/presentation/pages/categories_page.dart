@@ -7,6 +7,7 @@ import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_state.dart';
 import 'package:wsidappp/features/categories/presentation/pages/add_category_page.dart';
+import 'package:wsidappp/features/categories/presentation/pages/category_tasks_page.dart';
 import 'package:wsidappp/features/categories/presentation/pages/edit_category_page.dart';
 import 'package:wsidappp/features/categories/presentation/widgets/categories_page_widgets/cards/category_add_grid_card.dart';
 import 'package:wsidappp/features/categories/presentation/widgets/categories_page_widgets/cards/category_grid_card.dart';
@@ -40,6 +41,24 @@ class _CategoriesPageState extends State<CategoriesPage> {
         builder: (_) => BlocProvider<CategoryCubit>.value(
           value: context.read<CategoryCubit>(),
           child: const AddCategoryPage(),
+        ),
+      ),
+    );
+  }
+
+  void _openCategoryTasks(BuildContext context, Category category) {
+    Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<TaskListCubit>.value(
+              value: context.read<TaskListCubit>(),
+            ),
+            BlocProvider<CategoryCubit>.value(
+              value: context.read<CategoryCubit>(),
+            ),
+          ],
+          child: CategoryTasksPage(category: category),
         ),
       ),
     );
@@ -127,10 +146,18 @@ class _CategoriesPageState extends State<CategoriesPage> {
   ) async {
     final l10n = context.l10n;
     final TaskListCubit taskListCubit = context.read<TaskListCubit>();
+    final int categoryTaskCount = taskListCubit.state.maybeWhen(
+      loaded: (List<Task> items, _, _, _, _, _) =>
+          items.where((Task t) => t.categoryId == category.id).length,
+      orElse: () => 0,
+    );
     final bool confirmed = await WsidConfirmationDialog.show(
       context,
       title: l10n.deleteCategory,
-      message: l10n.deleteCategoryConfirm(category.name),
+      message: l10n.deleteCategoryConfirm(
+        category.name,
+        taskCount: categoryTaskCount,
+      ),
       confirmLabel: l10n.delete,
       cancelLabel: l10n.cancel,
       isDestructive: true,
@@ -269,12 +296,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                   return CategoryGridCard(
                                     category: category,
                                     taskCount: taskCount,
-                                    onTap: () => _showCategoryActions(
-                                      context,
-                                      category,
-                                      taskCount,
-                                      cubit,
-                                    ),
+                                    onTap: () =>
+                                        _openCategoryTasks(context, category),
                                     onLongPress: () => _showCategoryActions(
                                       context,
                                       category,

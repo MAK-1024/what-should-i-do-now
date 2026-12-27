@@ -76,6 +76,7 @@ class _FakeTaskRepository extends Fake implements TaskRepository {
     int? estimatedDuration,
     String? link,
     RepeatInterval repeatInterval = RepeatInterval.none,
+    DateTime? nextDueAt,
   }) async {
     lastDuration = estimatedDuration;
     return right(

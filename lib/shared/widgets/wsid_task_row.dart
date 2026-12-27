@@ -21,6 +21,10 @@ class WsidTaskRow extends StatelessWidget {
     this.categoryForegroundColor,
     this.durationLabel,
     this.repeatLabel,
+    this.onStartTimer,
+    this.onMarkDone,
+    this.startTimerTooltip,
+    this.markDoneTooltip,
     this.variant = WsidTaskRowVariant.defaultRow,
   });
 
@@ -32,6 +36,10 @@ class WsidTaskRow extends StatelessWidget {
   final String? durationLabel;
   final String? repeatLabel;
   final VoidCallback onTap;
+  final VoidCallback? onStartTimer;
+  final VoidCallback? onMarkDone;
+  final String? startTimerTooltip;
+  final String? markDoneTooltip;
   final WsidTaskRowVariant variant;
 
   @override
@@ -40,8 +48,9 @@ class WsidTaskRow extends StatelessWidget {
     final bool isLight = context.isLightTheme;
     final brand = context.brand;
 
-    final Color titleColor =
-        isLight ? AppColors.green900 : AppColors.darkTextPrimary;
+    final Color titleColor = isCompleted
+        ? (isLight ? AppColors.grey500 : AppColors.darkTextSecondary)
+        : (isLight ? AppColors.green900 : AppColors.darkTextPrimary);
     final Color badgeColor = isLight
         ? (categoryForegroundColor ?? AppColors.green600)
         : brand.primaryAction;
@@ -135,7 +144,29 @@ class WsidTaskRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
+          if (!isCompleted && (onStartTimer != null || onMarkDone != null)) ...<Widget>[
+            if (onStartTimer != null)
+              IconButton(
+                onPressed: onStartTimer,
+                tooltip: startTimerTooltip,
+                icon: const Icon(Icons.timer_outlined, size: 20),
+                color: brand.primaryAction,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                visualDensity: VisualDensity.compact,
+              ),
+            if (onMarkDone != null)
+              IconButton(
+                onPressed: onMarkDone,
+                tooltip: markDoneTooltip,
+                icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
+                color: brand.primaryAction,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                visualDensity: VisualDensity.compact,
+              ),
+          ],
           Icon(
             Icons.chevron_right_rounded,
             size: 24,

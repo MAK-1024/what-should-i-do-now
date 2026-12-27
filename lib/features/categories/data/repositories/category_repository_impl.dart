@@ -176,14 +176,14 @@ class CategoryRepositoryImpl implements CategoryRepository {
   Future<Either<Failure, void>> deleteCategory(String categoryId) async {
     try {
       final User? currentUser = _supabase.auth.currentUser;
-      var unlinkQuery = _supabase
+      var deleteTasksQuery = _supabase
           .from(SupabaseTables.tasks)
-          .update(<String, dynamic>{'category_id': null})
+          .delete()
           .eq('category_id', categoryId);
       if (currentUser != null) {
-        unlinkQuery = unlinkQuery.eq('user_id', currentUser.id);
+        deleteTasksQuery = deleteTasksQuery.eq('user_id', currentUser.id);
       }
-      await unlinkQuery;
+      await deleteTasksQuery;
 
       await _supabase
           .from(SupabaseTables.categories)

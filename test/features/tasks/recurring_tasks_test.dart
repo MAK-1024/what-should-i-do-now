@@ -18,6 +18,7 @@ import 'package:wsidappp/features/categories/domain/usecases/delete_category_use
 import 'package:wsidappp/features/categories/domain/usecases/get_categories_use_case.dart';
 import 'package:wsidappp/features/categories/domain/usecases/update_category_use_case.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
+import 'package:wsidappp/features/categories/presentation/pages/category_tasks_page.dart';
 import 'package:wsidappp/features/suggestion/domain/repositories/suggestion_repository.dart';
 import 'package:wsidappp/features/suggestion/domain/usecases/get_random_suggestion_use_case.dart';
 import 'package:wsidappp/features/suggestion/presentation/cubit/suggestion_cubit.dart';
@@ -26,9 +27,15 @@ import 'package:wsidappp/features/tasks/data/repositories/task_repository_impl.d
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/domain/repositories/task_repository.dart';
 import 'package:wsidappp/features/tasks/domain/usecases/complete_task_use_case.dart';
+import 'package:wsidappp/features/tasks/domain/usecases/create_task_use_case.dart';
+import 'package:wsidappp/features/tasks/domain/usecases/delete_task_use_case.dart';
 import 'package:wsidappp/features/tasks/domain/usecases/get_active_task_use_case.dart';
+import 'package:wsidappp/features/tasks/domain/usecases/get_tasks_use_case.dart';
 import 'package:wsidappp/features/tasks/domain/usecases/return_task_to_pool_use_case.dart';
 import 'package:wsidappp/features/tasks/domain/usecases/take_task_use_case.dart';
+import 'package:wsidappp/features/tasks/domain/usecases/update_task_use_case.dart';
+import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
+import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_group_list_section.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/task_detail_hero_card.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_form_body.dart';
 
@@ -212,7 +219,53 @@ class _FakeTaskRepo extends Fake implements TaskRepository {
   Future<Either<Failure, Task?>> getActiveTask() async => right(null);
 }
 
-class _FakeNotificationService extends Fake implements NotificationService {}
+class _FakeNotificationService extends Fake implements NotificationService {
+  @override
+  Future<void> cancelTaskTimer() async {}
+
+  @override
+  Future<void> showTaskCompletedCelebration(Task task) async {}
+}
+
+class _InMemoryTaskRepo extends Fake implements TaskRepository {
+  _InMemoryTaskRepo(this.tasks);
+
+  final List<Task> tasks;
+
+  @override
+  Future<Either<Failure, List<Task>>> getTasks({
+    TaskStatus? status,
+    String? categoryId,
+    String? searchQuery,
+  }) async =>
+      right(List<Task>.from(tasks));
+
+  @override
+  Future<Either<Failure, Task>> completeTask(
+    String taskId, {
+    int? completedDurationSeconds,
+  }) async {
+    final int idx = tasks.indexWhere((Task t) => t.id == taskId);
+    final Task original = tasks[idx];
+    final DateTime now = DateTime.now();
+    final Task completed = original.copyWith(
+      status: TaskStatus.completed,
+      completedAt: now,
+      completedDurationSeconds: completedDurationSeconds,
+    );
+    tasks[idx] = completed;
+    if (original.repeatInterval != RepeatInterval.none) {
+      tasks.add(
+        original.copyWith(
+          id: '${original.id}-next',
+          status: TaskStatus.pending,
+          nextDueAt: now.add(const Duration(days: 1)),
+        ),
+      );
+    }
+    return right(completed);
+  }
+}
 
 class _FakeCategoryRepo implements CategoryRepository {
   @override
@@ -256,6 +309,21 @@ void main() {
         TaskRepositoryImpl.computeNextDueAt(jan31, RepeatInterval.monthly),
         DateTime.utc(2026, 2, 28, 10, 30),
       );
+    });
+
+    test('preserves exact anchor hour and minute across occurrences', () {
+      final DateTime anchorLocal = DateTime(2026, 5, 10, 14, 45);
+      final DateTime completedEarly = DateTime(2026, 5, 10, 9, 15);
+      final DateTime next = TaskRepositoryImpl.computeNextDueAt(
+        completedEarly,
+        RepeatInterval.daily,
+        anchor: anchorLocal,
+      ).toLocal();
+      expect(next.year, 2026);
+      expect(next.month, 5);
+      expect(next.day, 11);
+      expect(next.hour, 14);
+      expect(next.minute, 45);
     });
   });
 
@@ -478,5 +546,156 @@ void main() {
 
       await catCubit.close();
     });
+
+    testWidgets(
+      'TaskGroupListSection hides future recurring copies after marking done',
+      (WidgetTester tester) async {
+        final DateTime now = DateTime.now();
+        final _InMemoryTaskRepo repo = _InMemoryTaskRepo(<Task>[
+          Task(
+            id: 'r-due',
+            userId: 'u1',
+            categoryId: 'c1',
+            title: 'Water plants',
+            repeatInterval: RepeatInterval.daily,
+            createdAt: now,
+            updatedAt: now,
+          ),
+          Task(
+            id: 'p-stay',
+            userId: 'u1',
+            categoryId: 'c1',
+            title: 'Stay pending',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ]);
+        final TaskListCubit taskCubit = TaskListCubit(
+          GetTasksUseCase(repo),
+          CreateTaskUseCase(repo),
+          UpdateTaskUseCase(repo),
+          DeleteTaskUseCase(repo),
+          TakeTaskUseCase(repo),
+          CompleteTaskUseCase(repo),
+          ReturnTaskToPoolUseCase(repo),
+          _FakeNotificationService(),
+        );
+        final _FakeCategoryRepo catRepo = _FakeCategoryRepo();
+        final CategoryCubit catCubit = CategoryCubit(
+          GetCategoriesUseCase(catRepo),
+          CreateCategoryUseCase(catRepo),
+          DeleteCategoryUseCase(catRepo),
+          UpdateCategoryUseCase(catRepo),
+        );
+        await taskCubit.loadTasks();
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<TaskListCubit>.value(value: taskCubit),
+              BlocProvider<CategoryCubit>.value(value: catCubit),
+            ],
+            child: MaterialApp(
+              theme: buildLightTheme(),
+              localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const Scaffold(
+                body: SingleChildScrollView(
+                  child: TaskGroupListSection(targetStatus: TaskStatus.pending),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Water plants'), findsOneWidget);
+        expect(find.text('Stay pending'), findsOneWidget);
+
+        await taskCubit.changeTaskStatus(repo.tasks.first, TaskStatus.completed);
+        await tester.pumpAndSettle();
+
+        // Future copy (nextDueAt tomorrow) must not stay in the pending list.
+        expect(find.text('Water plants'), findsNothing);
+        expect(find.text('Stay pending'), findsOneWidget);
+
+        await taskCubit.close();
+        await catCubit.close();
+      },
+    );
+
+    testWidgets(
+      'CategoryTasksPage marks task done and switches to Done tab',
+      (WidgetTester tester) async {
+        final DateTime now = DateTime.now();
+        final Category category = Category(
+          id: 'c1',
+          userId: 'u1',
+          name: 'Home',
+          createdAt: now,
+        );
+        final _InMemoryTaskRepo repo = _InMemoryTaskRepo(<Task>[
+          Task(
+            id: 't-cat-1',
+            userId: 'u1',
+            categoryId: 'c1',
+            title: 'Tidy desk',
+            repeatInterval: RepeatInterval.daily,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ]);
+        final TaskListCubit taskCubit = TaskListCubit(
+          GetTasksUseCase(repo),
+          CreateTaskUseCase(repo),
+          UpdateTaskUseCase(repo),
+          DeleteTaskUseCase(repo),
+          TakeTaskUseCase(repo),
+          CompleteTaskUseCase(repo),
+          ReturnTaskToPoolUseCase(repo),
+          _FakeNotificationService(),
+        );
+        await taskCubit.loadTasks();
+
+        await tester.pumpWidget(
+          BlocProvider<TaskListCubit>.value(
+            value: taskCubit,
+            child: MaterialApp(
+              theme: buildLightTheme(),
+              localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: CategoryTasksPage(category: category),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Tidy desk'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('mark done'));
+        await tester.pumpAndSettle();
+
+        // Switched to Done tab and shows the completed task there.
+        final TabBar tabBar = tester.widget<TabBar>(find.byType(TabBar));
+        final TabController? controller = tabBar.controller ??
+            DefaultTabController.maybeOf(
+              tester.element(find.byType(TabBar)),
+            );
+        expect(controller?.index, 1);
+        expect(find.text('Tidy desk'), findsOneWidget);
+
+        await taskCubit.close();
+      },
+    );
   });
 }

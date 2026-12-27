@@ -11,7 +11,7 @@ import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_state.da
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/domain/repositories/task_repository.dart';
 
-@injectable
+@lazySingleton
 class StreakStatsCubit extends Cubit<StreakStatsState> {
   StreakStatsCubit(
     this._taskRepository,
@@ -53,6 +53,52 @@ class StreakStatsCubit extends Cubit<StreakStatsState> {
         );
         emit(StreakStatsLoaded(stats));
       },
+    );
+  }
+
+  /// Optimistically marks [completedAt] (defaulting to today) as active so
+  /// the AppBar and Streak views reflect progress immediately before [loadStats]
+  /// finishes reconciling with Supabase and local storage.
+  void recordCompletionOptimistically({DateTime? completedAt}) {
+    if (isClosed) return;
+    final StreakStatsState current = state;
+    if (current is! StreakStatsLoaded) return;
+
+    final DateTime local = (completedAt ?? DateTime.now()).toLocal();
+    final DateTime day = DateTime(local.year, local.month, local.day);
+    final StreakStats stats = current.stats;
+    if (stats.activeDates.contains(day)) return;
+
+    final Set<DateTime> updatedDates = <DateTime>{...stats.activeDates, day};
+    final int newStreak = stats.currentStreak + 1;
+    final int newLongest =
+        newStreak > stats.longestStreak ? newStreak : stats.longestStreak;
+
+    final List<bool> updatedWeek = List<bool>.from(stats.currentWeekActiveDays);
+    final int weekdayIndex = day.weekday - 1;
+    if (weekdayIndex >= 0 && weekdayIndex < updatedWeek.length) {
+      updatedWeek[weekdayIndex] = true;
+    }
+
+    emit(
+      StreakStatsLoaded(
+        StreakStats(
+          currentStreak: newStreak,
+          longestStreak: newLongest,
+          activeDates: updatedDates,
+          currentWeekActiveDays: updatedWeek,
+          tasksCompletedThisWeek: stats.tasksCompletedThisWeek,
+          tasksCompletedLastWeek: stats.tasksCompletedLastWeek,
+          focusMinutesThisWeek: stats.focusMinutesThisWeek,
+          focusMinutesLastWeek: stats.focusMinutesLastWeek,
+          mostProductiveCategory: stats.mostProductiveCategory,
+          mostProductiveCategoryCount: stats.mostProductiveCategoryCount,
+          averageEstimatedMinutes: stats.averageEstimatedMinutes,
+          averageActualMinutes: stats.averageActualMinutes,
+          completedTasksByDay: stats.completedTasksByDay,
+          focusSessionsByDay: stats.focusSessionsByDay,
+        ),
+      ),
     );
   }
 }

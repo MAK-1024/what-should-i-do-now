@@ -277,8 +277,14 @@ class AppLocalizations {
   String get colorTag => _t('colorTag');
   String get noCategoriesTitle => _t('noCategoriesTitle');
   String get noCategoriesBody => _t('noCategoriesBody');
-  String deleteCategoryConfirm(String name) =>
-      _t('deleteCategoryConfirm').replaceAll('{name}', name);
+  String deleteCategoryConfirm(String name, {int? taskCount}) {
+    if (taskCount != null && taskCount > 0) {
+      return _t('deleteCategoryConfirmWithCount')
+          .replaceAll('{name}', name)
+          .replaceAll('{count}', '$taskCount');
+    }
+    return _t('deleteCategoryConfirm').replaceAll('{name}', name);
+  }
   String get restoreDefaultCategories => _t('restoreDefaultCategories');
   String get defaultCategoriesRestored => _t('defaultCategoriesRestored');
   String get chooseAColor => _t('chooseAColor');
@@ -423,6 +429,10 @@ class AppLocalizations {
   String get otpCodeInvalid => _t('otpCodeInvalid');
   String get verifyCodeButton => _t('verifyCodeButton');
   String get resendCodeButton => _t('resendCodeButton');
+  String get systemDefault => _t('systemDefault');
+  String get repeatStartDateTime => _t('repeatStartDateTime');
+  String get pickDate => _t('pickDate');
+  String get pickTime => _t('pickTime');
   String resendCodeCooldown(int seconds) =>
       _t('resendCodeCooldown').replaceAll('{s}', '$seconds');
   String get codeSentToast => _t('codeSentToast');
@@ -715,7 +725,8 @@ class AppLocalizations {
       'colorTag': 'Color Tag',
       'noCategoriesTitle': 'No categories yet',
       'noCategoriesBody': 'Create categories to organize your tasks and streamline suggestions.',
-      'deleteCategoryConfirm': 'Are you sure you want to delete "{name}"? Tasks associated with this category will not be deleted.',
+      'deleteCategoryConfirm': 'Are you sure you want to delete "{name}"? All tasks inside this category will be permanently deleted.',
+      'deleteCategoryConfirmWithCount': 'Are you sure you want to delete "{name}"? All {count} task(s) inside this category will be permanently deleted.',
       'restoreDefaultCategories': 'Restore Default Categories',
       'defaultCategoriesRestored': 'Default categories restored',
       'profile': 'Profile',
@@ -850,6 +861,10 @@ class AppLocalizations {
       'otpCodeInvalid': 'Please enter the 6-digit code',
       'verifyCodeButton': 'verify & continue',
       'resendCodeButton': 'resend code',
+      'systemDefault': 'System',
+      'repeatStartDateTime': 'Start date & time',
+      'pickDate': 'Pick date',
+      'pickTime': 'Pick time',
       'resendCodeCooldown': 'resend code in {s}s',
       'codeSentToast': 'A new 6-digit code has been sent!',
       'forgotPasswordTitle': 'forgot password?',
@@ -1116,7 +1131,8 @@ class AppLocalizations {
       'colorTag': 'لون الوسم',
       'noCategoriesTitle': 'لا توجد فئات بعد',
       'noCategoriesBody': 'أنشئ فئات لتنظيم مهامك وتحسين الاقتراحات.',
-      'deleteCategoryConfirm': 'هل أنت متأكد من حذف "{name}"؟ لن يتم حذف المهام المرتبطة بهذه الفئة.',
+      'deleteCategoryConfirm': 'هل أنت متأكد من حذف "{name}"؟ سيتم حذف جميع المهام الموجودة داخل هذه الفئة نهائياً.',
+      'deleteCategoryConfirmWithCount': 'هل أنت متأكد من حذف "{name}"؟ سيتم حذف جميع المهام ({count}) الموجودة داخل هذه الفئة نهائياً.',
       'restoreDefaultCategories': 'استعادة الفئات الافتراضية',
       'defaultCategoriesRestored': 'تمت استعادة الفئات الافتراضية',
       'categoryNameLabel': 'اسم الفئة',
@@ -1263,6 +1279,10 @@ class AppLocalizations {
       'otpCodeInvalid': 'يرجى إدخال الرمز المكون من 6 أرقام',
       'verifyCodeButton': 'تحقق وتابع',
       'resendCodeButton': 'إعادة إرسال الرمز',
+      'systemDefault': 'تلقائي',
+      'repeatStartDateTime': 'تاريخ ووقت البدء',
+      'pickDate': 'اختر التاريخ',
+      'pickTime': 'اختر الوقت',
       'resendCodeCooldown': 'إعادة الإرسال خلال {s}ث',
       'codeSentToast': 'تم إرسال رمز جديد مكون من 6 أرقام!',
       'forgotPasswordTitle': 'نسيت كلمة المرور؟',
@@ -1535,7 +1555,8 @@ class AppLocalizations {
       'colorTag': 'Colore etichetta',
       'noCategoriesTitle': 'Nessuna categoria',
       'noCategoriesBody': 'Crea categorie per organizzare le tue attività e migliorare i suggerimenti.',
-      'deleteCategoryConfirm': 'Vuoi davvero eliminare "{name}"? Le attività associate a questa categoria non verranno eliminate.',
+      'deleteCategoryConfirm': 'Vuoi davvero eliminare "{name}"? Tutte le attività all\'interno di questa categoria verranno eliminate definitivamente.',
+      'deleteCategoryConfirmWithCount': 'Vuoi davvero eliminare "{name}"? Tutte le {count} attività in questa categoria verranno eliminate definitivamente.',
       'restoreDefaultCategories': 'Ripristina categorie predefinite',
       'defaultCategoriesRestored': 'Categorie predefinite ripristinate',
       'categoryNameLabel': 'nome categoria',
@@ -1680,6 +1701,10 @@ class AppLocalizations {
       'otpCodeInvalid': 'Inserisci il codice a 6 cifre',
       'verifyCodeButton': 'verifica e continua',
       'resendCodeButton': 'invia di nuovo il codice',
+      'systemDefault': 'Sistema',
+      'repeatStartDateTime': 'Data e ora di inizio',
+      'pickDate': 'Scegli data',
+      'pickTime': 'Scegli ora',
       'resendCodeCooldown': 'reinvia tra {s}s',
       'codeSentToast': 'Un nuovo codice a 6 cifre è stato inviato!',
       'forgotPasswordTitle': 'password dimenticata?',

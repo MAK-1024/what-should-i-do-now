@@ -49,6 +49,7 @@ class _FakeTaskRepository implements TaskRepository {
     int? estimatedDuration,
     String? link,
     RepeatInterval repeatInterval = RepeatInterval.none,
+    DateTime? nextDueAt,
   }) async {
     if (failCreation) {
       return left(const ServerFailure(message: 'Could not create task'));

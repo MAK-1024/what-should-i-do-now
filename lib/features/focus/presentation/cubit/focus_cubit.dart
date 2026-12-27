@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/features/focus/data/focus_session_store.dart';
 import 'package:wsidappp/features/focus/presentation/cubit/focus_state.dart';
+import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_cubit.dart';
 
 /// Manages the standalone Focus tab countdown timer.
 class FocusCubit extends Cubit<FocusState> {
@@ -75,18 +76,29 @@ class FocusCubit extends Cubit<FocusState> {
           isCompleted: true,
         ),
       );
-      if (_sessionStore != null) {
-        unawaited(
-          _sessionStore.recordSession(
-            completedAt: DateTime.now(),
-            durationSeconds: state.totalSeconds,
-          ),
-        );
-      }
+      unawaited(_recordSessionAndRefreshStreak());
       unawaited(_onAlarm());
       return;
     }
     emit(state.copyWith(remainingSeconds: state.remainingSeconds - 1));
+  }
+
+  Future<void> _recordSessionAndRefreshStreak() async {
+    final DateTime completedAt = DateTime.now();
+    if (getIt.isRegistered<StreakStatsCubit>()) {
+      getIt<StreakStatsCubit>().recordCompletionOptimistically(
+        completedAt: completedAt,
+      );
+    }
+    if (_sessionStore != null) {
+      await _sessionStore.recordSession(
+        completedAt: completedAt,
+        durationSeconds: state.totalSeconds,
+      );
+    }
+    if (getIt.isRegistered<StreakStatsCubit>()) {
+      await getIt<StreakStatsCubit>().loadStats();
+    }
   }
 
   void togglePause() {

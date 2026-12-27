@@ -19,6 +19,7 @@ class CreateTaskUseCase {
     int? estimatedDuration,
     String? link,
     RepeatInterval repeatInterval = RepeatInterval.none,
+    DateTime? nextDueAt,
   }) =>
       _repository.createTask(
         categoryId: categoryId,
@@ -28,5 +29,6 @@ class CreateTaskUseCase {
         estimatedDuration: estimatedDuration,
         link: link,
         repeatInterval: repeatInterval,
+        nextDueAt: nextDueAt,
       );
 }

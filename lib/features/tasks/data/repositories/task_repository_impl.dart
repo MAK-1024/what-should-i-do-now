@@ -20,13 +20,74 @@ class TaskRepositoryImpl implements TaskRepository {
 
   /// Computes the next due timestamp for a recurring task, clamping monthly
   /// dates to the last valid day of the target month.
-  static DateTime computeNextDueAt(DateTime from, RepeatInterval interval) {
-    final DateTime utc = from.toUtc();
+  ///
+  /// When [anchor] is provided, the resulting local hour and minute from
+  /// [anchor] are preserved on the next occurrence.
+  static DateTime computeNextDueAt(
+    DateTime from,
+    RepeatInterval interval, {
+    DateTime? anchor,
+  }) {
+    if (interval == RepeatInterval.none) return from.toUtc();
+    if (anchor == null) {
+      final DateTime utc = from.toUtc();
+      return switch (interval) {
+        RepeatInterval.none => utc,
+        RepeatInterval.daily => utc.add(const Duration(days: 1)),
+        RepeatInterval.weekly => utc.add(const Duration(days: 7)),
+        RepeatInterval.monthly => _addOneMonthClamped(utc),
+      };
+    }
+
+    final DateTime anchorLocal = anchor.toLocal();
+    final DateTime fromLocal = from.toLocal();
+    DateTime candidateLocal = _stepLocal(
+      anchorLocal.isAfter(fromLocal) ? anchorLocal : fromLocal,
+      interval,
+      anchorLocal.hour,
+      anchorLocal.minute,
+    );
+    while (!candidateLocal.isAfter(fromLocal)) {
+      candidateLocal = _stepLocal(
+        candidateLocal,
+        interval,
+        anchorLocal.hour,
+        anchorLocal.minute,
+      );
+    }
+    return candidateLocal.toUtc();
+  }
+
+  static DateTime _stepLocal(
+    DateTime baseLocal,
+    RepeatInterval interval,
+    int hour,
+    int minute,
+  ) {
     return switch (interval) {
-      RepeatInterval.none => utc,
-      RepeatInterval.daily => utc.add(const Duration(days: 1)),
-      RepeatInterval.weekly => utc.add(const Duration(days: 7)),
-      RepeatInterval.monthly => _addOneMonthClamped(utc),
+      RepeatInterval.none => baseLocal,
+      RepeatInterval.daily => DateTime(
+          baseLocal.year,
+          baseLocal.month,
+          baseLocal.day + 1,
+          hour,
+          minute,
+        ),
+      RepeatInterval.weekly => DateTime(
+          baseLocal.year,
+          baseLocal.month,
+          baseLocal.day + 7,
+          hour,
+          minute,
+        ),
+      RepeatInterval.monthly => () {
+          final int nextYear =
+              baseLocal.month == 12 ? baseLocal.year + 1 : baseLocal.year;
+          final int nextMonth = baseLocal.month == 12 ? 1 : baseLocal.month + 1;
+          final int maxDay = DateTime(nextYear, nextMonth + 1, 0).day;
+          final int clampedDay = baseLocal.day > maxDay ? maxDay : baseLocal.day;
+          return DateTime(nextYear, nextMonth, clampedDay, hour, minute);
+        }(),
     };
   }
 
@@ -87,12 +148,15 @@ class TaskRepositoryImpl implements TaskRepository {
     int? estimatedDuration,
     String? link,
     RepeatInterval repeatInterval = RepeatInterval.none,
+    DateTime? nextDueAt,
   }) async {
     try {
       final currentUser = _supabase.auth.currentUser;
       if (currentUser == null) {
         return left(const AuthFailure(message: 'User not authenticated'));
       }
+      final DateTime? persistedNextDueAt =
+          repeatInterval == RepeatInterval.none ? null : nextDueAt?.toUtc();
       final data = await _supabase
           .from(SupabaseTables.tasks)
           .insert({
@@ -104,6 +168,8 @@ class TaskRepositoryImpl implements TaskRepository {
             'estimated_duration': estimatedDuration,
             'link': link,
             'repeat_interval': repeatInterval.name,
+            if (persistedNextDueAt != null)
+              'next_due_at': persistedNextDueAt.toIso8601String(),
             'status': 'pending',
           })
           .select()
@@ -111,7 +177,19 @@ class TaskRepositoryImpl implements TaskRepository {
       if (data == null) {
         return left(const ServerFailure(message: 'Failed to create task.'));
       }
-      return right(Task.fromJson(data));
+      final Task createdTask = Task.fromJson(data);
+      if (createdTask.repeatInterval != RepeatInterval.none &&
+          createdTask.nextDueAt != null &&
+          createdTask.nextDueAt!.isAfter(DateTime.now())) {
+        unawaited(
+          _taskReminderService.scheduleRecurringTaskNotification(
+            taskId: createdTask.id,
+            taskTitle: createdTask.title,
+            scheduledAt: createdTask.nextDueAt!.toLocal(),
+          ),
+        );
+      }
+      return right(createdTask);
     } catch (e) {
       return left(handleSupabaseError(e));
     }
@@ -221,6 +299,7 @@ class TaskRepositoryImpl implements TaskRepository {
         final DateTime nextDueAt = computeNextDueAt(
           DateTime.now().toUtc(),
           completedTask.repeatInterval,
+          anchor: completedTask.nextDueAt,
         );
         final nextData = await _supabase
             .from(SupabaseTables.tasks)

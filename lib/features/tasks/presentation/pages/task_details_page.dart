@@ -132,7 +132,9 @@ class TaskDetailsPage extends StatelessWidget {
         builder: (BuildContext context, TaskListState state) {
           final Task current = state.taskById(task.id) ?? task;
           final bool inProgress = current.status == TaskStatus.inProgress;
-          if (!inProgress) return const SizedBox.shrink();
+          final bool canAct =
+              current.status == TaskStatus.pending || inProgress;
+          if (!canAct) return const SizedBox.shrink();
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),

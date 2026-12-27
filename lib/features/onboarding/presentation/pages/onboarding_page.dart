@@ -1,11 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wsidappp/config/routes/route_list.dart';
+import 'package:wsidappp/config/theme/app_colors.dart';
+import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
+import 'package:wsidappp/core/settings/app_settings_cubit.dart';
 import 'package:wsidappp/core/utils/app_motion.dart';
 import 'package:wsidappp/features/onboarding/presentation/widgets/onboarding_page_widgets/sections/onboarding_actions.dart';
 import 'package:wsidappp/features/onboarding/presentation/widgets/onboarding_page_widgets/sections/onboarding_slide.dart';
@@ -37,6 +41,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   Future<void> _completeOnboarding() async {
     final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('has_seen_onboarding', true);
     await prefs.setBool('has_completed_onboarding', true);
     await prefs.setBool('onboarding_complete', true);
     if (mounted) context.go(RouteList.auth);
@@ -153,10 +158,121 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       ),
                     ),
                   ),
+                  PositionedDirectional(
+                    top: safeArea.top + 8,
+                    end: 16,
+                    child: const _OnboardingLanguageMenu(),
+                  ),
                 ],
               );
             },
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OnboardingLanguageMenu extends StatelessWidget {
+  const _OnboardingLanguageMenu();
+
+  String _flagForCode(String code) => switch (code) {
+        'en' => '🇺🇸',
+        'ar' => '🇸🇦',
+        'it' => '🇮🇹',
+        _ => '🌐',
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    AppSettingsCubit? settingsCubit;
+    try {
+      settingsCubit = context.watch<AppSettingsCubit>();
+    } catch (_) {}
+    if (settingsCubit == null) return const SizedBox.shrink();
+
+    final l10n = context.l10n;
+    final brand = context.brand;
+    final String activeCode = settingsCubit.state.locale?.languageCode ?? 'system';
+
+    return Material(
+      color: brand.cardFill.withValues(alpha: 0.9),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: context.colors.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: PopupMenuButton<String>(
+        key: const ValueKey<String>('onboarding-language-switcher'),
+        tooltip: l10n.language,
+        onSelected: (String value) => settingsCubit!.setLanguage(value),
+        itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+          _buildItem(
+            value: 'system',
+            flag: '🌐',
+            label: l10n.systemDefault,
+            active: activeCode == 'system',
+          ),
+          _buildItem(
+            value: 'en',
+            flag: '🇺🇸',
+            label: 'English',
+            active: activeCode == 'en',
+          ),
+          _buildItem(
+            value: 'ar',
+            flag: '🇸🇦',
+            label: 'العربية',
+            active: activeCode == 'ar',
+          ),
+          _buildItem(
+            value: 'it',
+            flag: '🇮🇹',
+            label: 'Italiano',
+            active: activeCode == 'it',
+          ),
+        ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                _flagForCode(activeCode),
+                style: const TextStyle(fontSize: 18),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 18,
+                color: brand.headlineText,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _buildItem({
+    required String value,
+    required String flag,
+    required String label,
+    required bool active,
+  }) {
+    return PopupMenuItem<String>(
+      value: value,
+      child: Row(
+        children: <Widget>[
+          Text(flag, style: const TextStyle(fontSize: 18)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(label)),
+          if (active)
+            const Icon(
+              Icons.check_rounded,
+              size: 18,
+              color: AppColors.primary,
+            ),
         ],
       ),
     );

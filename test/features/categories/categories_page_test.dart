@@ -280,7 +280,7 @@ void main() {
     expect(dialog.title, 'Delete Category');
     expect(
       dialog.message,
-      'Are you sure you want to delete "Work"? Tasks associated with this category will not be deleted.',
+      'Are you sure you want to delete "Work"? All tasks inside this category will be permanently deleted.',
     );
     expect(dialog.mascotAsset, AppAssets.hearbreak);
 

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,8 +13,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:wsidappp/core/di/injection.dart';
+import 'package:wsidappp/core/notifications/fcm_service.dart';
 import 'package:wsidappp/core/notifications/task_reminder_service.dart';
 import 'package:wsidappp/core/services/notification_service.dart';
+import 'package:wsidappp/firebase_options.dart';
 
 /// Cold-start timing for the brand splash shown before [MaterialApp.router].
 abstract final class AppStartup {
@@ -94,6 +99,12 @@ abstract final class AppStartup {
       );
     }
 
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
+
     await Supabase.initialize(
       url: supabaseUrl,
       publishableKey: supabaseAnonKey,
@@ -105,5 +116,6 @@ abstract final class AppStartup {
         getIt<NotificationService>();
     await notificationService.init();
     await getIt<TaskReminderService>().initialize();
+    unawaited(getIt<FcmService>().initialize());
   }
 }

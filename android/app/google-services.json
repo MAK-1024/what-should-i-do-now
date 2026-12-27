@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "523946846867",
+    "project_id": "wsid-71f12",
+    "storage_bucket": "wsid-71f12.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:523946846867:android:ccbbe87171ccfed1767b66",
+        "android_client_info": {
+          "package_name": "com.moukhtar.wsidappp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD8pJzQbbwVt_Qnoe8weNmqivZa9DFXRuw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

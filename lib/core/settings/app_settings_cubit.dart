@@ -19,7 +19,7 @@ class AppSettingsState extends Equatable {
   });
 
   final ThemeMode themeMode;
-  final Locale locale;
+  final Locale? locale;
   final bool notificationsEnabled;
   final int reminderHour;
   final int reminderMinute;
@@ -27,7 +27,7 @@ class AppSettingsState extends Equatable {
 
   static const AppSettingsState defaults = AppSettingsState(
     themeMode: ThemeMode.system,
-    locale: Locale(AppLocalizations.fallbackLanguageCode),
+    locale: null,
     notificationsEnabled: false,
     reminderHour: 9,
     reminderMinute: 0,
@@ -37,6 +37,7 @@ class AppSettingsState extends Equatable {
   AppSettingsState copyWith({
     ThemeMode? themeMode,
     Locale? locale,
+    bool clearLocale = false,
     bool? notificationsEnabled,
     int? reminderHour,
     int? reminderMinute,
@@ -44,7 +45,7 @@ class AppSettingsState extends Equatable {
   }) =>
       AppSettingsState(
         themeMode: themeMode ?? this.themeMode,
-        locale: locale ?? this.locale,
+        locale: clearLocale ? null : (locale ?? this.locale),
         notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
         reminderHour: reminderHour ?? this.reminderHour,
         reminderMinute: reminderMinute ?? this.reminderMinute,
@@ -179,7 +180,12 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     await _prefs.setString(_keyTheme, mode.name);
   }
 
-  Future<void> setLanguage(String languageCode) async {
+  Future<void> setLanguage(String? languageCode) async {
+    if (languageCode == null || languageCode == 'system') {
+      emit(state.copyWith(clearLocale: true));
+      await _prefs.setString(_keyLanguage, 'system');
+      return;
+    }
     if (!AppLocalizations.isSupported(languageCode)) return;
     emit(state.copyWith(locale: Locale(languageCode)));
     await _prefs.setString(_keyLanguage, languageCode);

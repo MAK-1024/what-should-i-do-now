@@ -27,8 +27,8 @@ class WhatShouldIDoApp extends StatelessWidget {
         BlocProvider<NetworkCubit>(
           create: (_) => getIt<NetworkCubit>()..init(),
         ),
-        BlocProvider<StreakStatsCubit>(
-          create: (_) => getIt<StreakStatsCubit>()..loadStats(),
+        BlocProvider<StreakStatsCubit>.value(
+          value: getIt<StreakStatsCubit>()..loadStats(),
         ),
       ],
       child: BlocBuilder<AppSettingsCubit, AppSettingsState>(

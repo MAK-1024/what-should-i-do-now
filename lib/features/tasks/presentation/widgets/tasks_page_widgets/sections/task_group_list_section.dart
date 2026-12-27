@@ -12,6 +12,7 @@ import 'package:wsidappp/features/categories/presentation/cubit/category_state.d
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_state.dart';
+import 'package:wsidappp/features/tasks/presentation/pages/task_timer_page.dart';
 import 'package:wsidappp/features/tasks/presentation/task_flow_navigation.dart';
 import 'package:wsidappp/shared/widgets/mascot_state_view.dart';
 import 'package:wsidappp/shared/widgets/shimmer/wsid_shimmer.dart';
@@ -72,8 +73,14 @@ class TaskGroupListSection extends StatelessWidget {
       builder: (BuildContext context, TaskListState state) {
         return state.maybeWhen(
           loaded: (tasks, searchQuery, filterStatus, filterCategoryId, _, _) {
+            final DateTime now = DateTime.now();
             final List<Task> visible = state.visibleTasks.where((Task task) {
               if (task.status != targetStatus) return false;
+              if (targetStatus == TaskStatus.pending &&
+                  task.nextDueAt != null &&
+                  task.nextDueAt!.isAfter(now)) {
+                return false;
+              }
               if (priorityFilter != null && task.priority != priorityFilter) {
                 return false;
               }
@@ -157,6 +164,30 @@ class TaskGroupListSection extends StatelessWidget {
                         variant: isCompleted
                             ? WsidTaskRowVariant.completed
                             : WsidTaskRowVariant.defaultRow,
+                        startTimerTooltip: l10n.startTimer,
+                        markDoneTooltip: l10n.markDone,
+                        onStartTimer: isCompleted
+                            ? null
+                            : () async {
+                                final TaskListCubit cubit =
+                                    context.read<TaskListCubit>();
+                                await Navigator.of(
+                                  context,
+                                  rootNavigator: true,
+                                ).push<bool>(
+                                  MaterialPageRoute<bool>(
+                                    builder: (_) => TaskTimerPage(task: item),
+                                  ),
+                                );
+                                if (context.mounted) {
+                                  await cubit.loadTasks();
+                                }
+                              },
+                        onMarkDone: isCompleted
+                            ? null
+                            : () => context
+                                .read<TaskListCubit>()
+                                .changeTaskStatus(item, TaskStatus.completed),
                         onTap: () => TaskFlowNavigation.openTaskDetails(
                           context,
                           task: item,

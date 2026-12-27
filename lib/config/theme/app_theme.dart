@@ -184,5 +184,33 @@ ThemeData _buildBase(ColorScheme colorScheme) {
       toolbarTextStyle: typo.title1Bold.copyWith(color: onSurface),
       iconTheme: IconThemeData(color: colorScheme.onSurface),
     ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+        if (states.contains(WidgetState.selected)) {
+          return colorScheme.onPrimary;
+        }
+        return colorScheme.brightness == Brightness.light
+            ? Colors.grey.shade600
+            : colorScheme.outline;
+      }),
+      trackColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+        if (states.contains(WidgetState.selected)) {
+          return colorScheme.primary;
+        }
+        return colorScheme.brightness == Brightness.light
+            ? Colors.grey.shade300
+            : colorScheme.surfaceContainerHighest;
+      }),
+      trackOutlineColor:
+          WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+        if (states.contains(WidgetState.selected)) {
+          return Colors.transparent;
+        }
+        return colorScheme.brightness == Brightness.light
+            ? Colors.grey.shade500
+            : colorScheme.outline;
+      }),
+      trackOutlineWidth: const WidgetStatePropertyAll<double>(1.5),
+    ),
   );
 }

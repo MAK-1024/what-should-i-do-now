@@ -57,6 +57,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
   TaskPriority _selectedPriority = TaskPriority.low;
   int? _selectedDurationMinutes = 20;
   RepeatInterval _selectedRepeatInterval = RepeatInterval.none;
+  DateTime? _selectedRepeatStartAt;
   bool _isSaving = false;
 
   @override
@@ -101,6 +102,9 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
       estimatedDuration: _selectedDurationMinutes,
       link: _nullIfBlank(_linkController.text),
       repeatInterval: _selectedRepeatInterval,
+      nextDueAt: _selectedRepeatInterval == RepeatInterval.none
+          ? null
+          : _selectedRepeatStartAt,
     );
 
     if (!mounted) return;
@@ -266,6 +270,8 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                                               _selectedDurationMinutes,
                                           selectedRepeatInterval:
                                               _selectedRepeatInterval,
+                                          selectedRepeatStartAt:
+                                              _selectedRepeatStartAt,
                                           onCategorySelected: (String id) =>
                                               setState(
                                             () => _selectedCategoryId = id,
@@ -284,6 +290,11 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                                               (RepeatInterval value) =>
                                                   setState(
                                             () => _selectedRepeatInterval =
+                                                value,
+                                          ),
+                                          onRepeatStartAtChanged:
+                                              (DateTime? value) => setState(
+                                            () => _selectedRepeatStartAt =
                                                 value,
                                           ),
                                           titleValidator: (String? value) {

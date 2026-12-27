@@ -161,6 +161,10 @@ class _PreferencesCardState extends State<PreferencesCard>
           selector: SegmentedButton<String>(
             showSelectedIcon: false,
             segments: <ButtonSegment<String>>[
+              ButtonSegment<String>(
+                value: 'system',
+                label: Text(l10n.systemDefault),
+              ),
               for (final MapEntry<String, String> entry
                   in _nativeLanguageNames.entries)
                 ButtonSegment<String>(
@@ -168,7 +172,7 @@ class _PreferencesCardState extends State<PreferencesCard>
                   label: Text(entry.value),
                 ),
             ],
-            selected: <String>{settings.locale.languageCode},
+            selected: <String>{settings.locale?.languageCode ?? 'system'},
             onSelectionChanged: (Set<String> selection) =>
                 settingsCubit.setLanguage(selection.first),
           ),

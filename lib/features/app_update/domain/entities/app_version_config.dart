@@ -39,23 +39,36 @@ class AppVersionConfig extends Equatable {
       ];
 }
 
-/// Outcome of checking the installed app version against [AppVersionConfig].
+/// Outcome of checking the installed app version against [AppVersionConfig]
+/// or Google Play In-App Updates.
 class AppUpdateCheckResult extends Equatable {
   const AppUpdateCheckResult({
     required this.isUpdateRequired,
     required this.currentVersion,
     this.config,
+    this.isPlayStoreUpdateAvailable = false,
+    this.immediateUpdateAllowed = false,
   });
 
   const AppUpdateCheckResult.upToDate({
     this.currentVersion = '',
     this.config,
-  }) : isUpdateRequired = false;
+  })  : isUpdateRequired = false,
+        isPlayStoreUpdateAvailable = false,
+        immediateUpdateAllowed = false;
 
   final bool isUpdateRequired;
   final String currentVersion;
   final AppVersionConfig? config;
+  final bool isPlayStoreUpdateAvailable;
+  final bool immediateUpdateAllowed;
 
   @override
-  List<Object?> get props => <Object?>[isUpdateRequired, currentVersion, config];
+  List<Object?> get props => <Object?>[
+        isUpdateRequired,
+        currentVersion,
+        config,
+        isPlayStoreUpdateAvailable,
+        immediateUpdateAllowed,
+      ];
 }

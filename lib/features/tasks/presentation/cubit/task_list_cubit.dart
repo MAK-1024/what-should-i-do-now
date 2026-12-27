@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart' hide Task;
 import 'package:injectable/injectable.dart';
+import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/core/errors/failure.dart';
 import 'package:wsidappp/core/services/notification_service.dart';
+import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_cubit.dart';
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/domain/usecases/complete_task_use_case.dart';
 import 'package:wsidappp/features/tasks/domain/usecases/create_task_use_case.dart';
@@ -12,6 +16,7 @@ import 'package:wsidappp/features/tasks/domain/usecases/return_task_to_pool_use_
 import 'package:wsidappp/features/tasks/domain/usecases/take_task_use_case.dart';
 import 'package:wsidappp/features/tasks/domain/usecases/update_task_use_case.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_state.dart';
+import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/link_preview.dart';
 
 @injectable
 class TaskListCubit extends Cubit<TaskListState> {
@@ -82,6 +87,7 @@ class TaskListCubit extends Cubit<TaskListState> {
     int? estimatedDuration,
     String? link,
     RepeatInterval repeatInterval = RepeatInterval.none,
+    DateTime? nextDueAt,
   }) async {
     final Either<Failure, Task> result = await _createTaskUseCase(
       categoryId: categoryId,
@@ -91,12 +97,23 @@ class TaskListCubit extends Cubit<TaskListState> {
       estimatedDuration: estimatedDuration,
       link: link,
       repeatInterval: repeatInterval,
+      nextDueAt: nextDueAt,
     );
+    if (result.isRight() && link != null && link.trim().isNotEmpty) {
+      unawaited(prefetchLinkPreview(link));
+    }
     return _handleMutationResult(result);
   }
 
-  Future<bool> updateTask(Task task) async =>
-      _handleMutationResult(await _updateTaskUseCase(task));
+  Future<bool> updateTask(Task task) async {
+    final Either<Failure, Task> result = await _updateTaskUseCase(task);
+    if (result.isRight() &&
+        task.link != null &&
+        task.link!.trim().isNotEmpty) {
+      unawaited(prefetchLinkPreview(task.link!));
+    }
+    return _handleMutationResult(result);
+  }
 
   Future<bool> deleteTask(String taskId) async =>
       _handleMutationResult(await _deleteTaskUseCase(taskId));
@@ -145,6 +162,13 @@ class TaskListCubit extends Cubit<TaskListState> {
           case TaskStatus.completed:
             await _notificationService.cancelTaskTimer();
             await _notificationService.showTaskCompletedCelebration(updatedTask);
+            if (getIt.isRegistered<StreakStatsCubit>()) {
+              final StreakStatsCubit streakCubit = getIt<StreakStatsCubit>();
+              streakCubit.recordCompletionOptimistically(
+                completedAt: updatedTask.completedAt,
+              );
+              unawaited(streakCubit.loadStats());
+            }
           case TaskStatus.pending:
           case TaskStatus.archived:
             await _notificationService.cancelTaskTimer();

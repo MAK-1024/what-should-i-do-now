@@ -31,21 +31,19 @@ class TaskReminderService {
       tz_data.initializeTimeZones();
     } catch (_) {}
 
-    const AndroidInitializationSettings androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-    const DarwinInitializationSettings darwinSettings =
-        DarwinInitializationSettings(
-      requestAlertPermission: false,
-      requestBadgePermission: false,
-      requestSoundPermission: false,
-    );
-    const InitializationSettings initSettings = InitializationSettings(
-      android: androidSettings,
-      iOS: darwinSettings,
-    );
-
     try {
-      await _plugin.initialize(settings: initSettings);
+      final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
+          _plugin.resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      if (androidPlugin != null) {
+        const AndroidNotificationChannel channel = AndroidNotificationChannel(
+          _channelId,
+          _channelName,
+          description: _channelDescription,
+          importance: Importance.high,
+        );
+        await androidPlugin.createNotificationChannel(channel);
+      }
       _initialized = true;
     } catch (e) {
       debugPrint('TaskReminderService: init skipped: $e');

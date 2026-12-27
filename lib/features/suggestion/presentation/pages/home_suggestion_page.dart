@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
@@ -14,6 +13,7 @@ import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_state.dart';
 import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 
 /// The core decider screen allowing users to get randomized task suggestions.
 class HomeSuggestionPage extends StatelessWidget {
@@ -84,12 +84,7 @@ class _HomeSuggestionViewState extends State<_HomeSuggestionView> {
 
     final String? mutationError = current.mapOrNull(error: (e) => e.message);
     if (mutationError != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(mutationError),
-          backgroundColor: context.colors.error,
-        ),
-      );
+      WsidSnackBar.showError(context, mutationError);
       return;
     }
     context.read<TaskListCubit>().loadTasks();
@@ -144,12 +139,7 @@ class _HomeSuggestionViewState extends State<_HomeSuggestionView> {
               final String? message =
                   state.mapOrNull(loaded: (l) => l.actionErrorMessage);
               if (message != null) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(message),
-                    backgroundColor: context.colors.error,
-                  ),
-                );
+                WsidSnackBar.showError(context, message);
                 context.read<TaskListCubit>().clearActionError();
                 return;
               }

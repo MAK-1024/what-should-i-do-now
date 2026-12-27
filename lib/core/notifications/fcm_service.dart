@@ -143,20 +143,6 @@ class FcmService {
   Future<void> _initLocalNotifications() async {
     if (kIsWeb) return;
     try {
-      const AndroidInitializationSettings androidSettings =
-          AndroidInitializationSettings('@mipmap/ic_launcher');
-      const DarwinInitializationSettings darwinSettings =
-          DarwinInitializationSettings(
-        requestAlertPermission: false,
-        requestBadgePermission: false,
-        requestSoundPermission: false,
-      );
-      const InitializationSettings settings = InitializationSettings(
-        android: androidSettings,
-        iOS: darwinSettings,
-      );
-      await _localNotifications.initialize(settings: settings);
-
       const AndroidNotificationChannel channel = AndroidNotificationChannel(
         _channelId,
         _channelName,

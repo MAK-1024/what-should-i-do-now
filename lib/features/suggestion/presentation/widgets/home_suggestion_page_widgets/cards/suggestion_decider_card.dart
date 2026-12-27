@@ -13,6 +13,7 @@ import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/shared/widgets/task_meta_row.dart';
 import 'package:wsidappp/shared/widgets/wsid_button.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 
 /// Slot-machine style card: cycles through [candidates] while [winner] is
 /// null, then expands to reveal the winning task with its actions.
@@ -286,13 +287,9 @@ class _RevealedContent extends StatelessWidget {
   final VoidCallback onRollAgain;
 
   Future<void> _openLink(BuildContext context, String url) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final errorText = context.l10n.couldNotOpenLink;
-    final errorColor = context.colors.error;
-    if (!await openExternalLink(url)) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(errorText), backgroundColor: errorColor),
-      );
+    final String errorText = context.l10n.couldNotOpenLink;
+    if (!await openExternalLink(url) && context.mounted) {
+      WsidSnackBar.showError(context, errorText);
     }
   }
 

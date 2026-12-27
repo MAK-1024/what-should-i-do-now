@@ -19,10 +19,10 @@ class TaskDetailInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final String created = DateFormat.yMMMd(localeName).format(task.createdAt);
+    final String created = DateFormat.yMMMd('en').format(task.createdAt);
     final bool isCompleted = task.status == TaskStatus.completed;
     final String? completedOn = isCompleted && task.completedAt != null
-        ? DateFormat.yMMMd(localeName).format(task.completedAt!)
+        ? DateFormat.yMMMd('en').format(task.completedAt!)
         : null;
     final String? completedIn =
         isCompleted && task.completedDurationSeconds != null

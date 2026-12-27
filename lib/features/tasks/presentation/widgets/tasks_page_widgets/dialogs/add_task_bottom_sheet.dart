@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
@@ -54,9 +55,9 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
   final TextEditingController _linkController = TextEditingController();
 
   String? _selectedCategoryId;
-  TaskPriority _selectedPriority = TaskPriority.low;
-  int? _selectedDurationMinutes = 20;
-  RepeatInterval _selectedRepeatInterval = RepeatInterval.none;
+  TaskPriority? _selectedPriority;
+  int? _selectedDurationMinutes;
+  RepeatInterval? _selectedRepeatInterval;
   DateTime? _selectedRepeatStartAt;
   bool _isSaving = false;
 
@@ -70,8 +71,6 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
     if (widget.initialCategoryId != null &&
         categories.any((Category c) => c.id == widget.initialCategoryId)) {
       _selectedCategoryId = widget.initialCategoryId;
-    } else if (categories.isNotEmpty) {
-      _selectedCategoryId = categories.first.id;
     }
   }
 
@@ -90,21 +89,21 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_selectedCategoryId == null) return;
 
     setState(() => _isSaving = true);
 
+    final RepeatInterval resolvedRepeat =
+        _selectedRepeatInterval ?? RepeatInterval.none;
     final bool ok = await widget.taskListCubit.createTask(
-      categoryId: _selectedCategoryId!,
+      categoryId: _selectedCategoryId,
       title: _titleController.text.trim(),
       description: _nullIfBlank(_notesController.text),
-      priority: _selectedPriority,
+      priority: _selectedPriority ?? TaskPriority.medium,
       estimatedDuration: _selectedDurationMinutes,
       link: _nullIfBlank(_linkController.text),
-      repeatInterval: _selectedRepeatInterval,
-      nextDueAt: _selectedRepeatInterval == RepeatInterval.none
-          ? null
-          : _selectedRepeatStartAt,
+      repeatInterval: resolvedRepeat,
+      nextDueAt:
+          resolvedRepeat == RepeatInterval.none ? null : _selectedRepeatStartAt,
     );
 
     if (!mounted) return;
@@ -113,13 +112,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
     if (ok) {
       final l10n = context.l10n;
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.taskAddedSuccess),
-          backgroundColor: AppColors.primary,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      WsidSnackBar.showSuccess(context, l10n.taskAddedSuccess);
     }
   }
 
@@ -274,12 +267,18 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                                               _selectedRepeatStartAt,
                                           onCategorySelected: (String id) =>
                                               setState(
-                                            () => _selectedCategoryId = id,
+                                            () => _selectedCategoryId =
+                                                _selectedCategoryId == id
+                                                    ? null
+                                                    : id,
                                           ),
                                           onPrioritySelected:
                                               (TaskPriority priority) =>
                                                   setState(
-                                            () => _selectedPriority = priority,
+                                            () => _selectedPriority =
+                                                _selectedPriority == priority
+                                                    ? null
+                                                    : priority,
                                           ),
                                           onDurationSelected: (int? minutes) =>
                                               setState(
@@ -290,7 +289,9 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                                               (RepeatInterval value) =>
                                                   setState(
                                             () => _selectedRepeatInterval =
-                                                value,
+                                                _selectedRepeatInterval == value
+                                                    ? null
+                                                    : value,
                                           ),
                                           onRepeatStartAtChanged:
                                               (DateTime? value) => setState(

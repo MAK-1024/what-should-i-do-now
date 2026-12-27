@@ -174,6 +174,10 @@ class AppLocalizations {
   String get pause => _t('pause');
   String get resume => _t('resume');
   String get stop => _t('stop');
+  String get stopTimerConfirmTitle => _t('stopTimerConfirmTitle');
+  String get stopTimerConfirmMessage => _t('stopTimerConfirmMessage');
+  String get stopTimerConfirmAction => _t('stopTimerConfirmAction');
+  String get keepTimerAction => _t('keepTimerAction');
   String get start => _t('start');
   String get needTimedFocusSession => _t('needTimedFocusSession');
   String get setYourPreference => _t('setYourPreference');
@@ -286,6 +290,8 @@ class AppLocalizations {
     return _t('deleteCategoryConfirm').replaceAll('{name}', name);
   }
   String get restoreDefaultCategories => _t('restoreDefaultCategories');
+  String get restoreDefaultCategoriesMessage =>
+      _t('restoreDefaultCategoriesMessage');
   String get defaultCategoriesRestored => _t('defaultCategoriesRestored');
   String get chooseAColor => _t('chooseAColor');
   String get chooseAnIcon => _t('chooseAnIcon');
@@ -498,6 +504,88 @@ class AppLocalizations {
   String get save => _t('save');
   String get confirm => _t('confirm');
   String get delete => _t('delete');
+
+  // ── Challenges ────────────────────────────────────────────────────────────
+  String get challenges => _t('challenges');
+  String get createChallenge => _t('createChallenge');
+  String get joinWithCode => _t('joinWithCode');
+  String get challengeTitleLabel => _t('challengeTitleLabel');
+  String get challengeTitleHint => _t('challengeTitleHint');
+  String get challengeTitleRequired => _t('challengeTitleRequired');
+  String get targetMinutesOptional => _t('targetMinutesOptional');
+  String get startDate => _t('startDate');
+  String get endDate => _t('endDate');
+  String get inviteCode => _t('inviteCode');
+  String get inviteCodeHint => _t('inviteCodeHint');
+  String get inviteCodeInvalid => _t('inviteCodeInvalid');
+  String get inviteCodeCopied => _t('inviteCodeCopied');
+  String get checkInToday => _t('checkInToday');
+  String get checkedInToday => _t('checkedInToday');
+  String get blindRevealTodayTitle => _t('blindRevealTodayTitle');
+  String get blindRevealHint => _t('blindRevealHint');
+  String get youLabel => _t('youLabel');
+  String get pastDaysReveal => _t('pastDaysReveal');
+  String get noChallengesTitle => _t('noChallengesTitle');
+  String get noChallengesSubtitle => _t('noChallengesSubtitle');
+  String get signInRequiredChallenges => _t('signInRequiredChallenges');
+  String get signInRequiredChallengesSubtitle =>
+      _t('signInRequiredChallengesSubtitle');
+  String get challengeCreatedSuccess => _t('challengeCreatedSuccess');
+  String get challengeJoinedSuccess => _t('challengeJoinedSuccess');
+  String get checkedInSuccess => _t('checkedInSuccess');
+  String membersCountLabel(int count) =>
+      _t('membersCountLabel').replaceAll('{count}', '$count');
+  String get blindModeToggleTitle => _t('blindModeToggleTitle');
+  String get blindModeToggleSubtitle => _t('blindModeToggleSubtitle');
+  String get mysteryModeBadge => _t('mysteryModeBadge');
+  String get liveProgressTodayTitle => _t('liveProgressTodayTitle');
+  String get deleteChallenge => _t('deleteChallenge');
+  String get leaveChallenge => _t('leaveChallenge');
+  String get deleteChallengeConfirmMessage =>
+      _t('deleteChallengeConfirmMessage');
+  String get leaveChallengeConfirmMessage =>
+      _t('leaveChallengeConfirmMessage');
+  String get challengeDeletedSuccess => _t('challengeDeletedSuccess');
+  String get challengeLeftSuccess => _t('challengeLeftSuccess');
+
+  // ── Daily Journal ─────────────────────────────────────────────────────────
+  String get dailyJournal => _t('dailyJournal');
+  String get journalDidWellPrompt => _t('journalDidWellPrompt');
+  String get journalFailedBecausePrompt => _t('journalFailedBecausePrompt');
+  String get journalFixTomorrowPrompt => _t('journalFixTomorrowPrompt');
+  String get journalDidWellHint => _t('journalDidWellHint');
+  String get journalFailedBecauseHint => _t('journalFailedBecauseHint');
+  String get journalFixTomorrowHint => _t('journalFixTomorrowHint');
+  String get writeTodaysEntry => _t('writeTodaysEntry');
+  String get editEntry => _t('editEntry');
+  String get saveEntry => _t('saveEntry');
+  String get entrySavedSuccess => _t('entrySavedSuccess');
+  String get entryDeletedSuccess => _t('entryDeletedSuccess');
+  String get deleteEntryConfirm => _t('deleteEntryConfirm');
+  String get pastEntries => _t('pastEntries');
+  String get noJournalEntryYet => _t('noJournalEntryYet');
+  String get noJournalEntrySubtitle => _t('noJournalEntrySubtitle');
+  String get shareAsImage => _t('shareAsImage');
+  String get shareAsText => _t('shareAsText');
+  String get journalEmptyFieldError => _t('journalEmptyFieldError');
+  String get journalFooterTagline => _t('journalFooterTagline');
+  String get journalSharedFrom => _t('journalSharedFrom');
+  String get signInRequiredJournal => _t('signInRequiredJournal');
+  String get signInRequiredJournalSubtitle =>
+      _t('signInRequiredJournalSubtitle');
+  String get journalModeQuickDaily => _t('journalModeQuickDaily');
+  String get journalModeNotebook => _t('journalModeNotebook');
+  String get notebookNewPage => _t('notebookNewPage');
+  String get notebookTitleHint => _t('notebookTitleHint');
+  String get notebookContentHint => _t('notebookContentHint');
+  String get notebookEmptyTitle => _t('notebookEmptyTitle');
+  String get notebookEmptySubtitle => _t('notebookEmptySubtitle');
+  String get notebookCreateFirstPage => _t('notebookCreateFirstPage');
+  String get notebookPageWord => _t('notebookPageWord');
+  String get notebookDeletePageConfirm => _t('notebookDeletePageConfirm');
+  String get notebookPageDeleted => _t('notebookPageDeleted');
+  String get notebookSaving => _t('notebookSaving');
+  String get notebookSaved => _t('notebookSaved');
 
   static const Map<String, Map<String, String>>
   _dictionary = <String, Map<String, String>>{
@@ -728,6 +816,8 @@ class AppLocalizations {
       'deleteCategoryConfirm': 'Are you sure you want to delete "{name}"? All tasks inside this category will be permanently deleted.',
       'deleteCategoryConfirmWithCount': 'Are you sure you want to delete "{name}"? All {count} task(s) inside this category will be permanently deleted.',
       'restoreDefaultCategories': 'Restore Default Categories',
+      'restoreDefaultCategoriesMessage':
+          'This will re-add any missing starter categories without changing or duplicating your existing ones.',
       'defaultCategoriesRestored': 'Default categories restored',
       'profile': 'Profile',
       'settings': 'Settings',
@@ -821,10 +911,97 @@ class AppLocalizations {
       'offlineSubtitle': 'Looks like your internet connection took a little break. Check your connection and try again!',
       'somethingWentWrong': 'Something went wrong',
       'cancel': 'Cancel',
+      'stopTimerConfirmTitle': 'Cancel timer?',
+      'stopTimerConfirmMessage':
+          'Are you sure you want to cancel the timer and continue the task without it?',
+      'stopTimerConfirmAction': 'cancel timer',
+      'keepTimerAction': 'keep timer',
       'cancelButton': 'cancel',
       'save': 'Save',
       'confirm': 'Confirm',
       'delete': 'Delete',
+      // Challenges
+      'challenges': 'Challenges',
+      'createChallenge': 'Create Challenge',
+      'joinWithCode': 'Join with Code',
+      'challengeTitleLabel': 'Challenge Title',
+      'challengeTitleHint': 'e.g. Read 20 mins daily',
+      'challengeTitleRequired': 'Please enter a challenge title',
+      'targetMinutesOptional': 'Target Minutes (optional)',
+      'startDate': 'Start Date',
+      'endDate': 'End Date',
+      'inviteCode': 'Invite Code',
+      'inviteCodeHint': '6-character code',
+      'inviteCodeInvalid': 'Please enter a valid 6-character code',
+      'inviteCodeCopied': 'Invite code copied!',
+      'checkInToday': 'Check in Today',
+      'checkedInToday': 'Checked in today',
+      'blindRevealTodayTitle': "Today's Blind Check-in",
+      'blindRevealHint': 'Others reveal tomorrow',
+      'youLabel': 'You',
+      'pastDaysReveal': 'Past Days Reveal',
+      'noChallengesTitle': 'No challenges yet',
+      'noChallengesSubtitle':
+          'Create an accountability challenge or join a friend with their 6-character invite code.',
+      'signInRequiredChallenges': 'Sign in to join challenges',
+      'signInRequiredChallengesSubtitle':
+          'Accountability challenges sync with friends and reveal daily check-ins automatically.',
+      'challengeCreatedSuccess': 'Challenge created!',
+      'challengeJoinedSuccess': 'Joined challenge!',
+      'checkedInSuccess': 'Checked in for today!',
+      'membersCountLabel': '{count} members',
+      'blindModeToggleTitle': 'Blind Reveal Mode',
+      'blindModeToggleSubtitle': 'Hide check-ins until tomorrow',
+      'mysteryModeBadge': 'Mystery Mode',
+      'liveProgressTodayTitle': "Today's Progress",
+      'deleteChallenge': 'Delete Challenge',
+      'leaveChallenge': 'Leave Challenge',
+      'deleteChallengeConfirmMessage':
+          'Are you sure? Deleting this challenge will permanently remove it for all members.',
+      'leaveChallengeConfirmMessage':
+          'Are you sure you want to leave this challenge?',
+      'challengeDeletedSuccess': 'Challenge deleted',
+      'challengeLeftSuccess': 'Left challenge',
+      // Daily Journal
+      'dailyJournal': 'Daily Journal',
+      'journalDidWellPrompt': 'Today I did well...',
+      'journalFailedBecausePrompt': 'Today I failed because...',
+      'journalFixTomorrowPrompt': 'One thing I will fix tomorrow...',
+      'journalDidWellHint': 'Completed deep work, stayed consistent...',
+      'journalFailedBecauseHint': 'Got distracted after lunch...',
+      'journalFixTomorrowHint': 'Keep phone in another room...',
+      'writeTodaysEntry': "Write Today's Entry",
+      'editEntry': 'Edit Entry',
+      'saveEntry': 'Save Entry',
+      'entrySavedSuccess': 'Journal entry saved!',
+      'entryDeletedSuccess': 'Journal entry deleted',
+      'deleteEntryConfirm': 'Delete this journal entry permanently?',
+      'pastEntries': 'Past Entries',
+      'noJournalEntryYet': 'No entry for this day',
+      'noJournalEntrySubtitle':
+          'Capture what went well, what slipped, and one small fix for tomorrow.',
+      'shareAsImage': 'Share as Image',
+      'shareAsText': 'Share as Text',
+      'journalEmptyFieldError': 'Please write at least one reflection before saving.',
+      'journalFooterTagline': 'Every day is progress • كل يوم خطوة للأمام',
+      'journalSharedFrom': "Shared from Da'oob | دَؤوب",
+      'signInRequiredJournal': 'Sign in to open your journal',
+      'signInRequiredJournalSubtitle':
+          'Your daily reflections sync securely across devices.',
+      'journalModeQuickDaily': 'Quick Daily',
+      'journalModeNotebook': 'Notebook',
+      'notebookNewPage': 'New Page',
+      'notebookTitleHint': 'Page title (optional)...',
+      'notebookContentHint': 'Write freely — thoughts, ideas, sketches...',
+      'notebookEmptyTitle': 'Your notebook is empty',
+      'notebookEmptySubtitle':
+          'Open your first ruled page and write whatever is on your mind.',
+      'notebookCreateFirstPage': 'Add First Page',
+      'notebookPageWord': 'Page',
+      'notebookDeletePageConfirm': 'Delete this notebook page permanently?',
+      'notebookPageDeleted': 'Page deleted',
+      'notebookSaving': 'Saving...',
+      'notebookSaved': 'Saved',
       // Onboarding
       'onboardingTitle1': 'stuck on what to do?',
       'onboardingSubtitle1': 'Give it a spin and let us pick one task for you, no overthinking required.',
@@ -1134,6 +1311,8 @@ class AppLocalizations {
       'deleteCategoryConfirm': 'هل أنت متأكد من حذف "{name}"؟ سيتم حذف جميع المهام الموجودة داخل هذه الفئة نهائياً.',
       'deleteCategoryConfirmWithCount': 'هل أنت متأكد من حذف "{name}"؟ سيتم حذف جميع المهام ({count}) الموجودة داخل هذه الفئة نهائياً.',
       'restoreDefaultCategories': 'استعادة الفئات الافتراضية',
+      'restoreDefaultCategoriesMessage':
+          'سيتم إعادة إضافة أي فئات افتراضية مفقودة دون تغيير أو تكرار فئاتك الحالية.',
       'defaultCategoriesRestored': 'تمت استعادة الفئات الافتراضية',
       'categoryNameLabel': 'اسم الفئة',
       'categoryNamePlaceholder': 'اسم الفئة',
@@ -1237,10 +1416,97 @@ class AppLocalizations {
           'يبدو أن اتصالك بالإنترنت قد انقطع. تحقق من اتصالك وحاول مرة أخرى!',
       'somethingWentWrong': 'حدث خطأ ما',
       'cancel': 'إلغاء',
+      'stopTimerConfirmTitle': 'إلغاء المؤقت؟',
+      'stopTimerConfirmMessage':
+          'هل أنت متأكد أنك تريد إلغاء المؤقت وإكمال المهمة بدونه؟',
+      'stopTimerConfirmAction': 'إلغاء المؤقت',
+      'keepTimerAction': 'إبقاء المؤقت',
       'cancelButton': 'إلغاء',
       'save': 'حفظ',
       'confirm': 'تأكيد',
       'delete': 'حذف',
+      // Challenges
+      'challenges': 'التحديات',
+      'createChallenge': 'إنشاء تحدٍ',
+      'joinWithCode': 'انضمام بكود',
+      'challengeTitleLabel': 'عنوان التحدي',
+      'challengeTitleHint': 'مثال: القراءة 20 دقيقة يومياً',
+      'challengeTitleRequired': 'يرجى إدخال عنوان التحدي',
+      'targetMinutesOptional': 'الهدف بالدقائق (اختياري)',
+      'startDate': 'تاريخ البدء',
+      'endDate': 'تاريخ الانتهاء',
+      'inviteCode': 'كود الدعوة',
+      'inviteCodeHint': 'كود من 6 أحرف',
+      'inviteCodeInvalid': 'يرجى إدخال كود صحيح من 6 أحرف',
+      'inviteCodeCopied': 'تم نسخ كود الدعوة!',
+      'checkInToday': 'تسجيل حضور اليوم',
+      'checkedInToday': 'تم التسجيل اليوم',
+      'blindRevealTodayTitle': 'تسجيل اليوم المخفي',
+      'blindRevealHint': 'يُكشف الآخرون غداً',
+      'youLabel': 'أنت',
+      'pastDaysReveal': 'كشف الأيام السابقة',
+      'noChallengesTitle': 'لا توجد تحديات بعد',
+      'noChallengesSubtitle':
+          'أنشئ تحدي التزام أو انضم لصديقك عبر كود الدعوة المكون من 6 أحرف.',
+      'signInRequiredChallenges': 'سجّل الدخول للانضمام للتحديات',
+      'signInRequiredChallengesSubtitle':
+          'تتزامن تحديات الالتزام مع أصدقائك وتُظهر الإنجازات اليومية تلقائياً.',
+      'challengeCreatedSuccess': 'تم إنشاء التحدي!',
+      'challengeJoinedSuccess': 'تم الانضمام للتحدي!',
+      'checkedInSuccess': 'تم تسجيل حضورك لليوم!',
+      'membersCountLabel': '{count} أعضاء',
+      'blindModeToggleTitle': 'وضع الكشف المخفي',
+      'blindModeToggleSubtitle': 'إخفاء إنجازات الآخرين حتى الغد',
+      'mysteryModeBadge': 'الوضع المخفي',
+      'liveProgressTodayTitle': 'تقدّم اليوم',
+      'deleteChallenge': 'حذف التحدي',
+      'leaveChallenge': 'مغادرة التحدي',
+      'deleteChallengeConfirmMessage':
+          'هل أنت متأكد؟ سيؤدي حذف هذا التحدي إلى إزالته نهائياً لجميع الأعضاء.',
+      'leaveChallengeConfirmMessage':
+          'هل أنت متأكد من رغبتك في مغادرة هذا التحدي؟',
+      'challengeDeletedSuccess': 'تم حذف التحدي',
+      'challengeLeftSuccess': 'تمت مغادرة التحدي',
+      // Daily Journal
+      'dailyJournal': 'دفتر اليوميات',
+      'journalDidWellPrompt': 'اليوم أحسنت في...',
+      'journalFailedBecausePrompt': 'اليوم قصّرت بسبب...',
+      'journalFixTomorrowPrompt': 'شيء سأصلحه غداً...',
+      'journalDidWellHint': 'أنجزت جلسات تركيز، واظبت على عاداتي...',
+      'journalFailedBecauseHint': 'تشتتّ في تصفح الهاتف...',
+      'journalFixTomorrowHint': 'سأضع الهاتف في غرفة أخرى...',
+      'writeTodaysEntry': 'اكتب تدوينة اليوم',
+      'editEntry': 'تعديل التدوينة',
+      'saveEntry': 'حفظ التدوينة',
+      'entrySavedSuccess': 'تم حفظ التدوينة!',
+      'entryDeletedSuccess': 'تم حذف التدوينة',
+      'deleteEntryConfirm': 'هل تريد حذف هذه التدوينة نهائياً؟',
+      'pastEntries': 'التدوينات السابقة',
+      'noJournalEntryYet': 'لا توجد تدوينة لهذا اليوم',
+      'noJournalEntrySubtitle':
+          'دوّن ما أحسنت فيه، ما قصّرت فيه، وخطوة واحدة لتحسين الغد.',
+      'shareAsImage': 'مشاركة كصورة',
+      'shareAsText': 'مشاركة كنص',
+      'journalEmptyFieldError': 'يرجى كتابة تأمل واحد على الأقل قبل الحفظ.',
+      'journalFooterTagline': 'كل يوم خطوة للأمام • Every day is progress',
+      'journalSharedFrom': "تمت المشاركة من دَؤوب | Da'oob",
+      'signInRequiredJournal': 'سجّل الدخول لفتح دفتر اليوميات',
+      'signInRequiredJournalSubtitle':
+          'تتزامن يومياتك بأمان عبر جميع أجهزتك.',
+      'journalModeQuickDaily': 'اليومي السريع',
+      'journalModeNotebook': 'دفتر حر',
+      'notebookNewPage': 'صفحة جديدة',
+      'notebookTitleHint': 'عنوان الصفحة (اختياري)...',
+      'notebookContentHint': 'اكتب بحرية — أفكارك، خواطرك، ملاحظاتك...',
+      'notebookEmptyTitle': 'دفترك فارغ بعد',
+      'notebookEmptySubtitle':
+          'افتح أول صفحة مسطّرة ودوّن كل ما يدور في ذهنك.',
+      'notebookCreateFirstPage': 'أضف أول صفحة',
+      'notebookPageWord': 'صفحة',
+      'notebookDeletePageConfirm': 'هل تريد حذف هذه الصفحة نهائياً؟',
+      'notebookPageDeleted': 'تم حذف الصفحة',
+      'notebookSaving': 'جارٍ الحفظ...',
+      'notebookSaved': 'تم الحفظ',
       // Onboarding
       'onboardingTitle1': 'محتار ماذا تفعل؟',
       'onboardingSubtitle1':
@@ -1558,6 +1824,8 @@ class AppLocalizations {
       'deleteCategoryConfirm': 'Vuoi davvero eliminare "{name}"? Tutte le attività all\'interno di questa categoria verranno eliminate definitivamente.',
       'deleteCategoryConfirmWithCount': 'Vuoi davvero eliminare "{name}"? Tutte le {count} attività in questa categoria verranno eliminate definitivamente.',
       'restoreDefaultCategories': 'Ripristina categorie predefinite',
+      'restoreDefaultCategoriesMessage':
+          'Verranno aggiunte nuovamente le categorie iniziali mancanti senza modificare o duplicare quelle esistenti.',
       'defaultCategoriesRestored': 'Categorie predefinite ripristinate',
       'categoryNameLabel': 'nome categoria',
       'categoryNamePlaceholder': 'nome categoria',
@@ -1661,10 +1929,97 @@ class AppLocalizations {
       'offlineSubtitle': 'Sembra che la tua connessione internet si sia interrotta. Controlla la connessione e riprova!',
       'somethingWentWrong': 'Qualcosa è andato storto',
       'cancel': 'Annulla',
+      'stopTimerConfirmTitle': 'Annullare il timer?',
+      'stopTimerConfirmMessage':
+          "Sei sicuro di voler annullare il timer e continuare l'attività senza di esso?",
+      'stopTimerConfirmAction': 'annulla timer',
+      'keepTimerAction': 'mantieni timer',
       'cancelButton': 'annulla',
       'save': 'Salva',
       'confirm': 'Conferma',
       'delete': 'Elimina',
+      // Challenges
+      'challenges': 'Sfide',
+      'createChallenge': 'Crea sfida',
+      'joinWithCode': 'Unisciti con codice',
+      'challengeTitleLabel': 'Titolo della sfida',
+      'challengeTitleHint': 'es. Leggi 20 min al giorno',
+      'challengeTitleRequired': 'Inserisci il titolo della sfida',
+      'targetMinutesOptional': 'Minuti obiettivo (opzionale)',
+      'startDate': 'Data di inizio',
+      'endDate': 'Data di fine',
+      'inviteCode': 'Codice invito',
+      'inviteCodeHint': 'Codice di 6 caratteri',
+      'inviteCodeInvalid': 'Inserisci un codice valido di 6 caratteri',
+      'inviteCodeCopied': 'Codice invito copiato!',
+      'checkInToday': 'Check-in di oggi',
+      'checkedInToday': 'Completato oggi',
+      'blindRevealTodayTitle': 'Check-in cieco di oggi',
+      'blindRevealHint': 'Gli altri si svelano domani',
+      'youLabel': 'Tu',
+      'pastDaysReveal': 'Rivelazione giorni passati',
+      'noChallengesTitle': 'Nessuna sfida ancora',
+      'noChallengesSubtitle':
+          'Crea una sfida o unisciti a un amico con il codice invito di 6 caratteri.',
+      'signInRequiredChallenges': 'Accedi per partecipare alle sfide',
+      'signInRequiredChallengesSubtitle':
+          'Le sfide si sincronizzano con gli amici e svelano i check-in automaticamente.',
+      'challengeCreatedSuccess': 'Sfida creata!',
+      'challengeJoinedSuccess': 'Unito alla sfida!',
+      'checkedInSuccess': 'Check-in completato per oggi!',
+      'membersCountLabel': '{count} membri',
+      'blindModeToggleTitle': 'Modalità rivelazione cieca',
+      'blindModeToggleSubtitle': 'Nascondi i check-in fino a domani',
+      'mysteryModeBadge': 'Modalità mistero',
+      'liveProgressTodayTitle': 'Progressi di oggi',
+      'deleteChallenge': 'Elimina sfida',
+      'leaveChallenge': 'Lascia sfida',
+      'deleteChallengeConfirmMessage':
+          'Sei sicuro? Eliminare questa sfida la rimuoverà definitivamente per tutti i membri.',
+      'leaveChallengeConfirmMessage':
+          'Sei sicuro di voler lasciare questa sfida?',
+      'challengeDeletedSuccess': 'Sfida eliminata',
+      'challengeLeftSuccess': 'Hai lasciato la sfida',
+      // Daily Journal
+      'dailyJournal': 'Diario quotidiano',
+      'journalDidWellPrompt': 'Oggi ho fatto bene...',
+      'journalFailedBecausePrompt': 'Oggi ho sbagliato perché...',
+      'journalFixTomorrowPrompt': 'Una cosa che migliorerò domani...',
+      'journalDidWellHint': 'Completate sessioni di focus, costante...',
+      'journalFailedBecauseHint': 'Mi sono distratto dopo pranzo...',
+      'journalFixTomorrowHint': 'Tenere il telefono in un altra stanza...',
+      'writeTodaysEntry': 'Scrivi pagina di oggi',
+      'editEntry': 'Modifica pagina',
+      'saveEntry': 'Salva pagina',
+      'entrySavedSuccess': 'Pagina salvata!',
+      'entryDeletedSuccess': 'Pagina eliminata',
+      'deleteEntryConfirm': 'Eliminare definitivamente questa pagina?',
+      'pastEntries': 'Pagine precedenti',
+      'noJournalEntryYet': 'Nessuna pagina per questo giorno',
+      'noJournalEntrySubtitle':
+          'Annota cosa è andato bene, cosa migliorare e un passo per domani.',
+      'shareAsImage': 'Condividi come immagine',
+      'shareAsText': 'Condividi come testo',
+      'journalEmptyFieldError': 'Scrivi almeno una riflessione prima di salvare.',
+      'journalFooterTagline': 'Ogni giorno è un passo avanti',
+      'journalSharedFrom': "Condiviso da Da'oob | دَؤوب",
+      'signInRequiredJournal': 'Accedi per aprire il tuo diario',
+      'signInRequiredJournalSubtitle':
+          'Le tue riflessioni si sincronizzano in sicurezza su tutti i dispositivi.',
+      'journalModeQuickDaily': 'Quotidiano',
+      'journalModeNotebook': 'Quaderno',
+      'notebookNewPage': 'Nuova pagina',
+      'notebookTitleHint': 'Titolo pagina (opzionale)...',
+      'notebookContentHint': 'Scrivi liberamente — pensieri, idee, appunti...',
+      'notebookEmptyTitle': 'Il tuo quaderno è vuoto',
+      'notebookEmptySubtitle':
+          'Apri la tua prima pagina a righe e scrivi tutto ciò che hai in mente.',
+      'notebookCreateFirstPage': 'Aggiungi prima pagina',
+      'notebookPageWord': 'Pagina',
+      'notebookDeletePageConfirm': 'Eliminare definitivamente questa pagina?',
+      'notebookPageDeleted': 'Pagina eliminata',
+      'notebookSaving': 'Salvataggio...',
+      'notebookSaved': 'Salvato',
       // Onboarding
       'onboardingTitle1': 'non sai cosa fare?',
       'onboardingSubtitle1': 'Fai girare la ruota e lascia che scegliamo un\'attività per te, senza pensarci troppo.',

@@ -48,9 +48,7 @@ class TaskGroupListSection extends StatelessWidget {
       RepeatInterval.monthly => l10n.repeatMonthly,
     };
     if (item.nextDueAt != null && item.nextDueAt!.isAfter(DateTime.now())) {
-      final String date = DateFormat.MMMd(
-        Localizations.localeOf(context).toString(),
-      ).format(item.nextDueAt!.toLocal());
+      final String date = DateFormat.MMMd('en').format(item.nextDueAt!.toLocal());
       return '$cadence · ${l10n.returnsOn(date)}';
     }
     return cadence;

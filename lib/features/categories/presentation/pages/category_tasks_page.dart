@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/category_appearance.dart';
@@ -34,6 +35,16 @@ class CategoryTasksPage extends StatelessWidget {
     }
   }
 
+  Future<void> _addTask(BuildContext tabContext) async {
+    final bool? created = await TaskFlowNavigation.openAddTask(
+      tabContext,
+      initialCategoryId: category.id,
+    );
+    if (created == true && tabContext.mounted) {
+      DefaultTabController.maybeOf(tabContext)?.animateTo(0);
+    }
+  }
+
   Future<void> _markDone(BuildContext tabContext, Task task) async {
     final bool succeeded = await tabContext
         .read<TaskListCubit>()
@@ -57,6 +68,16 @@ class CategoryTasksPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: brand.pageBackground,
         appBar: WsidAppBar.sub(title: category.name),
+        floatingActionButton: Builder(
+          builder: (BuildContext fabContext) => FloatingActionButton(
+            key: const ValueKey<String>('category-add-task-fab'),
+            backgroundColor: brand.primaryAction,
+            foregroundColor: context.colors.onPrimary,
+            tooltip: l10n.addTask,
+            onPressed: () => _addTask(fabContext),
+            child: const Icon(Icons.add_rounded),
+          ),
+        ),
         body: Column(
           children: <Widget>[
             Container(
@@ -82,12 +103,7 @@ class CategoryTasksPage extends StatelessWidget {
                     loaded: (l) => l.actionErrorMessage,
                   );
                   if (message == null) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(message),
-                      backgroundColor: context.colors.error,
-                    ),
-                  );
+                  WsidSnackBar.showError(context, message);
                   context.read<TaskListCubit>().clearActionError();
                 },
                 builder: (BuildContext tabContext, TaskListState state) {
@@ -121,6 +137,7 @@ class CategoryTasksPage extends StatelessWidget {
                         isCompletedTab: false,
                         emptyTitle: l10n.noPendingTasks,
                         emptySubtitle: l10n.noTasksYetSubtitle,
+                        onAddTask: () => _addTask(tabContext),
                         onStartTimer: (Task t) => _startTimer(tabContext, t),
                         onMarkDone: (Task t) => _markDone(tabContext, t),
                       ),
@@ -154,6 +171,7 @@ class _CategoryTaskTabList extends StatelessWidget {
     required this.isCompletedTab,
     required this.emptyTitle,
     required this.emptySubtitle,
+    this.onAddTask,
     this.onStartTimer,
     this.onMarkDone,
   });
@@ -165,6 +183,7 @@ class _CategoryTaskTabList extends StatelessWidget {
   final bool isCompletedTab;
   final String emptyTitle;
   final String emptySubtitle;
+  final VoidCallback? onAddTask;
   final ValueChanged<Task>? onStartTimer;
   final ValueChanged<Task>? onMarkDone;
 
@@ -183,6 +202,9 @@ class _CategoryTaskTabList extends StatelessWidget {
       return MascotStateView.empty(
         title: emptyTitle,
         subtitle: emptySubtitle,
+        actionLabel: !isCompletedTab && onAddTask != null ? l10n.addTask : null,
+        actionIcon: !isCompletedTab && onAddTask != null ? Icons.add_rounded : null,
+        onAction: !isCompletedTab ? onAddTask : null,
       );
     }
 

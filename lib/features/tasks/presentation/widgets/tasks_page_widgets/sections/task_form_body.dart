@@ -39,9 +39,9 @@ class TaskFormBody extends StatelessWidget {
   final TextEditingController notesController;
   final TextEditingController linkController;
   final String? selectedCategoryId;
-  final TaskPriority selectedPriority;
+  final TaskPriority? selectedPriority;
   final int? selectedDurationMinutes;
-  final RepeatInterval selectedRepeatInterval;
+  final RepeatInterval? selectedRepeatInterval;
   final ValueChanged<String> onCategorySelected;
   final ValueChanged<TaskPriority> onPrioritySelected;
   final ValueChanged<int?> onDurationSelected;
@@ -241,7 +241,8 @@ class TaskFormBody extends StatelessWidget {
                   }).toList(growable: false),
                 ),
               ),
-              if (selectedRepeatInterval != RepeatInterval.none &&
+              if (selectedRepeatInterval != null &&
+                  selectedRepeatInterval != RepeatInterval.none &&
                   onRepeatStartAtChanged != null) ...<Widget>[
                 const SizedBox(height: 16),
                 _ChipSection(

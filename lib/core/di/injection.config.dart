@@ -60,6 +60,24 @@ import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart'
     as _i95;
 import 'package:wsidappp/features/categories/data/repositories/category_repository_impl.dart'
     as _i837;
+import 'package:wsidappp/features/challenges/data/repositories/challenges_repository_impl.dart'
+    as _i1101;
+import 'package:wsidappp/features/challenges/domain/repositories/challenges_repository.dart'
+    as _i1102;
+import 'package:wsidappp/features/challenges/presentation/cubit/challenges_cubit.dart'
+    as _i1103;
+import 'package:wsidappp/features/journal/data/repositories/journal_repository_impl.dart'
+    as _i1104;
+import 'package:wsidappp/features/journal/data/repositories/notebook_repository_impl.dart'
+    as _i1107;
+import 'package:wsidappp/features/journal/domain/repositories/journal_repository.dart'
+    as _i1105;
+import 'package:wsidappp/features/journal/domain/repositories/notebook_repository.dart'
+    as _i1108;
+import 'package:wsidappp/features/journal/presentation/cubit/journal_cubit.dart'
+    as _i1106;
+import 'package:wsidappp/features/journal/presentation/cubit/notebook_cubit.dart'
+    as _i1109;
 import 'package:wsidappp/features/categories/domain/repositories/category_repository.dart'
     as _i890;
 import 'package:wsidappp/features/categories/domain/usecases/create_category_use_case.dart'
@@ -315,6 +333,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i990.ReturnTaskToPoolUseCase>(),
         gh<_i1002.NotificationService>(),
       ),
+    );
+    gh.lazySingleton<_i1102.ChallengesRepository>(
+      () => _i1101.ChallengesRepositoryImpl(gh<_i454.SupabaseClient>()),
+    );
+    gh.factory<_i1103.ChallengesCubit>(
+      () => _i1103.ChallengesCubit(gh<_i1102.ChallengesRepository>()),
+    );
+    gh.lazySingleton<_i1105.JournalRepository>(
+      () => _i1104.JournalRepositoryImpl(gh<_i454.SupabaseClient>()),
+    );
+    gh.factory<_i1106.JournalCubit>(
+      () => _i1106.JournalCubit(gh<_i1105.JournalRepository>()),
+    );
+    gh.lazySingleton<_i1108.NotebookRepository>(
+      () => _i1107.NotebookRepositoryImpl(gh<_i454.SupabaseClient>()),
+    );
+    gh.factory<_i1109.NotebookCubit>(
+      () => _i1109.NotebookCubit(gh<_i1108.NotebookRepository>()),
     );
     gh.lazySingleton<_i95.AuthCubit>(
       () => _i95.AuthCubit(

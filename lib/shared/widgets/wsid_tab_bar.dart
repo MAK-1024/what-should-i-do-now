@@ -65,9 +65,12 @@ class WsidTabBar extends StatelessWidget {
               AnimatedAlign(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeInOut,
-                alignment: selectedIndex == 0
-                    ? Alignment.bottomLeft
-                    : Alignment.bottomRight,
+                alignment: labels.length <= 1
+                    ? AlignmentDirectional.bottomCenter
+                    : AlignmentDirectional(
+                        -1.0 + (2.0 * selectedIndex / (labels.length - 1)),
+                        1.0,
+                      ),
                 child: FractionallySizedBox(
                   widthFactor: 1.0 / labels.length,
                   child: Container(

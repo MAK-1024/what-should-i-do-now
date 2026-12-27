@@ -15,6 +15,7 @@ import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.d
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_state.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/dialogs/add_task_bottom_sheet.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 
 /// Application shell providing persistent bottom navigation, a central
 /// create-task action, and the task/category cubits shared by shell tabs.
@@ -51,15 +52,11 @@ class _ShellScaffoldBody extends StatelessWidget {
         final TaskActionFailure? failure = _actionFailure(state);
         if (failure == null) return;
         final l10n = context.l10n;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              failure.when(
-                activeTaskExists: () => l10n.activeTaskExists,
-                server: (String message) => message,
-              ),
-            ),
-            backgroundColor: context.colors.error,
+        WsidSnackBar.showError(
+          context,
+          failure.when(
+            activeTaskExists: () => l10n.activeTaskExists,
+            server: (String message) => message,
           ),
         );
         context.read<TaskListCubit>().clearActionError();

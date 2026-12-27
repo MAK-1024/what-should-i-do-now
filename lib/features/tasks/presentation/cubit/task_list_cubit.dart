@@ -80,7 +80,7 @@ class TaskListCubit extends Cubit<TaskListState> {
   }
 
   Future<bool> createTask({
-    required String categoryId,
+    String? categoryId,
     required String title,
     String? description,
     TaskPriority priority = TaskPriority.medium,

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wsidappp/config/routes/route_list.dart';
-import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/services/external_link_launcher.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
@@ -15,13 +15,9 @@ abstract final class ProfileAccountActions {
   }
 
   static Future<void> openLegalPage(BuildContext context, String url) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final errorText = context.l10n.couldNotOpenLink;
-    final errorColor = context.colors.error;
-    if (!await openExternalLink(url)) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(errorText), backgroundColor: errorColor),
-      );
+    final String errorText = context.l10n.couldNotOpenLink;
+    if (!await openExternalLink(url) && context.mounted) {
+      WsidSnackBar.showError(context, errorText);
     }
   }
 

@@ -35,6 +35,7 @@ import 'package:wsidappp/features/tasks/domain/usecases/return_task_to_pool_use_
 import 'package:wsidappp/features/tasks/domain/usecases/take_task_use_case.dart';
 import 'package:wsidappp/features/tasks/domain/usecases/update_task_use_case.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
+import 'package:wsidappp/features/tasks/presentation/pages/add_task_page.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_group_list_section.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/cards/task_detail_hero_card.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_form_body.dart';
@@ -695,6 +696,81 @@ void main() {
         expect(find.text('Tidy desk'), findsOneWidget);
 
         await taskCubit.close();
+      },
+    );
+
+    testWidgets(
+      'CategoryTasksPage FAB opens AddTaskPage pre-selected to the category',
+      (WidgetTester tester) async {
+        final DateTime now = DateTime.now();
+        final Category category = Category(
+          id: 'c2',
+          userId: 'u1',
+          name: 'Work',
+          createdAt: now,
+        );
+        final _InMemoryTaskRepo repo = _InMemoryTaskRepo(<Task>[
+          Task(
+            id: 't-work-1',
+            userId: 'u1',
+            categoryId: 'c2',
+            title: 'Send report',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ]);
+        final TaskListCubit taskCubit = TaskListCubit(
+          GetTasksUseCase(repo),
+          CreateTaskUseCase(repo),
+          UpdateTaskUseCase(repo),
+          DeleteTaskUseCase(repo),
+          TakeTaskUseCase(repo),
+          CompleteTaskUseCase(repo),
+          ReturnTaskToPoolUseCase(repo),
+          _FakeNotificationService(),
+        );
+        final _FakeCategoryRepo catRepo = _FakeCategoryRepo();
+        final CategoryCubit catCubit = CategoryCubit(
+          GetCategoriesUseCase(catRepo),
+          CreateCategoryUseCase(catRepo),
+          DeleteCategoryUseCase(catRepo),
+          UpdateCategoryUseCase(catRepo),
+        );
+        await taskCubit.loadTasks();
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<TaskListCubit>.value(value: taskCubit),
+              BlocProvider<CategoryCubit>.value(value: catCubit),
+            ],
+            child: MaterialApp(
+              theme: buildLightTheme(),
+              localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: CategoryTasksPage(category: category),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const ValueKey<String>('category-add-task-fab')),
+        );
+        await tester.pumpAndSettle();
+
+        final AddTaskPage addPage = tester.widget<AddTaskPage>(
+          find.byType(AddTaskPage),
+        );
+        expect(addPage.initialCategoryId, 'c2');
+
+        await taskCubit.close();
+        await catCubit.close();
       },
     );
   });

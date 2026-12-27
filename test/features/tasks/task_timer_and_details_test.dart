@@ -43,7 +43,7 @@ class _FakeTaskRepository implements TaskRepository {
 
   @override
   Future<Either<Failure, Task>> createTask({
-    required String categoryId,
+    String? categoryId,
     required String title,
     String? description,
     TaskPriority priority = TaskPriority.medium,
@@ -342,8 +342,11 @@ void main() {
       await tester.pump();
       expect(find.text('01:15:30'), findsOneWidget);
 
-      // Stop and verify 1s countdown reaches 00:00 with celebration cleanly
+      // Stop shows confirmation dialog; confirming resets to Set Timer.
       await tester.tap(find.byKey(const ValueKey<String>('timer-stop-btn')));
+      await tester.pumpAndSettle();
+      expect(find.text('Cancel timer?'), findsOneWidget);
+      await tester.tap(find.text('cancel timer'));
       await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey<String>('timer-edit-duration-btn')),

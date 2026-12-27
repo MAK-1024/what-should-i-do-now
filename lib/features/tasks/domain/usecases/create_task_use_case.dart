@@ -12,7 +12,7 @@ class CreateTaskUseCase {
   final TaskRepository _repository;
 
   Future<Either<Failure, Task>> call({
-    required String categoryId,
+    String? categoryId,
     required String title,
     String? description,
     TaskPriority priority = TaskPriority.medium,

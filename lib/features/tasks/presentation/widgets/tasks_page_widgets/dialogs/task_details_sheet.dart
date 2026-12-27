@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
@@ -98,13 +99,9 @@ class TaskDetailsSheet extends StatelessWidget {
   }
 
   Future<void> _openLink(BuildContext context, String url) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final errorText = context.l10n.couldNotOpenLink;
-    final errorColor = context.colors.error;
-    if (!await openExternalLink(url)) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(errorText), backgroundColor: errorColor),
-      );
+    final String errorText = context.l10n.couldNotOpenLink;
+    if (!await openExternalLink(url) && context.mounted) {
+      WsidSnackBar.showError(context, errorText);
     }
   }
 

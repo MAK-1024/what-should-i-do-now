@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/category_appearance.dart';
+import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
+import 'package:wsidappp/core/services/notification_service.dart';
 import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_state.dart';
@@ -16,6 +18,7 @@ import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
 import 'package:wsidappp/shared/widgets/timer/timer_countdown_ring.dart';
 import 'package:wsidappp/shared/widgets/timer/timer_wheel_picker.dart';
 import 'package:wsidappp/shared/widgets/wsid_celebration_overlay.dart';
+import 'package:wsidappp/shared/widgets/wsid_confirmation_dialog.dart';
 
 /// Two-stage task timer screen:
 /// 1. **Set Timer**: Pre-populated from [Task.estimatedDuration] (or 30 mins).
@@ -88,6 +91,14 @@ class _TaskTimerPageState extends State<TaskTimerPage> {
         unawaited(taskListCubit.changeTaskStatus(current, TaskStatus.inProgress));
       }
     }
+    if (getIt.isRegistered<NotificationService>()) {
+      final int minutes = (_selectedSeconds / 60).ceil().clamp(1, 1440);
+      unawaited(
+        getIt<NotificationService>().scheduleTaskTimer(
+          widget.task.copyWith(estimatedDuration: minutes),
+        ),
+      );
+    }
   }
 
   void _startTicker() {
@@ -121,11 +132,38 @@ class _TaskTimerPageState extends State<TaskTimerPage> {
     setState(() {
       _isPaused = !_isPaused;
     });
+    if (getIt.isRegistered<NotificationService>()) {
+      final NotificationService notif = getIt<NotificationService>();
+      if (_isPaused) {
+        unawaited(notif.cancelTaskTimer());
+      } else if (_remainingSeconds > 0) {
+        final int minutes = (_remainingSeconds / 60).ceil().clamp(1, 1440);
+        unawaited(
+          notif.scheduleTaskTimer(
+            widget.task.copyWith(estimatedDuration: minutes),
+          ),
+        );
+      }
+    }
   }
 
-  void _stopTimer() {
-    HapticFeedback.lightImpact();
+  Future<void> _stopTimer() async {
+    unawaited(HapticFeedback.lightImpact());
+    final l10n = context.l10n;
+    final bool confirmed = await WsidConfirmationDialog.show(
+      context,
+      title: l10n.stopTimerConfirmTitle,
+      message: l10n.stopTimerConfirmMessage,
+      confirmLabel: l10n.stopTimerConfirmAction,
+      cancelLabel: l10n.keepTimerAction,
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
     _timer?.cancel();
+    if (getIt.isRegistered<NotificationService>()) {
+      unawaited(getIt<NotificationService>().cancelTaskTimer());
+    }
     setState(() {
       _isRunning = false;
       _isPaused = false;
@@ -230,12 +268,20 @@ class _TaskTimerPageState extends State<TaskTimerPage> {
                           ? brand.primaryAction
                           : const Color(0xFF5D8775),
                       foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: context.radius.lg,
                       ),
                       textStyle: context.typo.title1Bold,
                     ),
-                    child: Text(_isRunning ? l10n.taskDone : l10n.startTimer),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _isRunning ? l10n.taskDone : l10n.startTimer,
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -257,6 +303,7 @@ class _TaskTimerPageState extends State<TaskTimerPage> {
                       foregroundColor: context.isLightTheme
                           ? brand.primaryAction
                           : const Color(0xFF3E6153),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       side: BorderSide(
                         color: context.isLightTheme
                             ? brand.primaryAction
@@ -267,7 +314,14 @@ class _TaskTimerPageState extends State<TaskTimerPage> {
                       ),
                       textStyle: context.typo.title1Bold,
                     ),
-                    child: Text(_isRunning ? l10n.exitTask : l10n.markDone),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _isRunning ? l10n.exitTask : l10n.markDone,
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
+                    ),
                   ),
                 ),
               ),

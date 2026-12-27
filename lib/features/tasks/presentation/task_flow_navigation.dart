@@ -9,7 +9,10 @@ import 'package:wsidappp/features/tasks/presentation/pages/task_timer_page.dart'
 
 /// Opens full-screen task flows with shell-scoped cubits.
 abstract final class TaskFlowNavigation {
-  static Future<bool?> openAddTask(BuildContext context) {
+  static Future<bool?> openAddTask(
+    BuildContext context, {
+    String? initialCategoryId,
+  }) {
     return Navigator.of(context, rootNavigator: true).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => MultiBlocProvider(
@@ -21,7 +24,7 @@ abstract final class TaskFlowNavigation {
               value: context.read<CategoryCubit>(),
             ),
           ],
-          child: const AddTaskPage(),
+          child: AddTaskPage(initialCategoryId: initialCategoryId),
         ),
       ),
     );

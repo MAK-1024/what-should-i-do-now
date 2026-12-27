@@ -9,6 +9,11 @@ abstract final class SupabaseTables {
   static const String tasks = 'tasks';
   static const String appConfig = 'app_config';
   static const String pushTokens = 'push_tokens';
+  static const String challenges = 'challenges';
+  static const String challengeMembers = 'challenge_members';
+  static const String challengeCheckins = 'challenge_checkins';
+  static const String journalEntries = 'journal_entries';
+  static const String notebookPages = 'notebook_pages';
 
   // ── RPC Functions ────────────────────────────────────────────────────────
   static const String getRandomTaskSuggestion = 'get_random_task_suggestion';

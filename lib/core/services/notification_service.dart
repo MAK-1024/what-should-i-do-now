@@ -1,10 +1,15 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:injectable/injectable.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:wsidappp/config/routes/app_router.dart';
+import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
+import 'package:wsidappp/features/tasks/domain/repositories/task_repository.dart';
+import 'package:wsidappp/features/tasks/presentation/task_flow_navigation.dart';
 
 /// Central wrapper managing local push notifications and OS permissions:
 /// - ID 0: Daily Reminder (recurring daily scheduled notification)
@@ -100,7 +105,10 @@ class NotificationService {
     );
 
     try {
-      await _plugin.initialize(settings: settings);
+      await _plugin.initialize(
+        settings: settings,
+        onDidReceiveNotificationResponse: _onNotificationResponse,
+      );
 
       final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
@@ -118,8 +126,61 @@ class NotificationService {
       }
 
       _isInitialized = true;
+      await _handleInitialNotificationLaunch();
     } catch (e) {
       debugPrint('[NotificationService] init skipped: $e');
+    }
+  }
+
+  void _onNotificationResponse(NotificationResponse response) {
+    _openTaskFromPayload(response.payload);
+  }
+
+  /// Checks whether the app was cold-launched by tapping a local notification
+  /// and navigates to the referenced task if present.
+  Future<void> _handleInitialNotificationLaunch() async {
+    if (kIsWeb) return;
+    try {
+      final NotificationAppLaunchDetails? details =
+          await _plugin.getNotificationAppLaunchDetails();
+      if (details?.didNotificationLaunchApp == true) {
+        final String? payload = details?.notificationResponse?.payload;
+        if (payload != null && payload.isNotEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _openTaskFromPayload(payload);
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('[NotificationService] launch details skipped: $e');
+    }
+  }
+
+  Future<void> _openTaskFromPayload(String? payload) async {
+    if (payload == null || !payload.startsWith('task_timer:')) return;
+    final String taskId = payload.substring('task_timer:'.length).trim();
+    if (taskId.isEmpty) return;
+
+    try {
+      if (!getIt.isRegistered<TaskRepository>()) return;
+      final result = await getIt<TaskRepository>().getTasks();
+      Task? target;
+      result.fold((_) {}, (List<Task> tasks) {
+        for (final Task t in tasks) {
+          if (t.id == taskId) {
+            target = t;
+            break;
+          }
+        }
+      });
+      if (target == null) return;
+      final BuildContext? navContext =
+          AppRouter.rootNavigatorKey.currentContext;
+      if (navContext != null && navContext.mounted) {
+        await TaskFlowNavigation.openTaskDetails(navContext, task: target!);
+      }
+    } catch (e) {
+      debugPrint('[NotificationService] open task from payload skipped: $e');
     }
   }
 
@@ -210,16 +271,22 @@ class NotificationService {
     required String body,
     required tz.TZDateTime scheduledDate,
     DateTimeComponents? matchDateTimeComponents,
+    String? payload,
   }) async {
-    await _plugin.zonedSchedule(
-      id: id,
-      title: title,
-      body: body,
-      scheduledDate: scheduledDate,
-      notificationDetails: _notificationDetails,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: matchDateTimeComponents,
-    );
+    try {
+      await _plugin.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: scheduledDate,
+        notificationDetails: _notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: matchDateTimeComponents,
+        payload: payload,
+      );
+    } catch (e) {
+      debugPrint('[NotificationService] zonedSchedule error: $e');
+    }
   }
 
   /// Schedules a recurring daily notification at [hour]:[minute].
@@ -268,9 +335,11 @@ class NotificationService {
 
     await _safeZonedSchedule(
       id: taskTimerId,
-      title: 'Task Timer',
-      body: "Time's up for ${task.title}! Did you finish it?",
+      title: 'Timer Complete!',
+      body:
+          "Your timer for ${task.title} finished. Tap to review and mark it done!",
       scheduledDate: scheduledDate,
+      payload: 'task_timer:${task.id}',
     );
   }
 

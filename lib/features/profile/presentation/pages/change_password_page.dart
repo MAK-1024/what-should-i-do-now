@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/core/error/supabase_error_mapper.dart';
@@ -124,12 +124,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
         );
       },
       (_) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.passwordUpdatedSuccess),
-            backgroundColor: AppColors.primary,
-          ),
-        );
+        WsidSnackBar.showSuccess(context, l10n.passwordUpdatedSuccess);
         Navigator.of(context).pop();
       },
     );

@@ -18,7 +18,7 @@ abstract interface class TaskRepository {
 
   /// Creates a new task in [categoryId] and returns the persisted [Task].
   Future<Either<Failure, Task>> createTask({
-    required String categoryId,
+    String? categoryId,
     required String title,
     String? description,
     TaskPriority priority = TaskPriority.medium,

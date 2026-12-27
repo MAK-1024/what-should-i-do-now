@@ -57,7 +57,7 @@ class _FakeTaskRepo implements TaskRepository {
 
   @override
   Future<Either<Failure, Task>> createTask({
-    required String categoryId,
+    String? categoryId,
     required String title,
     String? description,
     TaskPriority priority = TaskPriority.medium,
@@ -177,9 +177,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(taskRepo.createdTitle, 'Read chapter 4');
-      expect(taskRepo.createdCategoryId, 'c1');
-      expect(taskRepo.createdPriority, TaskPriority.low);
-      expect(taskRepo.createdDuration, 20);
+      expect(taskRepo.createdCategoryId, isNull);
+      expect(taskRepo.createdPriority, TaskPriority.medium);
+      expect(taskRepo.createdDuration, isNull);
 
       await taskListCubit.close();
       await categoryCubit.close();

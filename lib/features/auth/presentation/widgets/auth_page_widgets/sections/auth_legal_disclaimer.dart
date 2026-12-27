@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:wsidappp/config/environment_config/legal_urls.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -27,13 +28,9 @@ class _AuthLegalDisclaimerState extends State<AuthLegalDisclaimer> {
   }
 
   Future<void> _open(String url) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final errorText = context.l10n.couldNotOpenLink;
-    final errorColor = context.colors.error;
-    if (!await openExternalLink(url)) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(errorText), backgroundColor: errorColor),
-      );
+    final String errorText = context.l10n.couldNotOpenLink;
+    if (!await openExternalLink(url) && mounted) {
+      WsidSnackBar.showError(context, errorText);
     }
   }
 

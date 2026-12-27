@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:wsidappp/config/routes/route_list.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
+import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_cubit.dart';
 import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_state.dart';
 import 'package:wsidappp/shared/widgets/wsid_icon_button.dart';
@@ -81,6 +82,15 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
     router.push(RouteList.streakCalendar);
   }
 
+  void _openChallenges(BuildContext context) {
+    final GoRouter? router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    final String currentLocation =
+        router.routerDelegate.currentConfiguration.uri.path;
+    if (currentLocation == RouteList.challenges) return;
+    router.push(RouteList.challenges);
+  }
+
   int? _tryReadStreak(BuildContext context) {
     try {
       final StreakStatsState state = context.watch<StreakStatsCubit>().state;
@@ -149,6 +159,14 @@ class WsidAppBar extends StatelessWidget implements PreferredSizeWidget {
                     foregroundColor: iconColor,
                     tooltip: 'menu',
                     onPressed: onLeadingPressed,
+                  )
+                else if (variant == WsidAppBarVariant.logo)
+                  WsidIconButton(
+                    key: const ValueKey<String>('appbar-challenges-btn'),
+                    icon: Icons.emoji_events_outlined,
+                    foregroundColor: iconColor,
+                    tooltip: context.l10n.challenges,
+                    onPressed: () => _openChallenges(context),
                   )
                 else
                   const SizedBox(width: 48),

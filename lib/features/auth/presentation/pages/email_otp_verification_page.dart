@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/error/supabase_error_mapper.dart';
@@ -101,21 +101,14 @@ class _EmailOtpVerificationPageState extends State<EmailOtpVerificationPage> {
 
     result.fold(
       (failure) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(failure.toLocalizedMessage(context.l10n)),
-            backgroundColor: context.colors.error,
-          ),
+        WsidSnackBar.showError(
+          context,
+          failure.toLocalizedMessage(context.l10n),
         );
       },
       (_) {
         _startCooldown();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.codeSentToast),
-            backgroundColor: AppColors.primary,
-          ),
-        );
+        WsidSnackBar.showSuccess(context, context.l10n.codeSentToast);
       },
     );
   }

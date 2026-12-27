@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wsidappp/config/routes/route_list.dart';
@@ -130,12 +131,7 @@ class _TasksPageState extends State<TasksPage> {
             loaded: (l) => l.actionErrorMessage,
           );
           if (message == null) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(message),
-              backgroundColor: context.colors.error,
-            ),
-          );
+          WsidSnackBar.showError(context, message);
           context.read<TaskListCubit>().clearActionError();
         },
         child: SafeArea(

@@ -49,9 +49,9 @@ class WsidButton extends StatelessWidget {
     };
 
     final EdgeInsetsGeometry padding = switch (size) {
-      WsidButtonSize.small => const EdgeInsets.symmetric(horizontal: 16),
-      WsidButtonSize.medium => const EdgeInsets.symmetric(horizontal: 24),
-      WsidButtonSize.large => const EdgeInsets.symmetric(horizontal: 28),
+      WsidButtonSize.small => const EdgeInsets.symmetric(horizontal: 12),
+      WsidButtonSize.medium => const EdgeInsets.symmetric(horizontal: 16),
+      WsidButtonSize.large => const EdgeInsets.symmetric(horizontal: 24),
     };
 
     final Widget content = isLoading
@@ -63,27 +63,28 @@ class WsidButton extends StatelessWidget {
               color: _foregroundColor(),
             ),
           )
-        : Row(
-            mainAxisSize: isExpanded ? MainAxisSize.max : MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (icon != null && iconOnLeading) ...[
-                Icon(icon, size: 20),
-                const SizedBox(width: 8),
-              ],
-              Flexible(
-                child: Text(
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null && iconOnLeading) ...[
+                  Icon(icon, size: 18),
+                  const SizedBox(width: 6),
+                ],
+                Text(
                   label,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  softWrap: false,
                   textAlign: TextAlign.center,
                 ),
-              ),
-              if (icon != null && !iconOnLeading) ...[
-                const SizedBox(width: 8),
-                Icon(icon, size: 20),
+                if (icon != null && !iconOnLeading) ...[
+                  const SizedBox(width: 6),
+                  Icon(icon, size: 18),
+                ],
               ],
-            ],
+            ),
           );
 
     final ButtonStyle style = switch (variant) {

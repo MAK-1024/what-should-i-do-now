@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wsidappp/config/routes/route_list.dart';
@@ -67,12 +68,7 @@ class _ProfileView extends StatelessWidget {
           }
           final String? message = _actionError(state, l10n);
           if (message == null) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(message),
-              backgroundColor: context.colors.error,
-            ),
-          );
+          WsidSnackBar.showError(context, message);
         },
         buildWhen: (_, ProfileState current) =>
             _actionError(current, l10n) == null,
@@ -86,6 +82,8 @@ class _ProfileView extends StatelessWidget {
                 ProfileHeaderCard(profile: profile, isSaving: isSaving),
                 const SizedBox(height: 16),
                 const _StreakStatsTile(),
+                const SizedBox(height: 12),
+                const _JournalTile(),
                 const SizedBox(height: 24),
                 const PreferencesCard(),
                 const SizedBox(height: 24),
@@ -154,6 +152,52 @@ class _StreakStatsTile extends StatelessWidget {
           color: brand.mutedText,
         ),
         onTap: () => context.push(RouteList.streakStats),
+      ),
+    );
+  }
+}
+
+class _JournalTile extends StatelessWidget {
+  const _JournalTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final brand = context.brand;
+
+    return BrandSurfaceCard(
+      child: ListTile(
+        key: const ValueKey<String>('profile-journal-tile'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: brand.primaryAction.withValues(alpha: 0.14),
+            borderRadius: context.radius.md,
+          ),
+          child: Icon(
+            Icons.menu_book_rounded,
+            color: brand.primaryAction,
+          ),
+        ),
+        title: Text(
+          l10n.dailyJournal,
+          style: context.typo.title2Bold.copyWith(
+            color: context.isLightTheme
+                ? brand.headlineText
+                : context.colors.onSurface,
+          ),
+        ),
+        subtitle: Text(
+          l10n.writeTodaysEntry,
+          style: context.metaTextStyle,
+        ),
+        trailing: Icon(
+          Icons.chevron_right_rounded,
+          color: brand.mutedText,
+        ),
+        onTap: () => context.push(RouteList.journal),
       ),
     );
   }

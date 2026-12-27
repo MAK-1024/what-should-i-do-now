@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
@@ -174,17 +175,18 @@ class _CategoriesPageState extends State<CategoriesPage> {
     CategoryCubit cubit,
   ) async {
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final successColor = context.brand.primaryAction;
+    final bool confirmed = await WsidConfirmationDialog.show(
+      context,
+      title: l10n.restoreDefaultCategories,
+      message: l10n.restoreDefaultCategoriesMessage,
+      confirmLabel: l10n.confirm,
+      cancelLabel: l10n.cancel,
+    );
+    if (!confirmed || !context.mounted) return;
     await cubit.restoreDefaultCategories();
     if (!context.mounted) return;
     if (cubit.state.maybeMap(loaded: (_) => true, orElse: () => false)) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.defaultCategoriesRestored),
-          backgroundColor: successColor,
-        ),
-      );
+      WsidSnackBar.showSuccess(context, l10n.defaultCategoriesRestored);
     }
   }
 
@@ -212,12 +214,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
         listener: (BuildContext context, CategoryState state) {
           state.whenOrNull(
             error: (String message) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(message),
-                  backgroundColor: context.colors.error,
-                ),
-              );
+              WsidSnackBar.showError(context, message);
             },
           );
         },

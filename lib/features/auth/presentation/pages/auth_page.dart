@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
@@ -129,13 +130,9 @@ class _AuthPageState extends State<AuthPage> {
                     );
                   },
                   error: (String message, AppErrorCode? errorCode) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          errorCode?.toLocalizedMessage(l10n) ?? message,
-                        ),
-                        backgroundColor: context.colors.error,
-                      ),
+                    WsidSnackBar.showError(
+                      context,
+                      errorCode?.toLocalizedMessage(l10n) ?? message,
                     );
                   },
                 );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -116,13 +117,9 @@ class _PreferencesCardState extends State<PreferencesCard>
                   picked.minute,
                 );
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        '${l10n.reminderTime}: ${formatTimeOfDay(picked.hour, picked.minute)}',
-                      ),
-                      duration: const Duration(seconds: 2),
-                    ),
+                  WsidSnackBar.showInfo(
+                    context,
+                    '${l10n.reminderTime}: ${formatTimeOfDay(picked.hour, picked.minute)}',
                   );
                 }
               }

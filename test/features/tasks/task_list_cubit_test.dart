@@ -42,7 +42,7 @@ class _FakeTaskRepository implements TaskRepository {
 
   @override
   Future<Either<Failure, Task>> createTask({
-    required String categoryId,
+    String? categoryId,
     required String title,
     String? description,
     TaskPriority priority = TaskPriority.medium,

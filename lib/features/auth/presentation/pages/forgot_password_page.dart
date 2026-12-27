@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/error/supabase_error_mapper.dart';
@@ -92,12 +92,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         );
     if (ok && mounted) {
       _startCooldown();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.codeSentToast),
-          backgroundColor: AppColors.primary,
-        ),
-      );
+      WsidSnackBar.showSuccess(context, context.l10n.codeSentToast);
     }
   }
 
@@ -135,23 +130,17 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               listener: (BuildContext context, AuthState state) {
                 state.whenOrNull(
                   passwordResetSuccess: (profile) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(l10n.passwordResetSuccessToast),
-                        backgroundColor: AppColors.primary,
-                      ),
+                    WsidSnackBar.showSuccess(
+                      context,
+                      l10n.passwordResetSuccessToast,
                     );
                     context.read<AuthCubit>().completePasswordReset(profile);
                     Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
                   },
                   error: (String message, AppErrorCode? errorCode) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          errorCode?.toLocalizedMessage(l10n) ?? message,
-                        ),
-                        backgroundColor: context.colors.error,
-                      ),
+                    WsidSnackBar.showError(
+                      context,
+                      errorCode?.toLocalizedMessage(l10n) ?? message,
                     );
                   },
                 );

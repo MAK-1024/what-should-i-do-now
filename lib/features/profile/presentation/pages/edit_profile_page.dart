@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:wsidappp/config/theme/app_colors.dart';
@@ -124,7 +125,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
     final String trimmedName = _nameController.text.trim();
     final l10n = context.l10n;
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final ProfileCubit profileCubit = context.read<ProfileCubit>();
     AppSettingsCubit? settingsCubit;
     try {
@@ -161,7 +161,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     setState(() => _isSaving = false);
 
     if (ok) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.profileUpdated)));
+      WsidSnackBar.showSuccess(context, l10n.profileUpdated);
       Navigator.of(context).pop();
     }
   }
@@ -184,12 +184,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           orElse: () => null,
         );
         if (message == null) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-            backgroundColor: context.colors.error,
-          ),
-        );
+        WsidSnackBar.showError(context, message);
       },
       child: Scaffold(
       backgroundColor: context.brand.pageBackground,

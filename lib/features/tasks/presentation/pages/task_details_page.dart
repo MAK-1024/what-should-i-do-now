@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
@@ -60,12 +61,7 @@ class TaskDetailsPage extends StatelessWidget {
   Future<void> _openLink(BuildContext context, String url) async {
     if (!await openExternalLink(url)) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.couldNotOpenLink),
-          backgroundColor: context.colors.error,
-        ),
-      );
+      WsidSnackBar.showError(context, context.l10n.couldNotOpenLink);
     }
   }
 
@@ -151,16 +147,25 @@ class TaskDetailsPage extends StatelessWidget {
                             style: FilledButton.styleFrom(
                               backgroundColor: brand.primaryAction,
                               foregroundColor: brand.onPrimaryAction,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
                               shape: RoundedRectangleBorder(
                                 borderRadius: context.radius.lg,
                               ),
                               textStyle: context.typo.title1Bold,
                             ),
-                            child: Text(l10n.startTimer),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                l10n.startTimer,
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 20),
+                      const SizedBox(width: 16),
                       Expanded(
                         child: SizedBox(
                           height: 48,
@@ -168,13 +173,22 @@ class TaskDetailsPage extends StatelessWidget {
                             onPressed: () => _markDone(context, current),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: brand.primaryAction,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
                               side: BorderSide(color: brand.primaryAction),
                               shape: RoundedRectangleBorder(
                                 borderRadius: context.radius.lg,
                               ),
                               textStyle: context.typo.title1Bold,
                             ),
-                            child: Text(l10n.markDone),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                l10n.markDone,
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            ),
                           ),
                         ),
                       ),

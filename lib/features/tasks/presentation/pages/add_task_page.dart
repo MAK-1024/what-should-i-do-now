@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
-import 'package:wsidappp/features/categories/domain/entities/category.dart';
-import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
-import 'package:wsidappp/features/categories/presentation/cubit/category_state.dart';
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/presentation/cubit/task_list_cubit.dart';
 import 'package:wsidappp/features/tasks/presentation/widgets/tasks_page_widgets/sections/task_form_body.dart';
@@ -12,7 +9,9 @@ import 'package:wsidappp/shared/widgets/custom_app_bar.dart';
 
 /// Full-screen create task subscreen (`333:1834`).
 class AddTaskPage extends StatefulWidget {
-  const AddTaskPage({super.key});
+  const AddTaskPage({super.key, this.initialCategoryId});
+
+  final String? initialCategoryId;
 
   @override
   State<AddTaskPage> createState() => _AddTaskPageState();
@@ -25,27 +24,16 @@ class _AddTaskPageState extends State<AddTaskPage> {
   final TextEditingController _linkController = TextEditingController();
 
   String? _categoryId;
-  TaskPriority _priority = TaskPriority.low;
-  int? _durationMinutes = 20;
-  RepeatInterval _repeatInterval = RepeatInterval.none;
+  TaskPriority? _priority;
+  int? _durationMinutes;
+  RepeatInterval? _repeatInterval;
   DateTime? _repeatStartAt;
   bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
-    _syncInitialCategory(context.read<CategoryCubit>().state);
-  }
-
-  void _syncInitialCategory(CategoryState state) {
-    if (_categoryId != null) return;
-    final List<Category> categories = state.maybeWhen(
-      loaded: (List<Category> items, _) => items,
-      orElse: () => const <Category>[],
-    );
-    if (categories.isNotEmpty) {
-      _categoryId = categories.first.id;
-    }
+    _categoryId = widget.initialCategoryId;
   }
 
   @override
@@ -63,25 +51,21 @@ class _AddTaskPageState extends State<AddTaskPage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final String? categoryId = _categoryId;
-    if (categoryId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.createCategoryFirst)),
-      );
-      return;
-    }
 
     setState(() => _isSaving = true);
     final TaskListCubit cubit = context.read<TaskListCubit>();
+    final RepeatInterval resolvedRepeat =
+        _repeatInterval ?? RepeatInterval.none;
     final bool ok = await cubit.createTask(
-      categoryId: categoryId,
+      categoryId: _categoryId,
       title: _titleController.text.trim(),
       description: _nullIfBlank(_notesController.text),
-      priority: _priority,
+      priority: _priority ?? TaskPriority.medium,
       estimatedDuration: _durationMinutes,
       link: _nullIfBlank(_linkController.text),
-      repeatInterval: _repeatInterval,
-      nextDueAt: _repeatInterval == RepeatInterval.none ? null : _repeatStartAt,
+      repeatInterval: resolvedRepeat,
+      nextDueAt:
+          resolvedRepeat == RepeatInterval.none ? null : _repeatStartAt,
     );
     if (!mounted) return;
     setState(() => _isSaving = false);
@@ -93,13 +77,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
     final l10n = context.l10n;
     final brand = context.brand;
 
-    return BlocListener<CategoryCubit, CategoryState>(
-      listener: (BuildContext context, CategoryState state) {
-        if (_categoryId == null) {
-          setState(() => _syncInitialCategory(state));
-        }
-      },
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: brand.pageBackground,
         appBar: WsidAppBar.sub(
           title: l10n.screenAddTask,
@@ -156,14 +134,18 @@ class _AddTaskPageState extends State<AddTaskPage> {
                 selectedDurationMinutes: _durationMinutes,
                 selectedRepeatInterval: _repeatInterval,
                 selectedRepeatStartAt: _repeatStartAt,
-                onCategorySelected: (String id) =>
-                    setState(() => _categoryId = id),
-                onPrioritySelected: (TaskPriority value) =>
-                    setState(() => _priority = value),
+                onCategorySelected: (String id) => setState(
+                  () => _categoryId = _categoryId == id ? null : id,
+                ),
+                onPrioritySelected: (TaskPriority value) => setState(
+                  () => _priority = _priority == value ? null : value,
+                ),
                 onDurationSelected: (int? minutes) =>
                     setState(() => _durationMinutes = minutes),
-                onRepeatIntervalSelected: (RepeatInterval value) =>
-                    setState(() => _repeatInterval = value),
+                onRepeatIntervalSelected: (RepeatInterval value) => setState(
+                  () => _repeatInterval =
+                      _repeatInterval == value ? null : value,
+                ),
                 onRepeatStartAtChanged: (DateTime? value) =>
                     setState(() => _repeatStartAt = value),
                 titleValidator: (String? value) {
@@ -176,7 +158,6 @@ class _AddTaskPageState extends State<AddTaskPage> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

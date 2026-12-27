@@ -94,6 +94,18 @@ ThemeData _buildBase(ColorScheme colorScheme) {
     colorScheme: colorScheme,
     textTheme: textTheme,
     primaryTextTheme: textTheme,
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: const Color(0xFF1E293B),
+      contentTextStyle: typo.body.copyWith(
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: Color(0xFF334155)),
+      ),
+    ),
     cardTheme: CardThemeData(
       elevation: 0,
       color: surfaceColor,

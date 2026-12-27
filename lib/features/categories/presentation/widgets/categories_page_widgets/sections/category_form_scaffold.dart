@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/category_appearance.dart';
@@ -72,12 +73,7 @@ class _CategoryFormScaffoldState extends State<CategoryFormScaffold> {
       loaded: (List<Category> categories, Category? selected) =>
           Navigator.of(context).pop(),
       error: (String message) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-            backgroundColor: context.colors.error,
-          ),
-        );
+        WsidSnackBar.showError(context, message);
       },
       orElse: () {},
     );

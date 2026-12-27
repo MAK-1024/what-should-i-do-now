@@ -13,6 +13,8 @@ import 'package:wsidappp/features/auth/presentation/pages/auth_page.dart';
 import 'package:wsidappp/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:wsidappp/features/onboarding/presentation/pages/splash_page.dart';
 import 'package:wsidappp/features/categories/presentation/pages/categories_page.dart';
+import 'package:wsidappp/features/challenges/presentation/pages/challenges_screen.dart';
+import 'package:wsidappp/features/journal/presentation/pages/journal_screen.dart';
 import 'package:wsidappp/features/focus/presentation/pages/focus_page.dart';
 import 'package:wsidappp/features/profile/presentation/pages/about_app_page.dart';
 import 'package:wsidappp/features/profile/presentation/pages/profile_page.dart';
@@ -175,6 +177,18 @@ abstract final class AppRouter {
         name: 'streakStats',
         builder: (BuildContext context, GoRouterState state) =>
             const StreakStatsPage(),
+      ),
+      GoRoute(
+        path: RouteList.challenges,
+        name: 'challenges',
+        builder: (BuildContext context, GoRouterState state) =>
+            const ChallengesScreen(),
+      ),
+      GoRoute(
+        path: RouteList.journal,
+        name: 'journal',
+        builder: (BuildContext context, GoRouterState state) =>
+            const JournalScreen(),
       ),
     ],
   );

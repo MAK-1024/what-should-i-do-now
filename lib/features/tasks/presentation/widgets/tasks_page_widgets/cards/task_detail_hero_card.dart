@@ -87,9 +87,7 @@ class TaskDetailHeroCard extends StatelessWidget {
                 _DetailBadge(
                   icon: Icons.schedule_send_outlined,
                   label: l10n.returnsOn(
-                    DateFormat.yMMMd(
-                      Localizations.localeOf(context).toString(),
-                    ).format(task.nextDueAt!.toLocal()),
+                    DateFormat.yMMMd('en').format(task.nextDueAt!.toLocal()),
                   ),
                   foreground: brand.warningAccent,
                 ),

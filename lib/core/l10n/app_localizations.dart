@@ -493,6 +493,26 @@ class AppLocalizations {
   String get forceUpdateSubtitle => _t('forceUpdateSubtitle');
   String get maintenanceDefaultTitle => _t('maintenanceDefaultTitle');
   String get maintenanceDefaultMessage => _t('maintenanceDefaultMessage');
+  String get notificationsSectionTitle => _t('notificationsSectionTitle');
+  String get dailyReminderTitle => _t('dailyReminderTitle');
+  String get dailyReminderDefaultMsg => _t('dailyReminderDefaultMsg');
+  String get journalReminderTitle => _t('journalReminderTitle');
+  String get journalReminderDefaultMsg => _t('journalReminderDefaultMsg');
+  String get customMessageLabel => _t('customMessageLabel');
+  String get reminderSavedSuccess => _t('reminderSavedSuccess');
+  String get dailyPlanner => _t('dailyPlanner');
+  String get plannerToday => _t('plannerToday');
+  String get plannerUnscheduled => _t('plannerUnscheduled');
+  String get plannerWindDown => _t('plannerWindDown');
+  String get plannerNewBlock => _t('plannerNewBlock');
+  String get plannerBlockTitleHint => _t('plannerBlockTitleHint');
+  String get plannerTypeTask => _t('plannerTypeTask');
+  String get plannerTypeHabit => _t('plannerTypeHabit');
+  String get plannerTypeFocus => _t('plannerTypeFocus');
+  String get plannerDurationMins => _t('plannerDurationMins');
+  String get plannerStartFocus => _t('plannerStartFocus');
+  String get plannerReturnUnscheduled => _t('plannerReturnUnscheduled');
+  String get plannerDragHint => _t('plannerDragHint');
   String get updateNowButton => _t('updateNowButton');
   String versionTransitionLabel(String current, String latest) =>
       _t('versionTransitionLabel')
@@ -932,6 +952,26 @@ class AppLocalizations {
       'maintenanceDefaultTitle': 'Scheduled Maintenance',
       'maintenanceDefaultMessage':
           "We're making Da'oob even better. Please check back in a few minutes.",
+      'notificationsSectionTitle': 'Notifications',
+      'dailyReminderTitle': 'Daily Habit Reminder',
+      'dailyReminderDefaultMsg': 'Time to check off your daily habits!',
+      'journalReminderTitle': 'Journal Reminder',
+      'journalReminderDefaultMsg': 'Take 2 minutes to reflect in your journal.',
+      'customMessageLabel': 'Custom message (optional)',
+      'reminderSavedSuccess': 'Reminder updated',
+      'dailyPlanner': 'Daily Planner',
+      'plannerToday': 'Today',
+      'plannerUnscheduled': 'Unscheduled',
+      'plannerWindDown': 'Wind-down',
+      'plannerNewBlock': 'Schedule Time Block',
+      'plannerBlockTitleHint': 'What will you focus on?',
+      'plannerTypeTask': 'Task',
+      'plannerTypeHabit': 'Habit',
+      'plannerTypeFocus': 'Focus',
+      'plannerDurationMins': 'Duration',
+      'plannerStartFocus': 'Start Focus Timer',
+      'plannerReturnUnscheduled': 'Unschedule',
+      'plannerDragHint': 'Long-press & drag onto timeline, or tap slot',
       // Challenges
       'challenges': 'Challenges',
       'createChallenge': 'Create Challenge',
@@ -1444,6 +1484,26 @@ class AppLocalizations {
       'maintenanceDefaultTitle': 'صيانة مجدولة',
       'maintenanceDefaultMessage':
           'نعمل على تحسين دَؤوب الآن. يرجى المحاولة مرة أخرى بعد قليل.',
+      'notificationsSectionTitle': 'الإشعارات',
+      'dailyReminderTitle': 'التذكير اليومي',
+      'dailyReminderDefaultMsg': 'حان وقت متابعة عاداتك اليومية!',
+      'journalReminderTitle': 'تذكير اليوميات',
+      'journalReminderDefaultMsg': 'خذ دقيقتين للكتابة في يومياتك.',
+      'customMessageLabel': 'رسالة مخصصة (اختياري)',
+      'reminderSavedSuccess': 'تم تحديث التذكير',
+      'dailyPlanner': 'جدول اليوم',
+      'plannerToday': 'اليوم',
+      'plannerUnscheduled': 'غير مجدول',
+      'plannerWindDown': 'وقت الراحة',
+      'plannerNewBlock': 'جدولة فترة زمنية',
+      'plannerBlockTitleHint': 'ما الذي ستركز عليه؟',
+      'plannerTypeTask': 'مهمة',
+      'plannerTypeHabit': 'عادة',
+      'plannerTypeFocus': 'تركيز',
+      'plannerDurationMins': 'المدة',
+      'plannerStartFocus': 'بدء مؤقت التركيز',
+      'plannerReturnUnscheduled': 'إزالة من الجدول',
+      'plannerDragHint': 'اضغط مطولاً واسحب إلى الجدول، أو اضغط على أي وقت',
       // Challenges
       'challenges': 'التحديات',
       'createChallenge': 'إنشاء تحدٍ',
@@ -1964,6 +2024,26 @@ class AppLocalizations {
       'maintenanceDefaultTitle': 'Manutenzione programmata',
       'maintenanceDefaultMessage':
           "Stiamo migliorando Da'oob. Riprova tra qualche minuto.",
+      'notificationsSectionTitle': 'Notifiche',
+      'dailyReminderTitle': 'Promemoria abitudini',
+      'dailyReminderDefaultMsg': 'È ora di completare le tue abitudini!',
+      'journalReminderTitle': 'Promemoria diario',
+      'journalReminderDefaultMsg': 'Prenditi 2 minuti per scrivere nel diario.',
+      'customMessageLabel': 'Messaggio personalizzato (opzionale)',
+      'reminderSavedSuccess': 'Promemoria aggiornato',
+      'dailyPlanner': 'Piano giornaliero',
+      'plannerToday': 'Oggi',
+      'plannerUnscheduled': 'Non pianificato',
+      'plannerWindDown': 'Riposo',
+      'plannerNewBlock': 'Pianifica blocco',
+      'plannerBlockTitleHint': 'Su cosa ti concentrerai?',
+      'plannerTypeTask': 'Attività',
+      'plannerTypeHabit': 'Abitudine',
+      'plannerTypeFocus': 'Focus',
+      'plannerDurationMins': 'Durata',
+      'plannerStartFocus': 'Avvia timer Focus',
+      'plannerReturnUnscheduled': 'Rimuovi dal piano',
+      'plannerDragHint': 'Tieni premuto e trascina sulla timeline',
       // Challenges
       'challenges': 'Sfide',
       'createChallenge': 'Crea sfida',

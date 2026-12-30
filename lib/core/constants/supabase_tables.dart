@@ -14,6 +14,7 @@ abstract final class SupabaseTables {
   static const String challengeCheckins = 'challenge_checkins';
   static const String journalEntries = 'journal_entries';
   static const String notebookPages = 'notebook_pages';
+  static const String timeBlocks = 'time_blocks';
 
   // ── RPC Functions ────────────────────────────────────────────────────────
   static const String getRandomTaskSuggestion = 'get_random_task_suggestion';

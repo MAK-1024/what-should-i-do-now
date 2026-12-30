@@ -16,7 +16,9 @@ import 'package:wsidappp/features/categories/presentation/pages/categories_page.
 import 'package:wsidappp/features/challenges/presentation/pages/challenges_screen.dart';
 import 'package:wsidappp/features/journal/presentation/pages/journal_screen.dart';
 import 'package:wsidappp/features/focus/presentation/pages/focus_page.dart';
+import 'package:wsidappp/features/planner/presentation/pages/daily_planner_page.dart';
 import 'package:wsidappp/features/profile/presentation/pages/about_app_page.dart';
+import 'package:wsidappp/features/profile/presentation/pages/notifications_settings_page.dart';
 import 'package:wsidappp/features/profile/presentation/pages/profile_page.dart';
 import 'package:wsidappp/features/stats/presentation/pages/streak_calendar_page.dart';
 import 'package:wsidappp/features/stats/presentation/pages/streak_stats_page.dart';
@@ -189,6 +191,18 @@ abstract final class AppRouter {
         name: 'journal',
         builder: (BuildContext context, GoRouterState state) =>
             const JournalScreen(),
+      ),
+      GoRoute(
+        path: RouteList.notifications,
+        name: 'notifications',
+        builder: (BuildContext context, GoRouterState state) =>
+            const NotificationsSettingsPage(),
+      ),
+      GoRoute(
+        path: RouteList.planner,
+        name: 'planner',
+        builder: (BuildContext context, GoRouterState state) =>
+            const DailyPlannerPage(),
       ),
     ],
   );

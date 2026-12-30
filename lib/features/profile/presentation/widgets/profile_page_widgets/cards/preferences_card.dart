@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -55,76 +54,9 @@ class _PreferencesCardState extends State<PreferencesCard>
     final AppSettingsCubit settingsCubit = context.read<AppSettingsCubit>();
     final AppSettingsState settings = context.watch<AppSettingsCubit>().state;
 
-    String formatTimeOfDay(int hour, int minute) {
-      final int h = hour % 12 == 0 ? 12 : hour % 12;
-      final String period = hour >= 12 ? 'PM' : 'AM';
-      final String hStr = h.toString().padLeft(2, '0');
-      final String mStr = minute.toString().padLeft(2, '0');
-      return '$hStr:$mStr $period';
-    }
-
     return SettingsCard(
       title: l10n.preferences,
       children: <Widget>[
-        SettingsTile(
-          icon: Icons.notifications_outlined,
-          title: l10n.pushNotifications,
-          subtitle: l10n.notificationsSubtitle,
-          onTap: () => settingsCubit
-              .toggleNotifications(!settings.notificationsEnabled),
-          trailing: Switch(
-            value: settings.notificationsEnabled,
-            onChanged: settingsCubit.toggleNotifications,
-          ),
-        ),
-        if (settings.notificationsEnabled)
-          SettingsTile(
-            icon: Icons.access_time_outlined,
-            title: l10n.reminderTime,
-            subtitle: formatTimeOfDay(
-              settings.reminderHour,
-              settings.reminderMinute,
-            ),
-            trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: context.colors.primaryContainer,
-                borderRadius: context.radius.full,
-              ),
-              child: Text(
-                formatTimeOfDay(
-                  settings.reminderHour,
-                  settings.reminderMinute,
-                ),
-                style: context.txt.labelMedium?.copyWith(
-                  color: context.colors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            onTap: () async {
-              final TimeOfDay initial = TimeOfDay(
-                hour: settings.reminderHour,
-                minute: settings.reminderMinute,
-              );
-              final TimeOfDay? picked = await showTimePicker(
-                context: context,
-                initialTime: initial,
-              );
-              if (picked != null && context.mounted) {
-                await settingsCubit.updateReminderTime(
-                  picked.hour,
-                  picked.minute,
-                );
-                if (context.mounted) {
-                  WsidSnackBar.showInfo(
-                    context,
-                    '${l10n.reminderTime}: ${formatTimeOfDay(picked.hour, picked.minute)}',
-                  );
-                }
-              }
-            },
-          ),
         _SelectorTile(
           icon: Icons.palette_outlined,
           title: l10n.theme,

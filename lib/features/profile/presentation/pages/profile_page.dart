@@ -84,6 +84,8 @@ class _ProfileView extends StatelessWidget {
                 const _StreakStatsTile(),
                 const SizedBox(height: 12),
                 const _JournalTile(),
+                const SizedBox(height: 12),
+                const _NotificationsTile(),
                 const SizedBox(height: 24),
                 const PreferencesCard(),
                 const SizedBox(height: 24),
@@ -198,6 +200,52 @@ class _JournalTile extends StatelessWidget {
           color: brand.mutedText,
         ),
         onTap: () => context.push(RouteList.journal),
+      ),
+    );
+  }
+}
+
+class _NotificationsTile extends StatelessWidget {
+  const _NotificationsTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final brand = context.brand;
+
+    return BrandSurfaceCard(
+      child: ListTile(
+        key: const ValueKey<String>('profile-notifications-tile'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: brand.primaryAction.withValues(alpha: 0.14),
+            borderRadius: context.radius.md,
+          ),
+          child: Icon(
+            Icons.notifications_active_outlined,
+            color: brand.primaryAction,
+          ),
+        ),
+        title: Text(
+          l10n.notificationsSectionTitle,
+          style: context.typo.title2Bold.copyWith(
+            color: context.isLightTheme
+                ? brand.headlineText
+                : context.colors.onSurface,
+          ),
+        ),
+        subtitle: Text(
+          l10n.notificationsSubtitle,
+          style: context.metaTextStyle,
+        ),
+        trailing: Icon(
+          Icons.chevron_right_rounded,
+          color: brand.mutedText,
+        ),
+        onTap: () => context.push(RouteList.notifications),
       ),
     );
   }

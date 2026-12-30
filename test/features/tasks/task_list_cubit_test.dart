@@ -94,7 +94,23 @@ class _FakeNotificationService implements NotificationService {
   Future<bool> requestPermissions() async => true;
 
   @override
-  Future<void> scheduleDailyReminder({int hour = 9, int minute = 0}) async {}
+  Future<void> scheduleDailyReminder({
+    int hour = 9,
+    int minute = 0,
+    String? title,
+    String? customBody,
+  }) async {}
+
+  @override
+  Future<void> scheduleJournalReminder({
+    int hour = 21,
+    int minute = 0,
+    String? title,
+    String? customBody,
+  }) async {}
+
+  @override
+  Future<void> cancelJournalReminder() async {}
 
   @override
   Future<void> scheduleTaskTimer(Task task, {int? durationMinutes}) async {
@@ -105,6 +121,14 @@ class _FakeNotificationService implements NotificationService {
   Future<void> showTaskCompletedCelebration(Task task) async {
     celebrations++;
   }
+
+  @override
+  Future<void> showTestNotification({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {}
 
   @override
   Future<void> cancelTaskTimer() async {

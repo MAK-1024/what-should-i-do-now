@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -6,6 +8,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:wsidappp/config/routes/app_router.dart';
+import 'package:wsidappp/config/routes/route_list.dart';
 import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/features/tasks/domain/entities/task.dart';
 import 'package:wsidappp/features/tasks/domain/repositories/task_repository.dart';
@@ -32,7 +35,8 @@ class NotificationService {
   static const String _keyNotificationsEnabled =
       'app_notifications_enabled';
 
-  static const int dailyReminderId = 0;
+  static const int dailyReminderId = 1001;
+  static const int journalReminderId = 1002;
   static const int taskTimerId = 1;
   static const int taskCompletedId = 2;
 
@@ -82,6 +86,20 @@ class NotificationService {
   Future<bool> isPermissionGranted() async {
     if (kIsWeb) return false;
     final PermissionStatus status = await Permission.notification.status;
+    if (status.isGranted) {
+      final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      if (androidPlugin != null) {
+        final bool canExact =
+            await androidPlugin.canScheduleExactNotifications() ?? true;
+        if (!canExact) {
+          try {
+            await androidPlugin.requestExactAlarmsPermission();
+          } catch (_) {}
+        }
+      }
+    }
+
     return status.isGranted;
   }
 
@@ -133,11 +151,11 @@ class NotificationService {
   }
 
   void _onNotificationResponse(NotificationResponse response) {
-    _openTaskFromPayload(response.payload);
+    _handleNotificationPayload(response.payload);
   }
 
   /// Checks whether the app was cold-launched by tapping a local notification
-  /// and navigates to the referenced task if present.
+  /// and navigates to the referenced destination if present.
   Future<void> _handleInitialNotificationLaunch() async {
     if (kIsWeb) return;
     try {
@@ -147,13 +165,26 @@ class NotificationService {
         final String? payload = details?.notificationResponse?.payload;
         if (payload != null && payload.isNotEmpty) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            _openTaskFromPayload(payload);
+            _handleNotificationPayload(payload);
           });
         }
       }
     } catch (e) {
       debugPrint('[NotificationService] launch details skipped: $e');
     }
+  }
+
+  Future<void> _handleNotificationPayload(String? payload) async {
+    if (payload == null || payload.isEmpty) return;
+    if (payload == 'route:journal') {
+      unawaited(appRouter.push(RouteList.journal));
+      return;
+    }
+    if (payload == 'route:home') {
+      appRouter.go(RouteList.home);
+      return;
+    }
+    await _openTaskFromPayload(payload);
   }
 
   Future<void> _openTaskFromPayload(String? payload) async {
@@ -222,7 +253,21 @@ class NotificationService {
     if (status.isPermanentlyDenied) {
       await openAppSettings();
       status = await Permission.notification.status;
-      return status.isGranted;
+      if (status.isGranted) {
+      final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      if (androidPlugin != null) {
+        final bool canExact =
+            await androidPlugin.canScheduleExactNotifications() ?? true;
+        if (!canExact) {
+          try {
+            await androidPlugin.requestExactAlarmsPermission();
+          } catch (_) {}
+        }
+      }
+    }
+
+    return status.isGranted;
     }
 
     if (status.isDenied) {
@@ -230,6 +275,20 @@ class NotificationService {
       if (status.isPermanentlyDenied || status.isDenied) {
         await openAppSettings();
         status = await Permission.notification.status;
+      }
+    }
+
+    if (status.isGranted) {
+      final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      if (androidPlugin != null) {
+        final bool canExact =
+            await androidPlugin.canScheduleExactNotifications() ?? true;
+        if (!canExact) {
+          try {
+            await androidPlugin.requestExactAlarmsPermission();
+          } catch (_) {}
+        }
       }
     }
 
@@ -247,6 +306,13 @@ class NotificationService {
       final bool? notifGranted =
           await androidPlugin.requestNotificationsPermission();
       granted = notifGranted ?? false;
+      try {
+        await androidPlugin.requestExactAlarmsPermission();
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('[NotificationService] requestExactAlarmsPermission: $e');
+        }
+      }
     }
 
     final iOSPlugin = _plugin.resolvePlatformSpecificImplementation<
@@ -263,8 +329,9 @@ class NotificationService {
     return granted;
   }
 
-  /// Schedules a zoned notification using [AndroidScheduleMode.inexactAllowWhileIdle]
-  /// so task and daily reminders work reliably without restricted exact-alarm permissions.
+  /// Schedules a zoned notification using [AndroidScheduleMode.exactAllowWhileIdle]
+  /// when exact alarms are permitted, falling back to
+  /// [AndroidScheduleMode.inexactAllowWhileIdle] otherwise.
   Future<void> _safeZonedSchedule({
     required int id,
     required String title,
@@ -274,13 +341,27 @@ class NotificationService {
     String? payload,
   }) async {
     try {
+      final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      final bool canExact =
+          await androidPlugin?.canScheduleExactNotifications() ?? false;
+      final AndroidScheduleMode scheduleMode = canExact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle;
+
+      if (kDebugMode) {
+        debugPrint(
+          '[NotificationService] zonedSchedule id=$id at $scheduledDate (tz=${tz.local.name}, mode=$scheduleMode)',
+        );
+      }
+
       await _plugin.zonedSchedule(
         id: id,
         title: title,
         body: body,
         scheduledDate: scheduledDate,
         notificationDetails: _notificationDetails,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: scheduleMode,
         matchDateTimeComponents: matchDateTimeComponents,
         payload: payload,
       );
@@ -289,32 +370,65 @@ class NotificationService {
     }
   }
 
-  /// Schedules a recurring daily notification at [hour]:[minute].
-  /// Default is 09:00 AM.
-  ///
-  /// If notifications are disabled or permission is missing, cancels any
-  /// existing daily reminder and returns immediately.
-  Future<void> scheduleDailyReminder({int hour = 9, int minute = 0}) async {
+  /// Schedules a recurring daily habit reminder (ID 1001) at [hour]:[minute].
+  Future<void> scheduleDailyReminder({
+    int hour = 9,
+    int minute = 0,
+    String? title,
+    String? customBody,
+  }) async {
     if (kIsWeb) return;
-    if (!await areNotificationsEnabled()) {
+    if (!await isPermissionGranted()) {
       await cancelDailyReminder();
       return;
     }
 
     await init();
     final tz.TZDateTime scheduledDate = _nextInstanceOfTime(hour, minute);
-
-    debugPrint(
-      '[NotificationService] Scheduling daily reminder for $hour:${minute.toString().padLeft(2, '0')} at $scheduledDate',
-    );
+    final String body = (customBody != null && customBody.trim().isNotEmpty)
+        ? customBody.trim()
+        : 'Time to check off your daily habits!';
 
     await _safeZonedSchedule(
       id: dailyReminderId,
-      title: 'Daily Task Reminder',
-      body:
-          'Ready to make progress today? Check your tasks and let the decider pick one for you!',
+      title: (title != null && title.trim().isNotEmpty)
+          ? title.trim()
+          : 'Daily Habit Reminder',
+      body: body,
       scheduledDate: scheduledDate,
       matchDateTimeComponents: DateTimeComponents.time,
+      payload: 'route:home',
+    );
+  }
+
+  /// Schedules a recurring daily journal reminder (ID 1002) at [hour]:[minute].
+  Future<void> scheduleJournalReminder({
+    int hour = 21,
+    int minute = 0,
+    String? title,
+    String? customBody,
+  }) async {
+    if (kIsWeb) return;
+    if (!await isPermissionGranted()) {
+      await cancelJournalReminder();
+      return;
+    }
+
+    await init();
+    final tz.TZDateTime scheduledDate = _nextInstanceOfTime(hour, minute);
+    final String body = (customBody != null && customBody.trim().isNotEmpty)
+        ? customBody.trim()
+        : 'Take 2 minutes to reflect in your journal.';
+
+    await _safeZonedSchedule(
+      id: journalReminderId,
+      title: (title != null && title.trim().isNotEmpty)
+          ? title.trim()
+          : 'Journal Reminder',
+      body: body,
+      scheduledDate: scheduledDate,
+      matchDateTimeComponents: DateTimeComponents.time,
+      payload: 'route:journal',
     );
   }
 
@@ -343,6 +457,26 @@ class NotificationService {
     );
   }
 
+  /// Displays an immediate test notification so the user can verify permissions
+  /// and notification channel delivery.
+  Future<void> showTestNotification({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    if (kIsWeb) return;
+    if (!await isPermissionGranted()) return;
+    await init();
+    await _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: _notificationDetails,
+      payload: payload,
+    );
+  }
+
   /// Displays an immediate congratulatory notification upon task completion.
   ///
   /// Does nothing if notifications are disabled or permission is missing.
@@ -365,10 +499,16 @@ class NotificationService {
     await _plugin.cancel(id: taskTimerId);
   }
 
-  /// Cancels the recurring daily reminder notification (ID 0).
+  /// Cancels the recurring daily reminder notification (ID 1001).
   Future<void> cancelDailyReminder() async {
     if (kIsWeb) return;
     await _plugin.cancel(id: dailyReminderId);
+  }
+
+  /// Cancels the recurring journal reminder notification (ID 1002).
+  Future<void> cancelJournalReminder() async {
+    if (kIsWeb) return;
+    await _plugin.cancel(id: journalReminderId);
   }
 
   /// Cancels all notifications across all IDs.
@@ -377,20 +517,20 @@ class NotificationService {
     await _plugin.cancelAll();
   }
 
-  /// Computes the next [tz.TZDateTime] for a given [hour] and [minute].
+  /// Computes the next [tz.TZDateTime] for a given [hour] and [minute] using
+  /// the device's true local wall-clock [DateTime.now()].
   tz.TZDateTime _nextInstanceOfTime(int hour, int minute) {
-    final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
-    tz.TZDateTime scheduledDate = tz.TZDateTime(
-      tz.local,
+    final DateTime now = DateTime.now();
+    DateTime localTarget = DateTime(
       now.year,
       now.month,
       now.day,
       hour,
       minute,
     );
-    if (scheduledDate.isBefore(now) || scheduledDate.isAtSameMomentAs(now)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
+    if (!localTarget.isAfter(now)) {
+      localTarget = localTarget.add(const Duration(days: 1));
     }
-    return scheduledDate;
+    return tz.TZDateTime.from(localTarget, tz.local);
   }
 }

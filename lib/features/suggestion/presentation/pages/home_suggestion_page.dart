@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:wsidappp/config/routes/route_list.dart';
+import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/di/injection.dart';
+import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/features/categories/domain/entities/category.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_cubit.dart';
 import 'package:wsidappp/features/categories/presentation/cubit/category_state.dart';
@@ -179,7 +183,20 @@ class _HomeSuggestionViewState extends State<_HomeSuggestionView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    const SizedBox(height: 16),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: ActionChip(
+                        key: const ValueKey<String>('home-daily-planner-btn'),
+                        avatar: Icon(
+                          Icons.calendar_view_day_rounded,
+                          size: 16,
+                          color: context.colors.primary,
+                        ),
+                        label: Text(context.l10n.dailyPlanner),
+                        onPressed: () => context.push(RouteList.planner),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     const DeciderSection(),
                     BlocBuilder<TaskListCubit, TaskListState>(
                       builder: (BuildContext context, TaskListState state) {

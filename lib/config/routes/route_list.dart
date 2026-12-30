@@ -14,4 +14,6 @@ abstract final class RouteList {
   static const String streakStats = '/streak-stats';
   static const String challenges = '/challenges';
   static const String journal = '/journal';
+  static const String notifications = '/notifications';
+  static const String planner = '/planner';
 }

@@ -82,6 +82,12 @@ import 'package:wsidappp/features/journal/presentation/cubit/journal_cubit.dart'
     as _i1106;
 import 'package:wsidappp/features/journal/presentation/cubit/notebook_cubit.dart'
     as _i1109;
+import 'package:wsidappp/features/planner/data/repositories/planner_repository_impl.dart'
+    as _i1112;
+import 'package:wsidappp/features/planner/domain/repositories/planner_repository.dart'
+    as _i1113;
+import 'package:wsidappp/features/planner/presentation/cubit/planner_cubit.dart'
+    as _i1114;
 import 'package:wsidappp/features/categories/domain/repositories/category_repository.dart'
     as _i890;
 import 'package:wsidappp/features/categories/domain/usecases/create_category_use_case.dart'
@@ -358,6 +364,15 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i1109.NotebookCubit>(
       () => _i1109.NotebookCubit(gh<_i1108.NotebookRepository>()),
+    );
+    gh.lazySingleton<_i1113.PlannerRepository>(
+      () => _i1112.PlannerRepositoryImpl(
+        gh<_i454.SupabaseClient>(),
+        gh<_i460.SharedPreferences>(),
+      ),
+    );
+    gh.factory<_i1114.PlannerCubit>(
+      () => _i1114.PlannerCubit(gh<_i1113.PlannerRepository>()),
     );
     gh.lazySingleton<_i1110.SignInWithAppleUseCase>(
       () => _i1110.SignInWithAppleUseCase(gh<_i847.AuthRepository>()),

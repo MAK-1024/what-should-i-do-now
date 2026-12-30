@@ -1,8 +1,12 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:wsidappp/core/config/app_config.dart';
 import 'package:wsidappp/core/constants/supabase_tables.dart';
@@ -510,6 +514,116 @@ class AuthRepositoryImpl implements AuthRepository {
         const AuthFailure(
           message: 'Could not complete Google sign-in.',
           errorCode: AppErrorCode.googleSignInFailed,
+        ),
+      );
+    } on AuthException catch (e) {
+      return left(handleSupabaseError(e));
+    } on FormatException catch (e) {
+      return left(handleSupabaseError(e));
+    } on http.ClientException catch (e) {
+      return left(handleSupabaseError(e));
+    } catch (e) {
+      return left(handleSupabaseError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserProfile>> signInWithApple() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) {
+      return left(
+        const AuthFailure(
+          message: 'Sign in with Apple is only available on iOS.',
+          errorCode: AppErrorCode.appleSignInFailed,
+        ),
+      );
+    }
+
+    try {
+      final String rawNonce = generateNonce();
+      final String hashedNonce =
+          sha256.convert(utf8.encode(rawNonce)).toString();
+
+      final AuthorizationCredentialAppleID credential =
+          await SignInWithApple.getAppleIDCredential(
+        scopes: <AppleIDAuthorizationScopes>[
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+        nonce: hashedNonce,
+      );
+
+      final String? idToken = credential.identityToken;
+      if (idToken == null || idToken.isEmpty) {
+        return left(
+          const AuthFailure(
+            message: 'Could not complete Apple sign-in.',
+            errorCode: AppErrorCode.appleSignInFailed,
+          ),
+        );
+      }
+
+      final AuthResponse response = await _supabase.auth.signInWithIdToken(
+        provider: OAuthProvider.apple,
+        idToken: idToken,
+        nonce: rawNonce,
+      );
+
+      final User? initialUser = response.user ?? _supabase.auth.currentUser;
+      if (initialUser == null) {
+        return left(
+          const AuthFailure(
+            message: 'Could not complete Apple sign-in.',
+            errorCode: AppErrorCode.appleSignInFailed,
+          ),
+        );
+      }
+      User activeUser = initialUser;
+
+      // Apple provides givenName / familyName on the FIRST sign-in only.
+      final String appleFullName = <String?>[
+        credential.givenName,
+        credential.familyName,
+      ]
+          .whereType<String>()
+          .map((String s) => s.trim())
+          .where((String s) => s.isNotEmpty)
+          .join(' ');
+
+      if (appleFullName.isNotEmpty) {
+        try {
+          final UserResponse updated = await _supabase.auth.updateUser(
+            UserAttributes(
+              data: <String, dynamic>{
+                'full_name': appleFullName,
+                'display_name': appleFullName,
+              },
+            ),
+          );
+          activeUser = updated.user ?? activeUser;
+        } catch (e) {
+          debugPrint('AuthRepositoryImpl.signInWithApple metadata warning: $e');
+        }
+      }
+
+      return right(
+        await _safeSyncGoogleProfile(
+          activeUser,
+          googleDisplayName: appleFullName.isNotEmpty ? appleFullName : null,
+        ),
+      );
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) {
+        return left(
+          const AuthFailure(
+            message: 'Apple sign-in was cancelled.',
+            errorCode: AppErrorCode.appleSignInCancelled,
+          ),
+        );
+      }
+      return left(
+        const AuthFailure(
+          message: 'Could not complete Apple sign-in.',
+          errorCode: AppErrorCode.appleSignInFailed,
         ),
       );
     } on AuthException catch (e) {

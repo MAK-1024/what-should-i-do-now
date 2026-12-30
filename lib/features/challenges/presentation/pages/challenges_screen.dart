@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:wsidappp/config/routes/route_list.dart';
-import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -311,9 +310,9 @@ class _ChallengeCardState extends State<_ChallengeCard> {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: isLight
-                        ? AppColors.green50
-                        : brand.primaryAction.withValues(alpha: 0.16),
+                    color: brand.primaryAction.withValues(
+                      alpha: isLight ? 0.12 : 0.18,
+                    ),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: brand.primaryAction.withValues(alpha: 0.35),
@@ -343,6 +342,7 @@ class _ChallengeCardState extends State<_ChallengeCard> {
                 key: ValueKey<String>(
                   'challenge-menu-${widget.challenge.id}',
                 ),
+                color: context.colors.surface,
                 padding: EdgeInsets.zero,
                 icon: Icon(
                   Icons.more_vert_rounded,
@@ -453,10 +453,9 @@ class _ChallengeCardState extends State<_ChallengeCard> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isLight
-                  ? const Color(0xFFF6F9F7)
-                  : context.colors.surfaceContainerHighest
-                      .withValues(alpha: 0.55),
+              color: context.colors.surfaceContainerHighest.withValues(
+                alpha: isLight ? 0.35 : 0.55,
+              ),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: brand.cardBorder),
             ),
@@ -667,9 +666,11 @@ class _MemberStatusBadge extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: isLight ? Colors.white : context.colors.surface,
+          color: context.colors.surfaceContainerHighest.withValues(
+            alpha: isLight ? 0.55 : 0.45,
+          ),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: brand.cardBorder),
+          border: Border.all(color: context.colors.outlineVariant),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -677,12 +678,14 @@ class _MemberStatusBadge extends StatelessWidget {
             Icon(
               Icons.lock_outline_rounded,
               size: 13,
-              color: brand.mutedText,
+              color: context.colors.onSurfaceVariant,
             ),
             const SizedBox(width: 4),
             Text(
               '$label · ?',
-              style: context.typo.captionBold.copyWith(color: brand.mutedText),
+              style: context.typo.captionBold.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -690,16 +693,18 @@ class _MemberStatusBadge extends StatelessWidget {
     }
 
     final Color fg =
-        isCompleted ? brand.primaryAction : brand.mutedText;
+        isCompleted ? brand.primaryAction : context.colors.onSurfaceVariant;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: isCompleted
             ? brand.primaryAction.withValues(alpha: 0.14)
-            : (isLight ? Colors.white : context.colors.surface),
+            : context.colors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isCompleted ? brand.primaryAction : brand.cardBorder,
+          color: isCompleted
+              ? brand.primaryAction
+              : context.colors.outlineVariant,
         ),
       ),
       child: Row(

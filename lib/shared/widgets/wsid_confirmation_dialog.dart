@@ -123,7 +123,7 @@ class WsidConfirmationDialog extends StatelessWidget {
                 message,
                 textAlign: TextAlign.center,
                 style: context.typo.title1.copyWith(
-                  color: AppColors.grey500,
+                  color: context.colors.onSurfaceVariant,
                 ),
               ),
             ),
@@ -136,8 +136,8 @@ class WsidConfirmationDialog extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(false),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.green500),
-                        foregroundColor: AppColors.green700,
+                        side: BorderSide(color: context.colors.primary),
+                        foregroundColor: context.colors.primary,
                         textStyle: context.typo.title1Bold,
                         shape: RoundedRectangleBorder(
                           borderRadius: context.radius.lg,
@@ -171,8 +171,8 @@ class WsidConfirmationDialog extends StatelessWidget {
                           )
                         : FilledButton(
                             style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.green500,
-                              foregroundColor: Colors.white,
+                              backgroundColor: context.colors.primary,
+                              foregroundColor: context.colors.onPrimary,
                               textStyle: context.typo.title1Bold,
                               shape: RoundedRectangleBorder(
                                 borderRadius: context.radius.lg,

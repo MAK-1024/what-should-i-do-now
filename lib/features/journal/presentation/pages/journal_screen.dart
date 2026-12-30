@@ -193,10 +193,12 @@ class _JournalViewState extends State<_JournalView> {
     return Scaffold(
       backgroundColor: brand.pageBackground,
       appBar: WsidAppBar.sub(title: l10n.dailyJournal),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 620),
-          child: Column(
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Column(
             children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
@@ -411,6 +413,7 @@ class _JournalViewState extends State<_JournalView> {
           ),
         ],
       ),
+        ),
         ),
       ),
     );

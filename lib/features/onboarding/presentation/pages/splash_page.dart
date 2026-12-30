@@ -11,6 +11,7 @@ import 'package:wsidappp/core/settings/app_settings_cubit.dart';
 import 'package:wsidappp/core/services/notification_service.dart';
 import 'package:wsidappp/features/app_update/domain/entities/app_version_config.dart';
 import 'package:wsidappp/features/app_update/domain/repositories/app_update_repository.dart';
+import 'package:wsidappp/features/app_update/presentation/cubit/maintenance_cubit.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_state.dart';
 import 'package:wsidappp/features/onboarding/presentation/widgets/splash_screen.dart';
@@ -55,7 +56,10 @@ class _SplashPageState extends State<SplashPage> {
     ]);
     final AppUpdateCheckResult updateResult =
         results[0] as AppUpdateCheckResult;
-    if (updateResult.isUpdateRequired) {
+    if (getIt.isRegistered<MaintenanceCubit>()) {
+      getIt<MaintenanceCubit>().applyCheckResult(updateResult);
+    }
+    if (!updateResult.isMaintenance && updateResult.isUpdateRequired) {
       return _StartupDecision(
         route: RouteList.forceUpdate,
         extra: updateResult,

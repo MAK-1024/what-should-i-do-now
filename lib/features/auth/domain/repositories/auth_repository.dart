@@ -71,6 +71,9 @@ abstract interface class AuthRepository {
   /// Signs in with Google (OAuth on Web, native GoogleSignIn + ID token on mobile).
   Future<Either<Failure, UserProfile>> signInWithGoogle();
 
+  /// Signs in with Apple (native Sign in with Apple + ID token on iOS).
+  Future<Either<Failure, UserProfile>> signInWithApple();
+
   /// Signs the current user out.
   Future<Either<Failure, void>> signOut();
 

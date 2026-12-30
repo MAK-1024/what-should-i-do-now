@@ -11,6 +11,7 @@ import 'package:wsidappp/features/auth/domain/usecases/resend_sign_up_otp_use_ca
 import 'package:wsidappp/features/auth/domain/usecases/reset_password_with_otp_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/send_password_reset_otp_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/sign_in_use_case.dart';
+import 'package:wsidappp/features/auth/domain/usecases/sign_in_with_apple_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/sign_out_use_case.dart';
 import 'package:wsidappp/features/auth/domain/usecases/sign_up_use_case.dart';
@@ -36,6 +37,7 @@ class AuthCubit extends Cubit<AuthState> {
     this._verifyRecoveryOtpUseCase,
     this._updateRecoveredPasswordUseCase,
     this._signInWithGoogleUseCase,
+    this._signInWithAppleUseCase,
   ]) : super(const AuthState.initial()) {
     _authStateSubscription =
         _authRepository.authStateChanges.listen((isAuthenticated) {
@@ -59,6 +61,7 @@ class AuthCubit extends Cubit<AuthState> {
   final VerifyRecoveryOtpUseCase? _verifyRecoveryOtpUseCase;
   final UpdateRecoveredPasswordUseCase? _updateRecoveredPasswordUseCase;
   final SignInWithGoogleUseCase? _signInWithGoogleUseCase;
+  final SignInWithAppleUseCase? _signInWithAppleUseCase;
   StreamSubscription<bool>? _authStateSubscription;
 
   /// True while a recovery OTP has been verified and the user is completing
@@ -114,6 +117,30 @@ class AuthCubit extends Cubit<AuthState> {
     result.fold(
       (Failure failure) {
         if (failure.errorCode == AppErrorCode.googleSignInCancelled) {
+          emit(const AuthState.unauthenticated());
+          return;
+        }
+        emit(
+          AuthState.error(
+            message: failure.message,
+            errorCode: failure.errorCode,
+          ),
+        );
+      },
+      (UserProfile profile) => emit(AuthState.authenticated(profile: profile)),
+    );
+  }
+
+  Future<void> signInWithApple() async {
+    emit(const AuthState.loading());
+    final Either<Failure, UserProfile> result =
+        _signInWithAppleUseCase != null
+            ? await _signInWithAppleUseCase()
+            : await _authRepository.signInWithApple();
+    if (isClosed) return;
+    result.fold(
+      (Failure failure) {
+        if (failure.errorCode == AppErrorCode.appleSignInCancelled) {
           emit(const AuthState.unauthenticated());
           return;
         }

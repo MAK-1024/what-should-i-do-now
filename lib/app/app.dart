@@ -7,6 +7,8 @@ import 'package:wsidappp/core/di/injection.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/core/network/network_cubit.dart';
 import 'package:wsidappp/core/settings/app_settings_cubit.dart';
+import 'package:wsidappp/features/app_update/presentation/cubit/maintenance_cubit.dart';
+import 'package:wsidappp/features/app_update/presentation/widgets/maintenance_gate.dart';
 import 'package:wsidappp/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:wsidappp/features/stats/presentation/cubit/streak_stats_cubit.dart';
 import 'package:wsidappp/shared/widgets/network_connection_barrier.dart';
@@ -29,6 +31,9 @@ class WhatShouldIDoApp extends StatelessWidget {
         ),
         BlocProvider<StreakStatsCubit>.value(
           value: getIt<StreakStatsCubit>()..loadStats(),
+        ),
+        BlocProvider<MaintenanceCubit>.value(
+          value: getIt<MaintenanceCubit>()..init(),
         ),
       ],
       child: BlocBuilder<AppSettingsCubit, AppSettingsState>(
@@ -54,9 +59,10 @@ class WhatShouldIDoApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
             ],
 
-            builder: (BuildContext context, Widget? child) =>
-                NetworkConnectionBarrier(
-              child: child ?? const SizedBox.shrink(),
+            builder: (BuildContext context, Widget? child) => MaintenanceGate(
+              child: NetworkConnectionBarrier(
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
 
             routerConfig: appRouter,

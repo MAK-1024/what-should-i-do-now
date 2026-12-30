@@ -283,5 +283,57 @@ void main() {
 
       await cubit.close();
     });
+
+    testWidgets('renders dark mode notebook paper in Arabic RTL cleanly', (WidgetTester tester) async {
+      final _FakeJournalRepository journalRepo = _FakeJournalRepository();
+      final _FakeNotebookRepository notebookRepo = _FakeNotebookRepository(
+        initial: <NotebookPage>[
+          NotebookPage(
+            id: 'np-1',
+            userId: 'u1',
+            pageNumber: 1,
+            title: 'أفكار اليوم',
+            content: 'تدوينة حرة في الوضع الليلي',
+            createdAt: DateTime(2026, 12, 30),
+            updatedAt: DateTime(2026, 12, 30),
+          ),
+        ],
+      );
+      final JournalCubit journalCubit = JournalCubit(journalRepo);
+      final NotebookCubit notebookCubit = NotebookCubit(notebookRepo);
+      await journalCubit.loadEntries();
+      await notebookCubit.loadPages();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
+          themeMode: ThemeMode.dark,
+          locale: const Locale('ar'),
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: JournalScreen(cubit: journalCubit, notebookCubit: notebookCubit),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Switch to Freeform Notebook mode in Arabic
+      await tester.tap(find.text('دفتر حر'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(FreeformNotebookView), findsOneWidget);
+      expect(find.text('أفكار اليوم'), findsOneWidget);
+      expect(find.text('صفحة 1 / 1'), findsOneWidget);
+
+      await journalCubit.close();
+      await notebookCubit.close();
+    });
   });
 }

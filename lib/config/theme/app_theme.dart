@@ -224,5 +224,24 @@ ThemeData _buildBase(ColorScheme colorScheme) {
       }),
       trackOutlineWidth: const WidgetStatePropertyAll<double>(1.5),
     ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.primary;
+          }
+          return surfaceColor;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.onPrimary;
+          }
+          return onSurface;
+        }),
+        side: WidgetStatePropertyAll<BorderSide>(
+          BorderSide(color: outlineColor),
+        ),
+      ),
+    ),
   );
 }

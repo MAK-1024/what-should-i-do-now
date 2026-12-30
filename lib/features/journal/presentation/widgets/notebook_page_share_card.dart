@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' hide TextDirection;
-import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/constants/app_assets.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
@@ -13,15 +12,19 @@ class NotebookPageShareCard extends StatelessWidget {
     super.key,
     required this.page,
     required this.totalPages,
+    this.paperTheme,
   });
 
   final NotebookPage page;
   final int totalPages;
+  final NotebookPaperTheme? paperTheme;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final NotebookPaperTheme paper =
+        paperTheme ?? NotebookPaperTheme.of(context);
     final String formattedDate = DateFormat.yMMMd('en').format(page.createdAt);
 
     return Container(
@@ -29,7 +32,7 @@ class NotebookPageShareCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.14),
+            color: context.colors.shadow.withValues(alpha: 0.16),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -43,13 +46,16 @@ class NotebookPageShareCard extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(18),
               child: CustomPaint(
-                painter: NotebookPaperPainter(isRtl: isRtl),
+                painter: NotebookPaperPainter(
+                  isRtl: isRtl,
+                  theme: paper,
+                ),
                 child: Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: NotebookPaperColors.paperBorder,
+                      color: paper.paperBorder,
                       width: 1.2,
                     ),
                   ),
@@ -85,7 +91,7 @@ class NotebookPageShareCard extends StatelessWidget {
                                       : "Da'oob • دَؤوب",
                                   style: context.typo.h3Bold.copyWith(
                                     fontSize: 16,
-                                    color: NotebookPaperColors.inkDark,
+                                    color: paper.ink,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -94,7 +100,7 @@ class NotebookPageShareCard extends StatelessWidget {
                                   '${l10n.journalModeNotebook} • $formattedDate',
                                   style: context.typo.captionBold.copyWith(
                                     fontSize: 11.5,
-                                    color: AppColors.green700,
+                                    color: paper.accent,
                                   ),
                                 ),
                               ],
@@ -106,14 +112,14 @@ class NotebookPageShareCard extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.green500.withValues(alpha: 0.14),
+                              color: paper.badgeBg,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
                               '${l10n.notebookPageWord} ${page.pageNumber} / $totalPages',
                               style: context.typo.captionBold.copyWith(
                                 fontSize: 11,
-                                color: AppColors.green700,
+                                color: paper.badgeText,
                               ),
                             ),
                           ),
@@ -128,18 +134,18 @@ class NotebookPageShareCard extends StatelessWidget {
                               : '—',
                           style: context.typo.body.copyWith(
                             fontSize: 14.5,
-                            height: NotebookPaperColors.lineSpacing / 14.5,
-                            color: NotebookPaperColors.inkDark,
+                            height: NotebookPaperTheme.lineSpacing / 14.5,
+                            color: paper.ink,
                           ),
                         ),
                       ),
                       const SizedBox(height: 18),
                       Container(
                         padding: const EdgeInsets.only(top: 10),
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           border: Border(
                             top: BorderSide(
-                              color: NotebookPaperColors.paperBorder,
+                              color: paper.paperBorder,
                               width: 1,
                             ),
                           ),
@@ -161,7 +167,7 @@ class NotebookPageShareCard extends StatelessWidget {
                                 '${l10n.journalSharedFrom} • ${l10n.journalFooterTagline}',
                                 style: context.typo.caption.copyWith(
                                   fontSize: 10.5,
-                                  color: NotebookPaperColors.inkMuted,
+                                  color: paper.inkMuted,
                                 ),
                               ),
                             ),
@@ -174,12 +180,12 @@ class NotebookPageShareCard extends StatelessWidget {
               ),
             ),
           ),
-          const Positioned(
+          Positioned(
             top: 0,
             left: 18,
             right: 18,
             height: 24,
-            child: CustomPaint(painter: SpiralRingsPainter()),
+            child: CustomPaint(painter: SpiralRingsPainter(theme: paper)),
           ),
         ],
       ),

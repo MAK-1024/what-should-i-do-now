@@ -28,6 +28,8 @@ import 'package:wsidappp/features/app_update/data/repositories/app_update_reposi
     as _i724;
 import 'package:wsidappp/features/app_update/domain/repositories/app_update_repository.dart'
     as _i316;
+import 'package:wsidappp/features/app_update/presentation/cubit/maintenance_cubit.dart'
+    as _i1111;
 import 'package:wsidappp/features/auth/data/repositories/auth_repository_impl.dart'
     as _i899;
 import 'package:wsidappp/features/auth/domain/repositories/auth_repository.dart'
@@ -42,6 +44,8 @@ import 'package:wsidappp/features/auth/domain/usecases/send_password_reset_otp_u
     as _i355;
 import 'package:wsidappp/features/auth/domain/usecases/sign_in_use_case.dart'
     as _i689;
+import 'package:wsidappp/features/auth/domain/usecases/sign_in_with_apple_use_case.dart'
+    as _i1110;
 import 'package:wsidappp/features/auth/domain/usecases/sign_in_with_google_use_case.dart'
     as _i1061;
 import 'package:wsidappp/features/auth/domain/usecases/sign_out_use_case.dart'
@@ -163,6 +167,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i519.FocusSessionStore>(() => _i519.FocusSessionStore());
     gh.lazySingleton<_i316.AppUpdateRepository>(
       () => _i724.AppUpdateRepositoryImpl(gh<_i454.SupabaseClient>()),
+    );
+    gh.lazySingleton<_i1111.MaintenanceCubit>(
+      () => _i1111.MaintenanceCubit(gh<_i316.AppUpdateRepository>()),
     );
     gh.lazySingleton<_i989.FcmService>(
       () => _i989.FcmService(
@@ -352,6 +359,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1109.NotebookCubit>(
       () => _i1109.NotebookCubit(gh<_i1108.NotebookRepository>()),
     );
+    gh.lazySingleton<_i1110.SignInWithAppleUseCase>(
+      () => _i1110.SignInWithAppleUseCase(gh<_i847.AuthRepository>()),
+    );
     gh.lazySingleton<_i95.AuthCubit>(
       () => _i95.AuthCubit(
         gh<_i689.SignInUseCase>(),
@@ -367,6 +377,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i655.VerifyRecoveryOtpUseCase>(),
         gh<_i3.UpdateRecoveredPasswordUseCase>(),
         gh<_i1061.SignInWithGoogleUseCase>(),
+        gh<_i1110.SignInWithAppleUseCase>(),
       ),
     );
     gh.factory<_i676.ProfileCubit>(

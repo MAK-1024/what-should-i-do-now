@@ -155,6 +155,8 @@ extension AppErrorCodeX on AppErrorCode {
         AppErrorCode.unexpectedError => l10n.errorUnexpected,
         AppErrorCode.googleSignInCancelled => l10n.googleSignInCancelled,
         AppErrorCode.googleSignInFailed => l10n.googleSignInFailed,
+        AppErrorCode.appleSignInCancelled => l10n.appleSignInCancelled,
+        AppErrorCode.appleSignInFailed => l10n.appleSignInFailed,
       };
 }
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:wsidappp/shared/widgets/wsid_snack_bar.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -338,6 +339,51 @@ class _AuthPageState extends State<AuthPage> {
                                   ],
                                 ),
                                 const SizedBox(height: 16),
+                                if (!kIsWeb &&
+                                    defaultTargetPlatform ==
+                                        TargetPlatform.iOS) ...<Widget>[
+                                  SizedBox(
+                                    height: 48,
+                                    child: FilledButton(
+                                      key: const ValueKey<String>(
+                                        'auth-apple-btn',
+                                      ),
+                                      onPressed: isLoading
+                                          ? null
+                                          : () => context
+                                              .read<AuthCubit>()
+                                              .signInWithApple(),
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: context.isLightTheme
+                                            ? Colors.black
+                                            : Colors.white,
+                                        foregroundColor: context.isLightTheme
+                                            ? Colors.white
+                                            : Colors.black,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: context.radius.lg,
+                                        ),
+                                        textStyle: context.typo.title2Bold,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: <Widget>[
+                                          const Icon(Icons.apple, size: 22),
+                                          const SizedBox(width: 8),
+                                          Flexible(
+                                            child: Text(
+                                              l10n.continueWithApple,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
                                 SizedBox(
                                   height: 48,
                                   child: OutlinedButton(

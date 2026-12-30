@@ -222,6 +222,9 @@ class AppLocalizations {
   String recurringTaskReadyBody(String title) =>
       _t('recurringTaskReadyBody').replaceAll('{title}', title);
   String get continueWithGoogle => _t('continueWithGoogle');
+  String get continueWithApple => _t('continueWithApple');
+  String get appleSignInCancelled => _t('appleSignInCancelled');
+  String get appleSignInFailed => _t('appleSignInFailed');
   String get orDivider => _t('orDivider');
   String get googleSignInCancelled => _t('googleSignInCancelled');
   String get googleSignInFailed => _t('googleSignInFailed');
@@ -488,6 +491,8 @@ class AppLocalizations {
   // ── Force Update ──────────────────────────────────────────────────────────
   String get forceUpdateTitle => _t('forceUpdateTitle');
   String get forceUpdateSubtitle => _t('forceUpdateSubtitle');
+  String get maintenanceDefaultTitle => _t('maintenanceDefaultTitle');
+  String get maintenanceDefaultMessage => _t('maintenanceDefaultMessage');
   String get updateNowButton => _t('updateNowButton');
   String versionTransitionLabel(String current, String latest) =>
       _t('versionTransitionLabel')
@@ -764,9 +769,12 @@ class AppLocalizations {
       'recurringTaskReadyTitle': 'Task Ready Again',
       'recurringTaskReadyBody': '"{title}" is back in your pending tasks!',
       'continueWithGoogle': 'Continue with Google',
+      'continueWithApple': 'Sign in with Apple',
       'orDivider': 'or',
       'googleSignInCancelled': 'Google sign-in was cancelled.',
       'googleSignInFailed': 'Could not complete Google sign-in. Please try again.',
+      'appleSignInCancelled': 'Apple sign-in was cancelled.',
+      'appleSignInFailed': 'Could not complete Apple sign-in. Please try again.',
       'wkMo': 'Mo',
       'wkTu': 'Tu',
       'wkWe': 'We',
@@ -875,7 +883,8 @@ class AppLocalizations {
       'logoutButton': 'logout',
       'deleteAccount': 'Delete Account',
       'deleteAccountSubtitle': 'This action is permanent and cannot be undone.',
-      'deleteAccountConfirm': 'Your account and all associated data will be permanently deleted. This action cannot be undone.',
+      'deleteAccountConfirm':
+          'All your tasks, streaks, challenges, and journal/notebook entries will be permanently deleted. This action cannot be undone.',
       'signIn': 'Sign In',
       'signUp': 'Sign Up',
       'email': 'Email',
@@ -920,6 +929,9 @@ class AppLocalizations {
       'save': 'Save',
       'confirm': 'Confirm',
       'delete': 'Delete',
+      'maintenanceDefaultTitle': 'Scheduled Maintenance',
+      'maintenanceDefaultMessage':
+          "We're making Da'oob even better. Please check back in a few minutes.",
       // Challenges
       'challenges': 'Challenges',
       'createChallenge': 'Create Challenge',
@@ -1268,9 +1280,12 @@ class AppLocalizations {
       'recurringTaskReadyTitle': 'مهمة جاهزة مجدداً',
       'recurringTaskReadyBody': 'عادت "{title}" إلى مهامك المعلقة!',
       'continueWithGoogle': 'المتابعة باستخدام Google',
+      'continueWithApple': 'تسجيل الدخول باستخدام Apple',
       'orDivider': 'أو',
       'googleSignInCancelled': 'تم إلغاء تسجيل الدخول عبر Google.',
       'googleSignInFailed': 'تعذّر إكمال تسجيل الدخول عبر Google. يرجى المحاولة مرة أخرى.',
+      'appleSignInCancelled': 'تم إلغاء تسجيل الدخول عبر Apple.',
+      'appleSignInFailed': 'تعذّر إكمال تسجيل الدخول عبر Apple. يرجى المحاولة مرة أخرى.',
       'wkMo': 'إث',
       'wkTu': 'ثل',
       'wkWe': 'أر',
@@ -1379,7 +1394,8 @@ class AppLocalizations {
       'logoutButton': 'تسجيل الخروج',
       'deleteAccount': 'حذف الحساب',
       'deleteAccountSubtitle': 'هذا الإجراء نهائي ولا يمكن التراجع عنه.',
-      'deleteAccountConfirm': 'سيتم حذف حسابك وجميع البيانات المرتبطة به نهائياً. لا يمكن التراجع عن هذا الإجراء.',
+      'deleteAccountConfirm':
+          'سيتم حذف جميع مهامك وسلاسل إنجازك وتحدياتك ويومياتك نهائياً. لا يمكن التراجع عن هذا الإجراء.',
       'signIn': 'تسجيل الدخول',
       'signUp': 'إنشاء حساب',
       'email': 'البريد الإلكتروني',
@@ -1425,6 +1441,9 @@ class AppLocalizations {
       'save': 'حفظ',
       'confirm': 'تأكيد',
       'delete': 'حذف',
+      'maintenanceDefaultTitle': 'صيانة مجدولة',
+      'maintenanceDefaultMessage':
+          'نعمل على تحسين دَؤوب الآن. يرجى المحاولة مرة أخرى بعد قليل.',
       // Challenges
       'challenges': 'التحديات',
       'createChallenge': 'إنشاء تحدٍ',
@@ -1781,9 +1800,12 @@ class AppLocalizations {
       'recurringTaskReadyTitle': 'Attività di nuovo pronta',
       'recurringTaskReadyBody': '"{title}" è tornata nelle tue attività in sospeso!',
       'continueWithGoogle': 'Continua con Google',
+      'continueWithApple': 'Accedi con Apple',
       'orDivider': 'o',
       'googleSignInCancelled': 'Accesso con Google annullato.',
       'googleSignInFailed': 'Impossibile completare l\'accesso con Google. Riprova.',
+      'appleSignInCancelled': 'Accesso con Apple annullato.',
+      'appleSignInFailed': 'Impossibile completare l\'accesso con Apple. Riprova.',
       'wkMo': 'Lu',
       'wkTu': 'Ma',
       'wkWe': 'Me',
@@ -1893,7 +1915,8 @@ class AppLocalizations {
       'deleteAccount': 'Elimina account',
       'deleteAccountSubtitle':
           'Questa azione è permanente e non può essere annullata.',
-      'deleteAccountConfirm': 'Il tuo account e tutti i dati associati verranno eliminati definitivamente. Questa azione non può essere annullata.',
+      'deleteAccountConfirm':
+          'Tutte le tue attività, serie, sfide e pagine del diario verranno eliminate definitivamente. Questa azione non può essere annullata.',
       'signIn': 'Accedi',
       'signUp': 'Registrati',
       'email': 'Email',
@@ -1938,6 +1961,9 @@ class AppLocalizations {
       'save': 'Salva',
       'confirm': 'Conferma',
       'delete': 'Elimina',
+      'maintenanceDefaultTitle': 'Manutenzione programmata',
+      'maintenanceDefaultMessage':
+          "Stiamo migliorando Da'oob. Riprova tra qualche minuto.",
       // Challenges
       'challenges': 'Sfide',
       'createChallenge': 'Crea sfida',

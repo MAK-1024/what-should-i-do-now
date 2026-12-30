@@ -10,7 +10,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:share_plus/share_plus.dart';
 import 'package:wsidappp/config/routes/route_list.dart';
-import 'package:wsidappp/config/theme/app_colors.dart';
 import 'package:wsidappp/config/theme/theme_extensions.dart';
 import 'package:wsidappp/core/l10n/app_localizations.dart';
 import 'package:wsidappp/features/journal/domain/entities/notebook_page.dart';
@@ -327,9 +326,11 @@ class _FreeformNotebookViewState extends State<FreeformNotebookView> {
                                         : (isRtl
                                             ? Alignment.centerLeft
                                             : Alignment.centerRight);
-                                    final double shadowAlpha =
-                                        (clampedDelta.abs() * 0.22)
-                                            .clamp(0.0, 0.22);
+                                    final double shadowAlpha = (clampedDelta
+                                                .abs() *
+                                            NotebookPaperTheme.of(context)
+                                                .flipShadowMaxAlpha)
+                                        .clamp(0.0, 0.30);
 
                                     final Matrix4 transform =
                                         Matrix4.identity()
@@ -356,7 +357,8 @@ class _FreeformNotebookViewState extends State<FreeformNotebookView> {
                                                 decoration: BoxDecoration(
                                                   borderRadius:
                                                       BorderRadius.circular(18),
-                                                  color: Colors.black.withValues(
+                                                  color: context.colors.shadow
+                                                      .withValues(
                                                     alpha: shadowAlpha,
                                                   ),
                                                 ),
@@ -397,23 +399,27 @@ class _FreeformNotebookViewState extends State<FreeformNotebookView> {
                       PositionedDirectional(
                         bottom: 14,
                         end: 16,
-                        child: FloatingActionButton.extended(
-                          key: const ValueKey<String>('notebook-new-page-fab'),
-                          onPressed:
-                              isCreating ? null : () => _createNewPage(context),
-                          backgroundColor: brand.primaryAction,
-                          foregroundColor: Colors.white,
-                          icon: isCreating
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Icon(Icons.add_rounded),
-                          label: Text(l10n.notebookNewPage),
+                        child: SafeArea(
+                          top: false,
+                          child: FloatingActionButton.extended(
+                            key: const ValueKey<String>('notebook-new-page-fab'),
+                            onPressed: isCreating
+                                ? null
+                                : () => _createNewPage(context),
+                            backgroundColor: brand.primaryAction,
+                            foregroundColor: context.colors.onPrimary,
+                            icon: isCreating
+                                ? SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: context.colors.onPrimary,
+                                    ),
+                                  )
+                                : const Icon(Icons.add_rounded),
+                            label: Text(l10n.notebookNewPage),
+                          ),
                         ),
                       ),
                     ],
@@ -499,6 +505,7 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final NotebookPaperTheme paper = NotebookPaperTheme.of(context);
     final String dateStr =
         DateFormat.yMMMd('en').format(widget.page.createdAt);
 
@@ -509,7 +516,7 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.14),
+              color: context.colors.shadow.withValues(alpha: 0.16),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -525,13 +532,14 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
                 child: CustomPaint(
                   painter: NotebookPaperPainter(
                     isRtl: isRtl,
+                    theme: paper,
                     firstLineOffset: 62,
                   ),
                   child: Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: NotebookPaperColors.paperBorder,
+                        color: paper.paperBorder,
                         width: 1.2,
                       ),
                     ),
@@ -551,10 +559,11 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
                             Expanded(
                               child: TextField(
                                 controller: _titleController,
+                                cursorColor: context.colors.primary,
                                 onChanged: (_) => _onChanged(),
                                 style: context.typo.h3Bold.copyWith(
                                   fontSize: 16,
-                                  color: NotebookPaperColors.inkDark,
+                                  color: paper.ink,
                                 ),
                                 decoration: InputDecoration(
                                   isDense: true,
@@ -563,8 +572,8 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
                                   hintText: l10n.notebookTitleHint,
                                   hintStyle: context.typo.body.copyWith(
                                     fontSize: 15,
-                                    color: NotebookPaperColors.inkMuted
-                                        .withValues(alpha: 0.65),
+                                    color:
+                                        paper.inkMuted.withValues(alpha: 0.65),
                                   ),
                                 ),
                               ),
@@ -575,8 +584,8 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
                               style: context.typo.captionBold.copyWith(
                                 fontSize: 11,
                                 color: widget.isSaving
-                                    ? AppColors.green700
-                                    : NotebookPaperColors.inkMuted,
+                                    ? paper.accent
+                                    : paper.inkMuted,
                               ),
                             ),
                           ],
@@ -587,6 +596,7 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
                         Expanded(
                           child: TextField(
                             controller: _contentController,
+                            cursorColor: context.colors.primary,
                             onChanged: (_) => _onChanged(),
                             maxLines: null,
                             expands: true,
@@ -594,12 +604,12 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
                             keyboardType: TextInputType.multiline,
                             style: context.typo.body.copyWith(
                               fontSize: 14.5,
-                              height: NotebookPaperColors.lineSpacing / 14.5,
-                              color: NotebookPaperColors.inkDark,
+                              height: NotebookPaperTheme.lineSpacing / 14.5,
+                              color: paper.ink,
                             ),
                             strutStyle: const StrutStyle(
                               fontSize: 14.5,
-                              height: NotebookPaperColors.lineSpacing / 14.5,
+                              height: NotebookPaperTheme.lineSpacing / 14.5,
                               forceStrutHeight: true,
                             ),
                             decoration: InputDecoration(
@@ -609,9 +619,8 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
                               hintText: l10n.notebookContentHint,
                               hintStyle: context.typo.body.copyWith(
                                 fontSize: 14.5,
-                                height: NotebookPaperColors.lineSpacing / 14.5,
-                                color: NotebookPaperColors.inkMuted
-                                    .withValues(alpha: 0.6),
+                                height: NotebookPaperTheme.lineSpacing / 14.5,
+                                color: paper.inkMuted.withValues(alpha: 0.6),
                               ),
                             ),
                           ),
@@ -620,10 +629,10 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
                         // Bottom bar: Share, Delete, and subtle page number badge
                         Container(
                           padding: const EdgeInsets.only(top: 6),
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             border: Border(
                               top: BorderSide(
-                                color: NotebookPaperColors.paperBorder,
+                                color: paper.paperBorder,
                                 width: 1,
                               ),
                             ),
@@ -634,10 +643,10 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
                                 visualDensity: VisualDensity.compact,
                                 tooltip: l10n.shareAsImage,
                                 onPressed: widget.onShare,
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.share_outlined,
                                   size: 19,
-                                  color: AppColors.green700,
+                                  color: paper.accent,
                                 ),
                               ),
                               IconButton(
@@ -647,7 +656,7 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
                                 icon: Icon(
                                   Icons.delete_outline,
                                   size: 19,
-                                  color: Colors.red.shade600,
+                                  color: context.brand.destructiveText,
                                 ),
                               ),
                               const Spacer(),
@@ -657,15 +666,14 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.green500
-                                      .withValues(alpha: 0.14),
+                                  color: paper.badgeBg,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
                                   '${l10n.notebookPageWord} ${widget.page.pageNumber} / ${widget.totalPages}',
                                   style: context.typo.captionBold.copyWith(
                                     fontSize: 11.5,
-                                    color: AppColors.green700,
+                                    color: paper.badgeText,
                                   ),
                                 ),
                               ),
@@ -678,12 +686,12 @@ class _NotebookRuledPageState extends State<_NotebookRuledPage> {
                 ),
               ),
             ),
-            const Positioned(
+            Positioned(
               top: 0,
               left: 18,
               right: 18,
               height: 24,
-              child: CustomPaint(painter: SpiralRingsPainter()),
+              child: CustomPaint(painter: SpiralRingsPainter(theme: paper)),
             ),
           ],
         ),

@@ -90,6 +90,10 @@ class _FakeAuthRepository implements AuthRepository {
       right(null);
 
   @override
+  Future<Either<Failure, UserProfile>> signInWithApple() async =>
+      right(_testProfile);
+
+  @override
   Future<Either<Failure, void>> sendPasswordResetOtp({
     required String email,
   }) async =>

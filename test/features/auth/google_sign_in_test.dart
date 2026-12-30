@@ -80,6 +80,10 @@ class _FakeAuthRepository implements AuthRepository {
   Future<Either<Failure, void>> signOut() async => right(null);
 
   @override
+  Future<Either<Failure, UserProfile>> signInWithApple() =>
+      throw UnimplementedError();
+
+  @override
   Future<void> signOutLocal() async {}
 
   @override

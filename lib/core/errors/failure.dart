@@ -21,6 +21,8 @@ enum AppErrorCode {
   unexpectedError,
   googleSignInCancelled,
   googleSignInFailed,
+  appleSignInCancelled,
+  appleSignInFailed,
 }
 
 /// Base sealed class for all application failures.
